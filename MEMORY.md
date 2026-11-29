@@ -101,6 +101,15 @@
 - **Numeric gate (check about 2027-01-02, six weeks after deploy plus indexing; judge by POSITION, not impressions, because gift-search impressions fall after Christmas):** (a) Wine: impression-weighted average position of the wine query cluster below 50, and at least one wine query in the top 30, means the rewrite worked, so extend the same treatment to the next guides with impressions (book lovers, 90s); still above 70 means stop spending effort on head-term guides. Needs at least 100 wine impressions in the window to read. (b) Nostalgia: "90s nostalgia gifts" at 20 or better, or any nostalgia query in the top 10, is a pass; otherwise leave the guides alone. (c) Kill criterion: if neither group moves, on-page changes alone are not the lever, so stop rewriting guides and put the effort into links and Pinterest instead. Baselines are the numbers above.
 - Request Indexing for the four updated URLs: done 2026-11-20 after merge (PR #61). dad guide re-check still planned for mid-January (Phase 64); no Pinterest pin was made for the new wine title.
 
+### Phase 76: Weak Viator searches fixed — branch `fix/viator-guide-searches` (2026-11-29)
+- Why: an audit (`docs/viator-link-audit-2026-11-29.md`) found 14 of 66 fixed Viator links showing unrelated results, including all three on the 90s guide.
+- Link-only changes (visible text and thumbnails unchanged): 90s, 80s and retro tribute picks now search "tribute show"; 90s activity pick "indoor skydiving"; wine-lovers tasting/blending and women's tasting class "wine tasting". New optional `imageQuery` on `GiftPick` keeps the old thumbnail.
+- Replaced picks on low-traffic pages (`updated` bumped): dog-lovers day out → Amazon hiking harness; women weekend → sunset cruise; person-who-has-everything weekend → scenic train ride.
+- Still weak, unchanged (needs a new pick; ranking or under a timed test): arcade bar x2, golf x3, barbecue class, roller rink.
+- Decided NOT to add the visitor's city to guide links: with a city, "cooking class" and "wine tasting" results were mostly unrelated local tours in five US cities. The finder still adds the city (open question).
+- Live Viator API key cannot be read back from Vercel (sensitive variable) and no site code uses it.
+- Verified: build clean; seven guides on localhost show the new links with all tracking parameters; 90s thumbnails load.
+
 ### Phase 75: Viator tracking parameters — branch `fix/viator-tracking-params` (2026-11-29)
 - Why: Viator showed no visitors in October or November although PostHog recorded 4 guide clicks in November. Our links carried only `pid`; the partner dashboard's link tool also adds `mcid=42383&medium=link`, and Viator's link guide says PID and MCID are required for payment. The dashboard's only Source Type, all time, is "Affiliate API" (the product links the finder used until 2026-09-02), so no plain link of ours has been seen to register.
 - All Viator links now come from `buildViatorSearchLink()` in `lib/affiliate.ts` (guides, finder, home example card, emailed results). Search pages as targets are allowed by Viator and unchanged.

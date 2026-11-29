@@ -28,7 +28,7 @@ export const nostalgiaGifts90s: GiftGuide = {
       picks: [
         { name: "Vinyl reissue of the album that defined their room", price: "$25–$40", why: "Nevermind, Jagged Little Pill, The Miseducation of Lauryn Hill, OK Computer. A clean pressing of the one on repeat.", tags: ["Music", "Retro"], store: "amazon", searchQuery: "90s vinyl records reissue" },
         { name: "Audio-Technica AT-LP60X turntable", price: "$120–$150", why: "Built-in preamp and a simple setup, so the vinyl has somewhere to play.", tags: ["Music", "Tech"], store: "amazon", searchQuery: "audio technica turntable at-lp60x" },
-        { name: "Tickets to a 90s throwback tour", price: "From $45 per person", why: "Boy bands, Britpop, nu-metal, whatever was on the bedroom wall. A lot of these acts are back out on reunion runs.", tags: ["Experience", "Music"], store: "viator", searchQuery: "90s throwback concert tour" },
+        { name: "Tickets to a 90s throwback tour", price: "From $45 per person", why: "Boy bands, Britpop, nu-metal, whatever was on the bedroom wall. A lot of these acts are back out on reunion runs.", tags: ["Experience", "Music"], store: "viator", searchQuery: "tribute show", imageQuery: "90s throwback concert tour" },
         { name: "Framed reproduction poster or magazine cover", price: "$25–$60", why: "The band or film from the wall, reprinted at a size worth framing.", tags: ["Art", "Personalized"], store: "etsy", searchQuery: "90s band poster reproduction print" },
         { name: "An oral history of the 90s", price: "$18–$30", why: "A well-reviewed book on the decade's music, its TV, or the early days of the internet.", tags: ["Books", "Reading"], store: "amazon", searchQuery: "90s nostalgia history book" },
       ],
@@ -40,7 +40,7 @@ export const nostalgiaGifts90s: GiftGuide = {
         { name: "Front page from their birth date", price: "$25–$60", why: "A reproduction newspaper from the day they were born, framed. A strong anchor for a 30th or 40th.", tags: ["Personalized", "Keepsake"], store: "etsy", searchQuery: "personalized newspaper birth date 1990s" },
         { name: "Retro arcade bar night", price: "From $15 per person", why: "Mortal Kombat, NBA Jam, air hockey, skee-ball. The birthday-party floor plan, now with a bar.", tags: ["Experience"], store: "viator", searchQuery: "retro arcade bar experience" },
         { name: "Reproduction video-store or arcade sign", price: "$30–$80", why: "A rental-store, arcade, or soda logo in sign or LED form for the games room.", tags: ["Home", "Retro"], store: "etsy", searchQuery: "blockbuster video sign reproduction" },
-        { name: "Laser tag, go-karting, or indoor skydiving", price: "From $20 per person", why: "The birthday-party activity from 1997, done properly as adults.", tags: ["Experience"], store: "viator", searchQuery: "laser tag experience" },
+        { name: "Laser tag, go-karting, or indoor skydiving", price: "From $20 per person", why: "The birthday-party activity from 1997, done properly as adults.", tags: ["Experience"], store: "viator", searchQuery: "indoor skydiving", imageQuery: "laser tag experience" },
       ],
     },
   ],

@@ -17,10 +17,10 @@ export const womenWhoHaveEverything: GiftGuide = {
       heading: "Experiences over objects",
       picks: [
         { name: "Spa day or hot stone massage", price: "From $80 per person", why: "A real, booked appointment beats a gift card she has to schedule herself.", tags: ["Experience", "Wellness"], store: "viator", searchQuery: "spa day massage experience" },
-        { name: "Wine or cocktail tasting class", price: "From $50 per person", why: "A guided tasting somewhere she wouldn't book for herself, ideally with you along.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "wine tasting class" },
+        { name: "Wine or cocktail tasting class", price: "From $50 per person", why: "A guided tasting somewhere she wouldn't book for herself, ideally with you along.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "wine tasting", imageQuery: "wine tasting class" },
         { name: "Flower arranging or ceramics workshop", price: "From $60 per person", why: "A hands-on class in something she keeps saying she'd like to try.", tags: ["Experience"], store: "viator", searchQuery: "flower arranging workshop" },
         { name: "Tickets to a show, ballet, or concert", price: "$40–$200", why: "An evening out, ideally with dinner attached, beats another object.", tags: ["Experience"], store: "viator", searchQuery: "theatre and show tickets" },
-        { name: "A weekend away nearby", price: "$150–$500", why: "One or two nights somewhere within driving distance she hasn't been.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "weekend getaway stay" },
+        { name: "A sunset cruise", price: "From $40 per person", why: "An evening on the water that takes no planning on her end. Book it for two.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "sunset cruise" },
       ],
     },
     {
@@ -52,5 +52,5 @@ export const womenWhoHaveEverything: GiftGuide = {
   ],
   related: ["person-who-has-everything", "men-who-have-everything", "mom-who-has-everything"],
   published: "2026-09-24",
-  updated: "2026-09-24",
+  updated: "2026-11-29",
 };
