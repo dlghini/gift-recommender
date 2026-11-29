@@ -228,7 +228,7 @@ export function GiftListView({ shareId }: { shareId: string }) {
                       <p className="font-heading text-sm text-stone-900">{item.name}</p>
                       {item.price && <p className="text-amber-600 font-semibold text-xs mt-0.5">{item.price}</p>}
                       {item.rationale && <p className="text-stone-500 text-sm mt-1.5 leading-relaxed">{item.rationale}</p>}
-                      {item.url && (
+                      {item.url && /^https?:\/\//i.test(item.url) && (
                         <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-600 hover:text-amber-700">
                           <ExternalLink className="w-3 h-3" /> View
                         </a>

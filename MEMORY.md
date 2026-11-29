@@ -101,6 +101,15 @@
 - **Numeric gate (check about 2027-01-02, six weeks after deploy plus indexing; judge by POSITION, not impressions, because gift-search impressions fall after Christmas):** (a) Wine: impression-weighted average position of the wine query cluster below 50, and at least one wine query in the top 30, means the rewrite worked, so extend the same treatment to the next guides with impressions (book lovers, 90s); still above 70 means stop spending effort on head-term guides. Needs at least 100 wine impressions in the window to read. (b) Nostalgia: "90s nostalgia gifts" at 20 or better, or any nostalgia query in the top 10, is a pass; otherwise leave the guides alone. (c) Kill criterion: if neither group moves, on-page changes alone are not the lever, so stop rewriting guides and put the effort into links and Pinterest instead. Baselines are the numbers above.
 - Request Indexing for the four updated URLs: done 2026-11-20 after merge (PR #61). dad guide re-check still planned for mid-January (Phase 64); no Pinterest pin was made for the new wine title.
 
+### Phase 78: Emailed results locked down — branch `fix/email-results-security` (2026-11-29)
+- Why: `/api/send-results` emailed whatever gifts the caller posted, from our domain to any address, with an unchecked, unescaped Viator link. Saved sends showed no misuse (4 sends, 2 addresses, 8/26-8/30).
+- The page now posts `{email, runId}` only. The server loads that run's gifts from `sessions` and builds the email in `lib/results-email.ts`: at most 4 gifts, length limits, web and phone numbers removed from text (the finder's wording can be steered by free text), every attribute escaped. Optional `city` for experience searches is validated (the city box branch will send it).
+- Email links are plain store searches with NO affiliate IDs (Amazon, Rakuten and Viator bar affiliate links in email). The affiliate line in the footer is gone.
+- Limits: 10 an hour per IP and now 3 a day per recipient. Errors no longer return internal messages. Still fails open if Upstash is unreachable.
+- Related: the finder's buy button only follows a saved Viator link if it points at www.viator.com (share links can be edited); group list item links must be http(s).
+- Results from a link with no stored run (very old share links) can't be emailed; the page says to run the finder again.
+- Verified: build clean; builder tested with hostile input and 148 real runs (nothing dropped or altered); the local route rejects bad requests. A successful send was NOT tested (it would send mail and write a row).
+
 ### Phase 76: Weak Viator searches fixed — branch `fix/viator-guide-searches` (2026-11-29)
 - Why: an audit (`docs/viator-link-audit-2026-11-29.md`) found 14 of 66 fixed Viator links showing unrelated results, including all three on the 90s guide.
 - Link-only changes (visible text and thumbnails unchanged): 90s, 80s and retro tribute picks now search "tribute show"; 90s activity pick "indoor skydiving"; wine-lovers tasting/blending and women's tasting class "wine tasting". New optional `imageQuery` on `GiftPick` keeps the old thumbnail.
