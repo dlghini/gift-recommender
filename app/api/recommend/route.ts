@@ -5,6 +5,7 @@ import { Redis } from "@upstash/redis";
 import { getDb } from "@/lib/db";
 import { fetchPixabayImage } from "@/lib/pixabay";
 import { cleanGift } from "@/lib/gift-format";
+import { buildViatorSearchLink } from "@/lib/affiliate";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
 
 const redis =
@@ -95,15 +96,13 @@ const BUDGET_LABELS: Record<string, string> = {
   "250+": "$250 or more",
 };
 
-const VIATOR_PID = "P00304135";
-
 // Viator's site search has no "near me" mode, but a text query of "<activity> <city>"
 // does return that city's experiences (and the closest local match when the exact
 // activity isn't offered there). Vercel gives us the visitor's city via a header; if
 // it's missing (local dev, unresolved), fall back to the bare activity search.
 export function buildViatorSearchUrl(activity: string, city?: string): string {
   const text = city ? `${activity} ${city}` : activity;
-  return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(text)}&pid=${VIATOR_PID}`;
+  return buildViatorSearchLink(text);
 }
 
 function viewerCity(request: Request): string {
