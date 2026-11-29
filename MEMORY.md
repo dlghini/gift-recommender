@@ -110,6 +110,13 @@
 - Results from a link with no stored run (very old share links) can't be emailed; the page says to run the finder again.
 - Verified: build clean; builder tested with hostile input and 148 real runs (nothing dropped or altered); the local route rejects bad requests. A successful send was NOT tested (it would send mail and write a row).
 
+### Phase 77: "Where do they live?" on experience cards — branch `feature/recipient-city` (2026-11-29)
+- Why: the finder adds the shopper's city (guessed from IP) to experience searches, but the recipient may live elsewhere.
+- Each experience card on the results screen has a city box, prefilled from `searchCity` (new field on Viator gifts from `/api/recommend`). One shared city for the run: editing any box rewrites every experience link, so the buy button, share link, emailed results and group list use it, and "Try different gifts" keeps it. Empty box searches with no city. Saved-gift copies made earlier keep their old link.
+- `buy_clicked` for Viator adds `city_edited` (true/false). The typed city is not sent as an event property.
+- Merged after Phase 78, so the emailed-results request now also sends `city` (the box value) for the server to validate and use.
+- Verified: type check and build clean; on localhost typing, clearing, regenerate and a stubbed email all produced the expected links; fits a 375px screen; the live local API returns the city when the Vercel header is set.
+
 ### Phase 76: Weak Viator searches fixed — branch `fix/viator-guide-searches` (2026-11-29)
 - Why: an audit (`docs/viator-link-audit-2026-11-29.md`) found 14 of 66 fixed Viator links showing unrelated results, including all three on the 90s guide.
 - Link-only changes (visible text and thumbnails unchanged): 90s, 80s and retro tribute picks now search "tribute show"; 90s activity pick "indoor skydiving"; wine-lovers tasting/blending and women's tasting class "wine tasting". New optional `imageQuery` on `GiftPick` keeps the old thumbnail.

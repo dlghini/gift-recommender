@@ -234,7 +234,8 @@ ${GIFT_PREFERENCE_INSTRUCTIONS[giftPreference] ?? GIFT_PREFERENCE_INSTRUCTIONS.b
         const imageUrl = await fetchPixabayImage(gift.imageQuery || gift.searchQuery || gift.name, gift.tags);
         if (gift.store === "viator") {
           const affiliateUrl = buildViatorSearchUrl(gift.searchQuery || gift.name, city);
-          return { ...gift, imageUrl, affiliateUrl };
+          // searchCity prefills "Where do they live?" so the shopper can correct it.
+          return { ...gift, imageUrl, affiliateUrl, searchCity: city };
         }
         return { ...gift, imageUrl };
       })
