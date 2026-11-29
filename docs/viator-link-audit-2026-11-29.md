@@ -30,7 +30,7 @@ Food tours held up better with a city (5, 6, 8, 6, 2).
 
 - Each search was opened on viator.com without the tracking settings, and the first 8 results were judged by hand for whether they match the activity.
 - Good: 6 or more of 8 match. Mixed: 3 to 5. Poor: 0 to 2. Borderline rows are judgment calls.
-- Run once, from Thailand, with no dates chosen. Results change and may differ for a US visitor.
+- Run once, from Austin, with no dates chosen. Results change over time and may differ by visitor.
 - Ratings are about the activity only. Guide searches carry no city, so even Good rows usually show places all over the world.
 
 ## Totals
