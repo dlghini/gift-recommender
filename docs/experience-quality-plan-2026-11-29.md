@@ -77,7 +77,7 @@ Use claude-haiku-5-5 for the live pass, subject to a latency test and a fresh ac
 
 The finder now follows the rule for Viator. On cities used in no earlier test, the finished code was hand-checked at 67 of 70 right, just under the 96% gate on the full set. The three misses (two "brew" tours without working breweries, one sail with no sunset) led to tighter rules that have not been scored again. No gift cards or wrong-state results appeared in that set; an earlier run had offered a Tijuana day trip, which is now rejected. Matching by Viator category alone was dropped, so fewer pairs get a card: 16% to 31% across the new city groups, smaller markets lowest.
 
-Before merge: add `VIATOR_API_KEY_LIVE` in Vercel.
+`VIATOR_API_KEY_LIVE` is saved in Vercel (Production and Preview). Each listing's pass or fail is remembered for 30 days.
 
 ## Phases
 

@@ -1,7 +1,7 @@
-import { Redis } from "@upstash/redis";
 import { ACTIVITIES, describeActivity, type ActivityKey } from "./activities";
 import { MAX_MILES, milesBetween, type Destination } from "./destinations";
 import { judgeListings } from "./judge";
+import { redis } from "./redis";
 import { locationCenters, productLocationRefs, searchTag, searchText, viatorKey, type Listing } from "./viator-api";
 
 // The rule: show an experience only when a specific listing passes every check.
@@ -34,9 +34,6 @@ const BLOCKED = /cannabis|marijuana|\bweed\b|\b420\b|puff,? ?pass|\bcbd\b|adults
 const SELF_GUIDED = /self[- ]?guided|audio (tour|guide)|smartphone/i;
 // A present for one person can't depend on bringing a crowd.
 const GROUP_MINIMUM = /\b(\d+|two|three|four|five|six) or more\b|\bminimum (of )?\d+ (people|passengers|guests)/i;
-
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? Redis.fromEnv() : null;
 
 export const experiencesEnabled = () => viatorKey() !== "";
 
