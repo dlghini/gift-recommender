@@ -75,7 +75,7 @@ const ETSY_MID = "54027";
 function buildBuyUrl(gift: GiftResult): string {
   if (gift.store === "viator") {
     // affiliateUrl is a real, pre-attributed Viator productUrl when available; fall back to a basic search link
-    if (gift.affiliateUrl && gift.affiliateUrl !== "#") return gift.affiliateUrl;
+    if (gift.affiliateUrl?.startsWith("https://www.viator.com/")) return gift.affiliateUrl;
     return buildViatorSearchLink(gift.searchQuery || gift.name);
   }
   if (gift.store === "etsy") {
@@ -527,7 +527,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       const res = await fetch("/api/send-results", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailValue, gifts }),
+        // The server sends the picks it saved for this run, not what is in the page.
+        body: JSON.stringify({ email: emailValue, runId: gifts.find((g) => g.runId)?.runId ?? runIdRef.current }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");

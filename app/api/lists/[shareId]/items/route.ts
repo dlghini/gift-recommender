@@ -22,6 +22,10 @@ export async function POST(
       return Response.json({ error: "A gift name is required." }, { status: 400 });
     }
 
+    // Saved links are shown to everyone with the list, so only web addresses are kept.
+    const url = body.url?.trim() ?? "";
+    const safeUrl = /^https?:\/\//i.test(url) ? url : null;
+
     const sql = getDb();
     const [list] = await sql`
       SELECT id FROM gift_lists WHERE share_id = ${shareId} AND clerk_user_id = ${userId}
@@ -32,7 +36,7 @@ export async function POST(
       INSERT INTO gift_list_items (list_id, name, price, rationale, url, image_url)
       VALUES (
         ${list.id}, ${body.name.trim()}, ${body.price?.trim() || null},
-        ${body.rationale?.trim() || null}, ${body.url?.trim() || null},
+        ${body.rationale?.trim() || null}, ${safeUrl},
         ${body.imageUrl?.trim() || null}
       )
       RETURNING id, name, price, rationale, url, image_url AS "imageUrl",
