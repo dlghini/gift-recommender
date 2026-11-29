@@ -15,6 +15,9 @@ export interface EmailGift {
   imageUrl?: string;
   /** City for an experience search. */
   city?: string;
+  /** The checked listing, without affiliate parameters, and its photo. */
+  listingUrl?: string;
+  listingImageUrl?: string;
 }
 
 export const MAX_EMAIL_GIFTS = 4;
@@ -47,17 +50,39 @@ function savedCity(affiliateUrl: unknown, searchQuery: string): string {
   }
 }
 
+// A Viator listing page, stripped of the affiliate parameters.
+function savedListing(affiliateUrl: unknown): string | undefined {
+  if (typeof affiliateUrl !== "string") return undefined;
+  try {
+    const url = new URL(affiliateUrl);
+    return url.protocol === "https:" && url.hostname === "www.viator.com" && url.pathname.startsWith("/tours/")
+      ? `${url.origin}${url.pathname}`
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function savedListingImage(imageUrl: unknown): string | undefined {
+  if (typeof imageUrl !== "string") return undefined;
+  try {
+    const url = new URL(imageUrl);
+    return url.protocol === "https:" && url.hostname.endsWith(".tripadvisor.com") ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Turns the saved JSON for a run into the gifts an email may contain. */
-export function toEmailGifts(saved: unknown, cityOverride?: unknown): EmailGift[] {
+export function toEmailGifts(saved: unknown): EmailGift[] {
   if (!Array.isArray(saved)) return [];
-  const override = typeof cityOverride === "string" ? cityOverride.trim() : undefined;
   return saved.slice(0, MAX_EMAIL_GIFTS).flatMap((raw) => {
     const g = (raw ?? {}) as Record<string, unknown>;
     const name = plainText(g.name, 120);
     if (!name) return [];
     const searchQuery = (typeof g.searchQuery === "string" ? g.searchQuery : name).slice(0, 120);
     const store = g.store === "etsy" || g.store === "viator" ? g.store : "amazon";
-    const city = override ?? savedCity(g.affiliateUrl, searchQuery);
+    const city = savedCity(g.affiliateUrl, searchQuery);
     return [{
       name,
       price: plainText(g.price, 60),
@@ -68,11 +93,14 @@ export function toEmailGifts(saved: unknown, cityOverride?: unknown): EmailGift[
       searchQuery,
       imageQuery: typeof g.imageQuery === "string" ? g.imageQuery.slice(0, 120) : undefined,
       city: store === "viator" && CITY_RE.test(city) ? city : undefined,
+      listingUrl: store === "viator" ? savedListing(g.affiliateUrl) : undefined,
+      listingImageUrl: store === "viator" ? savedListingImage(g.imageUrl) : undefined,
     }];
   });
 }
 
 export function storeSearchUrl(gift: EmailGift): string {
+  if (gift.listingUrl) return gift.listingUrl;
   if (gift.store === "viator") {
     const text = [gift.searchQuery, gift.city].filter(Boolean).join(" ");
     return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(text)}`;

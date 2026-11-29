@@ -42,9 +42,7 @@ export async function POST(request: Request) {
     if (!(await allowed(ipLimit, ip))) return fail(429, "Too many requests. Please try again in an hour.");
 
     // The caller names a finder run; the picks themselves come from our database.
-    const body = (await request.json().catch(() => null)) as
-      | { email?: unknown; runId?: unknown; city?: unknown }
-      | null;
+    const body = (await request.json().catch(() => null)) as { email?: unknown; runId?: unknown } | null;
     const email = typeof body?.email === "string" ? body.email.trim() : "";
 
     if (email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
@@ -56,7 +54,7 @@ export async function POST(request: Request) {
     const sql = getDb();
     const [run] = await sql`SELECT gifts FROM sessions WHERE run_id = ${runId} ORDER BY id DESC LIMIT 1`;
     const saved = typeof run?.gifts === "string" ? JSON.parse(run.gifts) : run?.gifts;
-    const gifts = toEmailGifts(saved, body?.city);
+    const gifts = toEmailGifts(saved);
     if (gifts.length === 0) return fail(404, "Run the gift finder again, then send your picks.");
 
     if (!(await allowed(inboxLimit, email.toLowerCase()))) {
@@ -68,7 +66,7 @@ export async function POST(request: Request) {
     const giftsWithImages = await Promise.all(
       gifts.map(async (gift) => ({
         ...gift,
-        imageUrl: await fetchPixabayImage(gift.imageQuery || gift.searchQuery, gift.tags),
+        imageUrl: gift.listingImageUrl ?? (await fetchPixabayImage(gift.imageQuery || gift.searchQuery, gift.tags)),
       }))
     );
 

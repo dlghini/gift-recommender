@@ -67,24 +67,20 @@ interface GiftResult {
   imageQuery?: string;
   imageUrl?: string;
   runId?: string;
-  // City in an experience link: guessed from the shopper, editable on the card.
+  // Set on experiences backed by a checked listing: what it is and where.
+  activity?: string;
   searchCity?: string;
+  rating?: number;
+  reviews?: number;
 }
 
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
 
-// Rebuilds an experience link around the city typed on the card. Updating the
-// gift itself carries it into the buy button, share link, email and group list.
-function withCity(gift: GiftResult, city: string): GiftResult {
-  if (gift.store !== "viator") return gift;
-  const text = [gift.searchQuery || gift.name, city.trim()].filter(Boolean).join(" ");
-  return { ...gift, searchCity: city, affiliateUrl: buildViatorSearchLink(text) };
-}
-
 function buildBuyUrl(gift: GiftResult): string {
   if (gift.store === "viator") {
-    // affiliateUrl is a real, pre-attributed Viator productUrl when available; fall back to a basic search link
+    // affiliateUrl is a real, pre-attributed Viator productUrl. The search link only
+    // remains for results shared or saved before listings were checked.
     if (gift.affiliateUrl?.startsWith("https://www.viator.com/")) return gift.affiliateUrl;
     return buildViatorSearchLink(gift.searchQuery || gift.name);
   }
@@ -131,6 +127,65 @@ function pickEmoji(tags: string[], type?: "product" | "experience"): string {
     if (match) return match;
   }
   return type === "experience" ? "🎟️" : "🎁";
+}
+
+// "Where else?" on an experience card: runs the same checks for another city and
+// swaps the listing only when one passes.
+function CityCheck({ gift, onFound }: { gift: GiftResult; onFound: (changes: Partial<GiftResult>) => void }) {
+  const [city, setCity] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const check = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!city.trim() || checking) return;
+    setChecking(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/experience-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId: gift.runId, activity: gift.activity, city }),
+      });
+      const data = await res.json();
+      if (data.found) {
+        onFound(data.gift);
+        setCity("");
+      } else {
+        setMessage(data.message ?? "We couldn't check that city just now.");
+      }
+    } catch {
+      setMessage("We couldn't check that city just now.");
+    }
+    setChecking(false);
+  };
+
+  return (
+    <form onSubmit={check} className="mt-4">
+      <label className="block">
+        <span className="text-xs font-semibold text-stone-700">Do they live somewhere else?</span>
+        <div className="mt-1 flex gap-2">
+          <Input
+            type="text"
+            placeholder="City, State"
+            maxLength={60}
+            autoComplete="off"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="border-stone-200 focus:border-indigo-400"
+          />
+          <Button type="submit" variant="outline" disabled={!city.trim() || checking} className="shrink-0 h-9 text-sm">
+            {checking ? "Checking…" : "Check"}
+          </Button>
+        </div>
+      </label>
+      {message && (
+        <p role="status" className="mt-1.5 text-xs text-stone-500">
+          {message}
+        </p>
+      )}
+    </form>
+  );
 }
 
 // Renders the gift's real photo when we have one; falls back to an emoji if there's no image
@@ -207,9 +262,13 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   const savedIds = new Set(savedGifts.map((g) => g.id));
   const [attempt, setAttempt] = useState(0);
   const [seenGifts, setSeenGifts] = useState<string[]>([]);
+  const [seenActivities, setSeenActivities] = useState<string[]>([]);
   const [gifts, setGifts] = useState<GiftResult[]>([]);
-  // null until the shopper edits it; then it also applies to regenerated picks.
-  const [recipientCity, setRecipientCity] = useState<string | null>(null);
+  // Where the recipient lives, so experiences can be checked there. Kept out of
+  // the form object so what someone types never goes to analytics.
+  const [recipientCity, setRecipientCity] = useState("");
+  const cityTypedRef = useRef(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({
     relationship: "",
@@ -326,6 +385,16 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     }
   }, []);
 
+  // Start the city box with the shopper's own approximate city, unless they've typed.
+  useEffect(() => {
+    fetch("/api/location")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.city && !cityTypedRef.current) setRecipientCity(data.city);
+      })
+      .catch(() => {});
+  }, []);
+
   // Load the user's saved profiles once Clerk reports them signed in (unless
   // they arrived via a share link or a specific profile already).
   useEffect(() => {
@@ -384,7 +453,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...form });
       runEvent(runId, "regenerate_clicked", { attempt: nextAttempt });
     } else {
-      posthog?.capture("wizard_completed", form);
+      posthog?.capture("wizard_completed", { ...form, has_city: recipientCity.trim() !== "" });
       // Pinterest: mid-funnel conversion — one per genuine wizard run
       // (regenerates are excluded by the branch above).
       trackPinterest("lead", { lead_type: "wizard_completed" });
@@ -397,6 +466,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           ...form,
           attempt: nextAttempt,
           exclude,
+          excludeActivities: seenActivities,
+          recipientCity,
           runId,
           isInternal,
           questionMeta: questionMetaRef.current,
@@ -404,10 +475,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "API error");
-      const results = (data as Omit<GiftResult, "id">[])
-        .map((g) => ({ ...g, id: crypto.randomUUID(), runId }))
-        .map((g) => (recipientCity === null ? g : withCity(g, recipientCity)));
+      const results = (data.gifts as Omit<GiftResult, "id">[]).map((g) => ({ ...g, id: crypto.randomUUID(), runId }));
       setSeenGifts((prev) => [...prev, ...results.map((g) => g.name)]);
+      setSeenActivities((prev) => [...prev, ...results.flatMap((g) => (g.activity && g.type === "experience" ? [g.activity] : []))]);
+      setNotice(data.notice ?? null);
       setGifts(results);
       setStep("results");
       posthog?.capture("recommendations_shown", { attempt: nextAttempt, gifts: results.map((g) => g.name) });
@@ -436,7 +507,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   };
 
   const back = () => {
-    if (step === "results") { setStep(4); setAttempt(0); setSeenGifts([]); }
+    if (step === "results") { setStep(4); setAttempt(0); setSeenGifts([]); setSeenActivities([]); }
     else if (typeof step === "number" && step > 1) {
       let target = step - 1;
       if (target === 3 && prefilledSteps.s3) target = 2;
@@ -545,8 +616,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
         body: JSON.stringify({
           email: emailValue,
           runId: gifts.find((g) => g.runId)?.runId ?? runIdRef.current,
-          // The box on the experience cards; the server checks it before using it.
-          city: gifts.find((g) => g.store === "viator")?.searchCity,
         }),
       });
       const data = await res.json();
@@ -563,18 +632,19 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     }
   };
 
-  const handleCityChange = (city: string) => {
-    setRecipientCity(city);
-    setGifts((prev) => prev.map((g) => withCity(g, city)));
+  // Updating the gift itself carries the new listing into the buy button, share
+  // link, email and group list.
+  const handleListingChange = (id: string, changes: Partial<GiftResult>) => {
+    setGifts((prev) => prev.map((g) => (g.id === id ? { ...g, ...changes } : g)));
+    posthog?.capture("experience_city_changed");
   };
 
   const handleBuyClick = (gift: GiftResult) => {
-    // Records only whether the city was edited, never what was typed.
     posthog?.capture("buy_clicked", {
       gift: gift.name,
       store: gift.store,
       price: gift.price,
-      ...(gift.store === "viator" && { city_edited: recipientCity !== null }),
+      ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
       ...form,
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
@@ -641,6 +711,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
           <h1 className="font-heading text-3xl text-stone-900 mb-3">3 gifts they&apos;ll love</h1>
           <AffiliateDisclosure className="mb-8" />
+          {notice && (
+            <p role="status" className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-stone-700">
+              {notice}
+            </p>
+          )}
 
           <div className="flex flex-col gap-4">
             {gifts.map((gift, idx) => (
@@ -664,6 +739,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           )}
                           <h2 className="font-heading text-lg text-stone-900 leading-tight">{gift.name}</h2>
                           <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.price}</p>
+                          {gift.type === "experience" && gift.rating && (
+                            <p className="text-xs text-stone-500 mt-1">
+                              {gift.searchCity} · {gift.rating.toFixed(1)} out of 5 from {gift.reviews?.toLocaleString("en-US")} Viator reviews
+                            </p>
+                          )}
                         </div>
                         <button
                           onClick={() => handleHeartClick(gift)}
@@ -679,19 +759,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           <span key={tag} className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-100">{tag}</span>
                         ))}
                       </div>
-                      {gift.store === "viator" && (
-                        <label className="mt-4 block">
-                          <span className="text-xs font-semibold text-stone-700">Where do they live?</span>
-                          <Input
-                            type="text"
-                            placeholder="City"
-                            maxLength={60}
-                            autoComplete="off"
-                            value={gift.searchCity ?? ""}
-                            onChange={(e) => handleCityChange(e.target.value)}
-                            className="mt-1 border-stone-200 focus:border-indigo-400"
-                          />
-                        </label>
+                      {gift.store === "viator" && gift.activity && gift.runId && (
+                        <CityCheck gift={gift} onFound={(changes) => handleListingChange(gift.id, changes)} />
                       )}
                       <Button
                         className={cn(
@@ -982,6 +1051,24 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                     <button key={p.value} onClick={() => setForm((f) => ({ ...f, giftPreference: p.value }))} className={pillClass(form.giftPreference === p.value)}>{p.label}</button>
                   ))}
                 </div>
+                {form.giftPreference !== "gifts" && (
+                  <label className="mt-5 block">
+                    <span className="text-xs font-semibold text-stone-400 uppercase tracking-wider">Where do they live?</span>
+                    <Input
+                      type="text"
+                      placeholder="City, State (optional)"
+                      maxLength={60}
+                      autoComplete="off"
+                      value={recipientCity}
+                      onChange={(e) => {
+                        cityTypedRef.current = true;
+                        setRecipientCity(e.target.value);
+                      }}
+                      className="mt-2 border-stone-200 focus:border-amber-400"
+                    />
+                    <span className="mt-1.5 block text-xs text-stone-400">We only suggest experiences you can book near them.</span>
+                  </label>
+                )}
               </div>
             )}
 
