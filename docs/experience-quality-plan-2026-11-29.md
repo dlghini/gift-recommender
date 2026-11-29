@@ -83,6 +83,19 @@ The finder now follows the rule for Viator. On cities used in no earlier test, t
 
 57 cards from 23 cities used in no earlier test: 55 right (96.5%), which passes the 96% gate by one borderline card (54 of 57 would fail). First 50: 48. No gift cards or wrong-state results. Only 57 of 460 pairs got a card; Omaha, Grand Rapids and Virginia Beach got none (Virginia Beach had timeouts; Omaha and Grand Rapids have almost no matching listings). 9 pairs timed out. Misses: a sail offered as a live music show, and a cooking class that refuses single bookings. The same sail also appeared as that city's sunset cruise, and nothing yet stops one finder run showing a listing twice. Cards: `experience-card-check-final-2026-11-29.md`.
 
+Why the other pairs got none (same 460, traced stage by stage):
+
+| Where it dropped out | Share |
+|---|---|
+| Viator returned no listing for that activity in that city | 68% |
+| Got a card | 12% |
+| Listings in the category, but no title naming the activity | 8% |
+| Too few reviews or rating under 4.0 | 6% |
+| Rejected by the model pass | 3% |
+| Over budget, blocked, too far or based elsewhere | about 2% |
+
+The three misses were then fixed (one card per listing, single-booking refusals read from descriptions, live music must be a show). These fixes have targeted tests only, not a new accuracy score.
+
 ## Phases
 
 ### 0. Pause finder experience cards (now)

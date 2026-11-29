@@ -71,6 +71,9 @@ export async function POST(request: Request) {
     }
 
     const { title, price, url, imageUrl, rating, reviews } = result.listing;
+    if (saved.some((g) => g?.activity !== activity && g?.affiliateUrl === url)) {
+      return reply(`The best match near ${match.destination.label} is already one of your picks.`);
+    }
     const gift = {
       name: title,
       price,

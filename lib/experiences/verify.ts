@@ -32,8 +32,11 @@ const BUDGET_TOP: Record<string, number> = { "under-25": 25, "25-50": 50, "50-10
 const BLOCKED = /cannabis|marijuana|\bweed\b|\b420\b|puff,? ?pass|\bcbd\b|adults?[- ]only|erotic|burlesque|strip(per| club)|\bnude\b|boudoir|gift ?card/i;
 // Phone-app and audio walks make a weak present.
 const SELF_GUIDED = /self[- ]?guided|audio (tour|guide)|smartphone/i;
-// A present for one person can't depend on bringing a crowd.
-const GROUP_MINIMUM = /\b(\d+|two|three|four|five|six) or more\b|\bminimum (of )?\d+ (people|passengers|guests)/i;
+// A present for one person can't depend on bringing someone else. Checked in the
+// title and the description, where operators often mention it.
+const GROUP_MINIMUM =
+  /\b(\d+|two|three|four|five|six) (people|persons|guests|passengers|adults|participants) or more\b|\b(\d+|two|three|four|five|six) or more (people|persons|guests|passengers|adults|participants)\b|\b(only book for|book for at least) (\d+|two|three|four)\b|\bminimum (of |booking (of |is )?)?(\d+|two|three|four) (people|persons|guests|passengers|adults|participants)\b|\b(do not|don't|cannot|can't) (accommodate|accept)\b[^.!]{0,40}\b(part(y|ies)|booking)s? (of |for )?(1|one)\b/i;
+const GROUP_TITLE = /\b(\d+|two|three|four|five|six) or more\b/i;
 
 export const experiencesEnabled = () => viatorKey() !== "";
 
@@ -64,7 +67,8 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
     if (!listing.primaryHere || !listing.url.startsWith("https://www.viator.com/")) continue;
     if (listing.fromPrice <= 0 || listing.fromPrice > top) continue;
     if (BLOCKED.test(`${listing.title} ${listing.description}`)) continue;
-    if (SELF_GUIDED.test(listing.title) || GROUP_MINIMUM.test(listing.title)) continue;
+    if (SELF_GUIDED.test(listing.title) || GROUP_TITLE.test(listing.title)) continue;
+    if (GROUP_MINIMUM.test(`${listing.title}. ${listing.description}`)) continue;
     // Title and category agreeing was by far the most reliable signal in testing.
     seen.set(listing.code, { listing, rank: tagged.has(listing.code) ? 0 : 1 });
   }
@@ -110,7 +114,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
 export async function verifyExperience(request: VerifyRequest): Promise<VerifyResult> {
   if (!experiencesEnabled()) return { status: "none" };
   const minor = request.ageRange === "Under 10" || request.ageRange === "10–17";
-  const cacheKey = `giftwhisperer:exp:v5:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
+  const cacheKey = `giftwhisperer:exp:v6:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
 
   if (redis) {
     try {

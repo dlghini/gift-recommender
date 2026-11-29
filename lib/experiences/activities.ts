@@ -145,6 +145,7 @@ export const ACTIVITIES = {
     search: "live music show",
     tags: [21624, 21609],
     title: /concert|live music|jazz|live show|music show/i,
+    must: "a concert or show where the music is the main event. A cruise, meal, tour or bar crawl with musicians does not count",
   },
 } satisfies Record<string, Activity>;
 

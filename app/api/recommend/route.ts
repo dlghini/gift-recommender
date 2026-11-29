@@ -253,7 +253,16 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
 
     // Verified experiences first claim their share of the slots, gifts fill the rest.
     const ranks = pool.map((_, i) => i);
-    const verified = ranks.filter((i) => checks.get(i)?.status === "verified").slice(0, mix.maxExperiences);
+    // One listing can pass for two activities; it only gets one card.
+    const listed = new Set<string>();
+    const verified = ranks
+      .filter((i) => {
+        const check = checks.get(i);
+        if (check?.status !== "verified" || listed.has(check.listing.url)) return false;
+        listed.add(check.listing.url);
+        return true;
+      })
+      .slice(0, mix.maxExperiences);
     const products = ranks.filter((i) => !isExperience(pool[i])).slice(0, SHOWN_COUNT - verified.length);
     const picked = [...verified, ...products].sort((a, b) => a - b);
 
