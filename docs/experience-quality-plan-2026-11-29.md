@@ -79,6 +79,10 @@ The finder now follows the rule for Viator. On cities used in no earlier test, t
 
 `VIATOR_API_KEY_LIVE` is saved in Vercel (Production and Preview). Each listing's pass or fail is remembered for 30 days.
 
+## Final rules scored, 2026-11-29
+
+57 cards from 23 cities used in no earlier test: 55 right (96.5%), which passes the 96% gate by one borderline card (54 of 57 would fail). First 50: 48. No gift cards or wrong-state results. Only 57 of 460 pairs got a card; Omaha, Grand Rapids and Virginia Beach got none (Virginia Beach had timeouts; Omaha and Grand Rapids have almost no matching listings). 9 pairs timed out. Misses: a sail offered as a live music show, and a cooking class that refuses single bookings. The same sail also appeared as that city's sunset cruise, and nothing yet stops one finder run showing a listing twice. Cards: `experience-card-check-final-2026-11-29.md`.
+
 ## Phases
 
 ### 0. Pause finder experience cards (now)
