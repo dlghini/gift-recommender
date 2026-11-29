@@ -24,7 +24,7 @@ function PickImage({ pick }: { pick: GiftPick }) {
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams({
-      q: pick.searchQuery || pick.name,
+      q: pick.imageQuery || pick.searchQuery || pick.name,
       tags: pick.tags.join(","),
     });
     fetch(`/api/resolve-image?${params}`)
@@ -37,7 +37,7 @@ function PickImage({ pick }: { pick: GiftPick }) {
     return () => {
       active = false;
     };
-  }, [pick.searchQuery, pick.name, pick.tags]);
+  }, [pick.imageQuery, pick.searchQuery, pick.name, pick.tags]);
 
   if (src && !failed) {
     return (

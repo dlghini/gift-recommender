@@ -28,7 +28,7 @@ export const nostalgiaGifts80s: GiftGuide = {
       picks: [
         { name: "Vinyl reissue of the record they played to death", price: "$25–$40", why: "Purple Rain, Thriller, Born in the U.S.A., Rio. A clean pressing of the one that lived on the turntable.", tags: ["Music", "Retro"], store: "amazon", searchQuery: "1980s vinyl records reissue" },
         { name: "Audio-Technica AT-LP60X turntable", price: "$120–$150", why: "Built-in preamp, easy setup, somewhere for that vinyl to actually play.", tags: ["Music", "Tech"], store: "amazon", searchQuery: "audio technica turntable at-lp60x" },
-        { name: "Tickets to an 80s tribute night or legacy act", price: "From $45 per person", why: "A synth-pop, hair-metal, or new-wave act still on the road, or a tribute band doing the whole catalog.", tags: ["Experience", "Music"], store: "viator", searchQuery: "80s tribute band concert" },
+        { name: "Tickets to an 80s tribute night or legacy act", price: "From $45 per person", why: "A synth-pop, hair-metal, or new-wave act still on the road, or a tribute band doing the whole catalog.", tags: ["Experience", "Music"], store: "viator", searchQuery: "tribute show", imageQuery: "80s tribute band concert" },
         { name: "Framed reproduction movie poster", price: "$30–$70", why: "The film above, done as real wall art rather than a dorm-room roll of paper.", tags: ["Art", "Personalized"], store: "etsy", searchQuery: "1980s movie poster reproduction print" },
         { name: "An oral history of 80s pop culture", price: "$18–$30", why: "A well-reviewed book on early MTV, the decade's cinema, or the golden age of the arcade.", tags: ["Books", "Reading"], store: "amazon", searchQuery: "1980s pop culture history book" },
       ],

@@ -14,6 +14,8 @@ export interface GiftPick {
   store: Store;
   /** 2–5 word query that reliably surfaces this on the store. */
   searchQuery: string;
+  /** Photo search for the card thumbnail, when searchQuery would pick a worse one. */
+  imageQuery?: string;
 }
 
 export interface GiftGuideSection {
