@@ -101,12 +101,20 @@
 - **Numeric gate (check about 2027-01-02, six weeks after deploy plus indexing; judge by POSITION, not impressions, because gift-search impressions fall after Christmas):** (a) Wine: impression-weighted average position of the wine query cluster below 50, and at least one wine query in the top 30, means the rewrite worked, so extend the same treatment to the next guides with impressions (book lovers, 90s); still above 70 means stop spending effort on head-term guides. Needs at least 100 wine impressions in the window to read. (b) Nostalgia: "90s nostalgia gifts" at 20 or better, or any nostalgia query in the top 10, is a pass; otherwise leave the guides alone. (c) Kill criterion: if neither group moves, on-page changes alone are not the lever, so stop rewriting guides and put the effort into links and Pinterest instead. Baselines are the numbers above.
 - Request Indexing for the four updated URLs: done 2026-11-20 after merge (PR #61). dad guide re-check still planned for mid-January (Phase 64); no Pinterest pin was made for the new wine title.
 
+### Phase 75: Viator tracking parameters — branch `fix/viator-tracking-params` (2026-11-29)
+- Why: Viator showed no visitors in October or November although PostHog recorded 4 guide clicks in November. Our links carried only `pid`; the partner dashboard's link tool also adds `mcid=42383&medium=link`, and Viator's link guide says PID and MCID are required for payment. The dashboard's only Source Type, all time, is "Affiliate API" (the product links the finder used until 2026-09-02), so no plain link of ours has been seen to register.
+- All Viator links now come from `buildViatorSearchLink()` in `lib/affiliate.ts` (guides, finder, home example card, emailed results). Search pages as targets are allowed by Viator and unchanged.
+- Verified: build clean; on localhost the home card, three guides and a live finder response carry all three parameters. NOT yet verified that Viator records a visit: after deploy, open one link without booking and check Performance the next day.
+- Not covered: URLs already saved in shared results or gift lists keep the old form.
+- Open: emailed results still carry affiliate links, which the Phase 27 note says Amazon, Rakuten and Viator prohibit. Payout details not entered (Daniel's to do).
+
 ### Phase 74: Finder button at the top of the research page — branch `feature/research-page-finder-cta` (2026-11-27)
 - Why: Search Console (to 11/25) showed the research page with 117 impressions and 0 clicks, mostly tool searches ("ai gift ideas", "gift ideas ai"), while its only wizard link sat in the closing paragraph.
 - New `components/research/finder-cta.tsx` under the byline, same card and button as the guide pages. Sends `cta_clicked` {location: "research_top"}. Title and description unchanged.
 - Recheck ~12/7: page position (23.8 at launch of this change) and `research_top` clicks.
 
 ### Phase 73: Self-hosted fonts — branch `feature/self-host-fonts` (2026-11-27)
+- Decision 2026-11-27 (Daniel: "Keep Times"): body text renders in the browser default serif (Times). Keep it; do not "fix".
 - Why: Vercel builds failed intermittently loading Source Serif 4 from Google ("Can't resolve '@vercel/turbopack-next/internal/font/google/font'"): 11/11, 11/24, 11/25, 11/26.
 - The 17 woff2 files `next/font/google` produced were copied from a local build into `public/fonts/`, with their unicode ranges and fallback metrics in `app/fonts.css`. Source Serif is now one 400 to 700 variable face per subset instead of four identical ones.
 - `app/layout.tsx` preloads only the Source Serif latin file (Geist and Geist Mono were preloaded before but nothing renders in them). `next.config.ts` caches `/fonts/*.woff2` for a year, so rename a file if it is replaced.

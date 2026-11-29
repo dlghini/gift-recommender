@@ -3,6 +3,7 @@ import { Redis } from "@upstash/redis";
 import { getDb } from "@/lib/db";
 import { getResend } from "@/lib/resend";
 import { fetchPixabayImage } from "@/lib/pixabay";
+import { buildViatorSearchLink } from "@/lib/affiliate";
 
 const ratelimit =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
@@ -15,7 +16,6 @@ const ratelimit =
 
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
-const VIATOR_PID = "P00304135";
 
 interface GiftResult {
   name: string;
@@ -33,7 +33,7 @@ interface GiftResult {
 function buildBuyUrl(gift: GiftResult): string {
   if (gift.store === "viator") {
     if (gift.affiliateUrl && gift.affiliateUrl !== "#") return gift.affiliateUrl;
-    return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(gift.searchQuery || gift.name)}&pid=${VIATOR_PID}`;
+    return buildViatorSearchLink(gift.searchQuery || gift.name);
   }
   if (gift.store === "etsy") {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery || gift.name)}`;

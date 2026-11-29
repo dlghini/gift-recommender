@@ -19,6 +19,7 @@ import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
 import { useResolvedImage } from "@/lib/use-resolved-image";
 import { trackPinterest, parsePriceValue } from "@/lib/pinterest";
+import { buildViatorSearchLink } from "@/lib/affiliate";
 
 function encodeSharePayload(form: FormState, gifts: GiftResult[]): string {
   return btoa(encodeURIComponent(JSON.stringify({ form, gifts })));
@@ -70,13 +71,12 @@ interface GiftResult {
 
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
-const VIATOR_PID = "P00304135";
 
 function buildBuyUrl(gift: GiftResult): string {
   if (gift.store === "viator") {
     // affiliateUrl is a real, pre-attributed Viator productUrl when available; fall back to a basic search link
     if (gift.affiliateUrl && gift.affiliateUrl !== "#") return gift.affiliateUrl;
-    return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(gift.searchQuery || gift.name)}&pid=${VIATOR_PID}`;
+    return buildViatorSearchLink(gift.searchQuery || gift.name);
   }
   if (gift.store === "etsy") {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery || gift.name)}`;

@@ -3,17 +3,23 @@
 // changes. Same IDs and shape as the builders in the wizard and landing page.
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
-const VIATOR_PID = "P00304135";
+// Viator needs all three: pid and mcid tie a booking to the account, medium
+// labels the traffic in its reports. Matches the partner dashboard's link tool.
+const VIATOR_TRACKING = "pid=P00304135&mcid=42383&medium=link";
 const AMAZON_TAG = "giftwhisper0e-20";
 const MEMOLIO_URL = "https://memolio.io/?ref=GIFTWHISPERER-5";
 
 export type Store = "amazon" | "etsy" | "viator" | "memolio";
 
+export function buildViatorSearchLink(text: string): string {
+  return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(text)}&${VIATOR_TRACKING}`;
+}
+
 export function buildAffiliateUrl(store: Store, searchQuery: string): string {
   if (store === "memolio") return MEMOLIO_URL;
   const q = encodeURIComponent(searchQuery);
   if (store === "viator") {
-    return `https://www.viator.com/searchResults/all?text=${q}&pid=${VIATOR_PID}`;
+    return buildViatorSearchLink(searchQuery);
   }
   if (store === "etsy") {
     const etsyUrl = `https://www.etsy.com/search?q=${q}`;

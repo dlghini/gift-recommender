@@ -7,10 +7,10 @@ import { ExternalLink, ChevronDown } from "lucide-react";
 import { DoodleIcon } from "@/components/doodle-icon";
 import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 import { cn } from "@/lib/utils";
+import { buildViatorSearchLink } from "@/lib/affiliate";
 
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
-const VIATOR_PID = "P00304135";
 
 const EXAMPLE_GIFTS = [
   {
@@ -62,7 +62,7 @@ const EXAMPLE_GIFTS = [
 
 function buildExampleUrl(gift: (typeof EXAMPLE_GIFTS)[number]): string {
   if (gift.store === "viator") {
-    return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(gift.searchQuery)}&pid=${VIATOR_PID}`;
+    return buildViatorSearchLink(gift.searchQuery);
   }
   if (gift.store === "etsy") {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery)}`;
