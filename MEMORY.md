@@ -875,6 +875,15 @@ Marketing-side pass to make Loved Ones obviously a feature, not a footnote. No n
 
 Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosure card, nav tooltip, first-visit nudge, wizard results card) now reads "birthday, holiday, and anniversary" instead of birthday-only. Homepage example-gifts eyebrow changed from "Examples only — yours will be personalized" to "Example gifts — yours will be personalized". Hero disclosure: dropped the plain "Free to use. No account required." line; the amber toggle itself now carries that text (was "Do I need an account?").
 
+### Phase 84: Daniel's first-hand notes on guide picks (2026-11-30)
+- Daniel wrote 23 notes in the "Gift Guide Product Notes" worksheet. 22 went onto 18 guides as an optional `note` field on `GiftPick`, shown on the card as "Daniel's note: ...". Daniel's words with typo and punctuation fixes only; never write or extend one for them. `updated` set to 2026-11-30 on those guides.
+- A product listed in several guides (turntable, arcade bar night) got the note only on the guide it was written under, so no text repeats across pages.
+- Held: the Kindle note for book-lovers until its ~1/5 verdict test ends (that page already has the 11/24 Kindle first-hand line).
+- Reads affected: pages with open position gates (nostalgia and wine ~1/2, retitled guides ~12/6-12/13, dad ~1/5) now also carry this change.
+- Separate from the tabled "From Daniel" box (backlog #30), which stays tabled.
+- Seen in local preview, not from this change: on a wide window the guide pages scroll sideways, tied to the header. Not checked on the live site.
+- State: published 2026-11-30 on Daniel's go-ahead (branch `feature/guide-first-hand-notes`).
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE

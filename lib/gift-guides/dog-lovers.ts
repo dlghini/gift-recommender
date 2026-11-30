@@ -36,7 +36,7 @@ export const dogLovers: GiftGuide = {
     {
       heading: "A little extra",
       picks: [
-        { name: "Personalized leather dog collar", price: "$25–$55", why: "Engraved with the name and number, so there is nothing jingling on a walk.", tags: ["Dogs", "Personalized"], store: "etsy", searchQuery: "personalized leather dog collar engraved" },
+        { name: "Personalized leather dog collar", price: "$25–$55", why: "Engraved with the name and number, so there is nothing jingling on a walk.", note: "This was a cute one that my friend enjoyed quite a bit.", tags: ["Dogs", "Personalized"], store: "etsy", searchQuery: "personalized leather dog collar engraved" },
         { name: "Toy-and-treat subscription box", price: "$25–$120", why: "A themed box each month. Reliable delight for the dog and the owner. BarkBox is the best known.", tags: ["Dogs", "Subscription"], store: "amazon", searchQuery: "barkbox dog subscription gift" },
         { name: "Dog DNA test kit", price: "$80–$160", why: "Breed breakdown and health markers. A lot of fun for mixed-breed owners. Embark and Wisdom Panel are the two to know.", tags: ["Dogs", "Tech"], store: "amazon", searchQuery: "embark dog dna test" },
         { name: "Dog hiking harness with a lift handle", price: "$25–$60", why: "For trail days and long walks. The handle helps steady the dog over rocks or into the back of the car.", tags: ["Dogs", "Outdoors"], store: "amazon", searchQuery: "dog hiking harness with handle" },
@@ -52,5 +52,5 @@ export const dogLovers: GiftGuide = {
   ],
   related: ["cat-lovers", "person-who-has-everything", "book-lovers"],
   published: "2026-08-27",
-  updated: "2026-11-29",
+  updated: "2026-11-30",
 };

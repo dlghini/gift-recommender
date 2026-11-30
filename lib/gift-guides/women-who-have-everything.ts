@@ -16,7 +16,7 @@ export const womenWhoHaveEverything: GiftGuide = {
     {
       heading: "Experiences over objects",
       picks: [
-        { name: "Spa day or hot stone massage", price: "From $80 per person", why: "A real, booked appointment beats a gift card she has to schedule herself.", tags: ["Experience", "Wellness"], store: "viator", searchQuery: "spa day massage experience" },
+        { name: "Spa day or hot stone massage", price: "From $80 per person", why: "A real, booked appointment beats a gift card she has to schedule herself.", note: "This one has never gone over badly for me.", tags: ["Experience", "Wellness"], store: "viator", searchQuery: "spa day massage experience" },
         { name: "Wine or cocktail tasting class", price: "From $50 per person", why: "A guided tasting somewhere she wouldn't book for herself, ideally with you along.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "wine tasting", imageQuery: "wine tasting class" },
         { name: "Flower arranging or ceramics workshop", price: "From $60 per person", why: "A hands-on class in something she keeps saying she'd like to try.", tags: ["Experience"], store: "viator", searchQuery: "flower arranging workshop" },
         { name: "Tickets to a show, ballet, or concert", price: "$40–$200", why: "An evening out, ideally with dinner attached, beats another object.", tags: ["Experience"], store: "viator", searchQuery: "theatre and show tickets" },
@@ -26,7 +26,7 @@ export const womenWhoHaveEverything: GiftGuide = {
     {
       heading: "Better versions of things she already uses",
       picks: [
-        { name: "Silk pillowcase and eye mask set", price: "$40–$90", why: "An upgrade to something she uses every single night and would never buy herself.", tags: ["Home", "Luxury"], store: "amazon", searchQuery: "silk pillowcase gift set" },
+        { name: "Silk pillowcase and eye mask set", price: "$40–$90", why: "An upgrade to something she uses every single night and would never buy herself.", note: "Get this one for her or for yourself. Silk pillowcases are a game changer.", tags: ["Home", "Luxury"], store: "amazon", searchQuery: "silk pillowcase gift set" },
         { name: "LED face mask or a proper gua sha and jade roller set", price: "$50–$150", why: "Replaces whatever plastic version is currently in her skincare drawer.", tags: ["Beauty", "Luxury"], store: "amazon", searchQuery: "skincare tool gift set" },
         { name: "A genuinely good robe or cashmere wrap", price: "$60–$150", why: "Most women who “have everything” are still wearing the robe that's seen better days.", tags: ["Fashion", "Luxury"], store: "amazon", searchQuery: "cashmere wrap robe" },
         { name: "Engraved jewelry box with a cleaning kit", price: "$40–$100", why: "Somewhere for the jewelry that's currently tangled in a drawer, plus the means to keep it looking new.", tags: ["Personalized", "Keepsake"], store: "etsy", searchQuery: "engraved jewelry box" },
@@ -52,5 +52,5 @@ export const womenWhoHaveEverything: GiftGuide = {
   ],
   related: ["person-who-has-everything", "men-who-have-everything", "mom-who-has-everything"],
   published: "2026-09-24",
-  updated: "2026-11-29",
+  updated: "2026-11-30",
 };

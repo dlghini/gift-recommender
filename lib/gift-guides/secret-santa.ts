@@ -29,7 +29,7 @@ export const secretSanta: GiftGuide = {
         { name: "Desk succulent in a pot", price: "$15–$25", why: "A plant that is hard to kill and does not need much light. Adds a little life to a cubicle or a shelf.", tags: ["Plants", "Home"], store: "amazon", searchQuery: "desk succulent gift potted" },
         { name: "Leather desk pad", price: "$20–$35", why: "A large mat for the keyboard and mouse. It makes a desk look tidier and gets used every day.", tags: ["Practical", "Home"], store: "amazon", searchQuery: "leather desk pad mat" },
         { name: "Insulated water bottle", price: "$25–$40", why: "A 24 oz bottle that keeps water cold all day. Useful for anyone who sits at a desk or travels.", tags: ["Practical", "Fitness"], store: "amazon", searchQuery: "insulated water bottle 24 oz" },
-        { name: "Fast wireless charging pad", price: "$15–$30", why: "Works with most recent phones and clears a charging cable off the desk. A small gift that gets used daily.", tags: ["Tech", "Practical"], store: "amazon", searchQuery: "wireless charging pad" },
+        { name: "Fast wireless charging pad", price: "$15–$30", why: "Works with most recent phones and clears a charging cable off the desk. A small gift that gets used daily.", note: "This was a great one to receive because I can always use more chargers, and wireless makes it super convenient.", tags: ["Tech", "Practical"], store: "amazon", searchQuery: "wireless charging pad" },
         { name: "Leuchtturm1917 notebook", price: "$20–$28", why: "A well-made hardcover notebook with numbered pages. For anyone who takes notes, plans, or doodles in meetings.", tags: ["Creative", "Practical"], store: "amazon", searchQuery: "leuchtturm1917 notebook" },
       ],
     },
@@ -52,5 +52,5 @@ export const secretSanta: GiftGuide = {
   ],
   related: ["white-elephant", "person-who-has-everything", "coffee-lovers"],
   published: "2026-11-11",
-  updated: "2026-11-11",
+  updated: "2026-11-30",
 };

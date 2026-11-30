@@ -19,7 +19,7 @@ export const menWhoHaveEverything: GiftGuide = {
         { name: "Supercar or off-road driving experience", price: "From $150 per person", why: "A track day or a rally session. High on his list, almost never something he books for himself.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "supercar driving experience" },
         { name: "Whiskey tasting or distillery tour", price: "From $40 per person", why: "A guided tasting or a behind-the-scenes tour at a distillery or brewery.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "whiskey tasting distillery tour" },
         { name: "Hands-on cooking class", price: "From $60 per person", why: "Pasta, sushi, barbecue, or knife skills, in a cuisine he actually cooks.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "hands on cooking class" },
-        { name: "Helicopter or scenic flight", price: "From $99 per person", why: "A short flight over a city or a coastline. Memorable, and nothing to dust.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "helicopter tour" },
+        { name: "Helicopter or scenic flight", price: "From $99 per person", why: "A short flight over a city or a coastline. Memorable, and nothing to dust.", note: "This one was on the pricier side but definitely a once-in-a-lifetime experience.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "helicopter tour" },
         { name: "Stadium tour or event tickets", price: "From $30 per person", why: "An access tour of a ground he follows, or seats at a match.", tags: ["Experience"], store: "viator", searchQuery: "stadium tour" },
       ],
     },
@@ -28,7 +28,7 @@ export const menWhoHaveEverything: GiftGuide = {
       picks: [
         { name: "High-end everyday-carry knife or multitool", price: "$90–$200", why: "An upgrade on the pocketknife or multitool he actually carries. Benchmade and Leatherman are the safe names.", tags: ["Practical", "Luxury"], store: "amazon", searchQuery: "benchmade pocket knife" },
         { name: "Monogrammed leather dopp kit or wallet", price: "$45–$120", why: "Replaces the worn one he never gets around to replacing.", tags: ["Personalized", "Fashion", "Luxury"], store: "etsy", searchQuery: "personalized leather dopp kit monogram" },
-        { name: "A genuinely good chef's knife", price: "$100–$180", why: "Most men who “have everything” still cook with a dull knife. Wüsthof, Mac, and Shun are the reliable picks.", tags: ["Cooking", "Kitchen", "Luxury"], store: "amazon", searchQuery: "wusthof chef knife 8 inch" },
+        { name: "A genuinely good chef's knife", price: "$100–$180", why: "Most men who “have everything” still cook with a dull knife. Wüsthof, Mac, and Shun are the reliable picks.", note: "There's a huge difference between an OK chef's knife and a high-quality one. My friend who loves cooking really enjoys the knife I got him.", tags: ["Cooking", "Kitchen", "Luxury"], store: "amazon", searchQuery: "wusthof chef knife 8 inch" },
         { name: "Merino travel hoodie or premium blanket", price: "$60–$150", why: "An upgrade on the airport hoodie he has worn for a decade.", tags: ["Fashion", "Travel"], store: "amazon", searchQuery: "merino wool travel hoodie" },
         { name: "Leather watch roll or travel case", price: "$30–$90", why: "For the guy with a few watches and nowhere to keep them.", tags: ["Personalized", "Luxury"], store: "etsy", searchQuery: "leather watch roll travel case" },
       ],
@@ -52,5 +52,5 @@ export const menWhoHaveEverything: GiftGuide = {
   ],
   related: ["person-who-has-everything", "boyfriend", "dad-who-has-everything"],
   published: "2026-08-27",
-  updated: "2026-08-27",
+  updated: "2026-11-30",
 };

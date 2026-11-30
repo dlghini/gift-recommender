@@ -16,7 +16,7 @@ export const dadWhoHasEverything: GiftGuide = {
     {
       heading: "What can you do with a dad who has everything?",
       picks: [
-        { name: "Guided fishing charter", price: "From $90 per person", why: "A half-day on the water with a guide who handles the gear and knows where the fish are. He fishes, you sit next to him and talk.", bestFor: "Dads who fish but rarely get out on a boat.", tags: ["Experience", "Outdoors"], store: "viator", searchQuery: "fishing charter" },
+        { name: "Guided fishing charter", price: "From $90 per person", why: "A half-day on the water with a guide who handles the gear and knows where the fish are. He fishes, you sit next to him and talk.", note: "If he loves fishing, then this one is a great option. My dad loved this.", bestFor: "Dads who fish but rarely get out on a boat.", tags: ["Experience", "Outdoors"], store: "viator", searchQuery: "fishing charter" },
         { name: "Golf lesson or a round at a new course", price: "From $60 per person", why: "Most dads play the same course every weekend. A new layout, or an hour with a pro who watches his swing, is the treat.", bestFor: "Weekend golfers stuck on one course.", tags: ["Experience", "Outdoors"], store: "viator", searchQuery: "golf experience" },
         { name: "Barbecue or smoking class", price: "From $65 per person", why: "Brisket, ribs, or whatever he already grills, taught by someone who does it for a living. He'll cook it for the family at the next holiday.", bestFor: "Dads with a smoker or a big grill.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "bbq cooking class" },
         { name: "Kayak or river float trip", price: "From $45 per person", why: "Easy on the knees, hard to get wrong, and nothing to store afterward. A guide handles the route and the shuttle.", bestFor: "Dads who like being outside but have stopped hiking.", tags: ["Experience", "Outdoors"], store: "viator", searchQuery: "kayak tour" },
@@ -64,5 +64,5 @@ export const dadWhoHasEverything: GiftGuide = {
   ],
   related: ["men-who-have-everything", "husband-who-has-everything", "person-who-has-everything", "golfers"],
   published: "2026-09-29",
-  updated: "2026-11-16",
+  updated: "2026-11-30",
 };

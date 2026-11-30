@@ -39,7 +39,7 @@ export const wineLovers: GiftGuide = {
         { name: "“Wine Folly: Magnum Edition” or “The World Atlas of Wine”", price: "$25–$55", why: "The two reference books serious drinkers actually keep on the shelf.", bestFor: "The curious drinker who wants to learn regions and grapes.", tags: ["Wine", "Books"], store: "amazon", searchQuery: "wine folly magnum edition book" },
         { name: "Wine club membership", price: "$40–$150", why: "Bottles matched to their palate each month or quarter. Firstleaf and SommSelect both do gift plans; a local shop's club is often better.", bestFor: "Someone whose taste you cannot guess.", tags: ["Wine", "Subscription"], store: "amazon", searchQuery: "wine club gift membership" },
         { name: "Wine shop gift card", price: "$50–$150", why: "Lets them chase whatever region they are into right now.", bestFor: "A drinker with strong opinions and a favorite shop.", tags: ["Wine", "Personalized"], store: "amazon", searchQuery: "wine shop gift card" },
-        { name: "Personalized engraved wine glasses", price: "$20–$45", why: "For a couple or a regular host. Engraving turns glassware into a gift.", bestFor: "Couples and anyone who hosts dinners.", tags: ["Wine", "Personalized", "Home"], store: "etsy", searchQuery: "personalized wine glass engraved" },
+        { name: "Personalized engraved wine glasses", price: "$20–$45", why: "For a couple or a regular host. Engraving turns glassware into a gift.", note: "This one was a fun one to get my two friends who were a couple, so they could have his and hers glasses.", bestFor: "Couples and anyone who hosts dinners.", tags: ["Wine", "Personalized", "Home"], store: "etsy", searchQuery: "personalized wine glass engraved" },
         { name: "One very good bottle in their style", price: "$40–$120", why: "A single bottle they would not buy for themselves, from a producer they already like. Ask a shop for a recommendation.", bestFor: "When you know whether they drink red or white and roughly where from.", tags: ["Wine", "Luxury", "Drinks"], store: "amazon", searchQuery: "highly rated cabernet gift bottle" },
       ],
     },
@@ -65,5 +65,5 @@ export const wineLovers: GiftGuide = {
   ],
   related: ["coffee-lovers", "book-lovers", "person-who-has-everything", "men-who-have-everything"],
   published: "2026-08-27",
-  updated: "2026-11-20",
+  updated: "2026-11-30",
 };

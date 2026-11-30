@@ -29,7 +29,7 @@ export const catLovers: GiftGuide = {
         { name: "Modern wood-and-sisal cat tree", price: "$60–$150", why: "Looks intentional in a living room rather than like carpeted furniture, and any cat under about 12 pounds will use it daily.", tags: ["Cats", "Home", "Practical"], store: "amazon", searchQuery: "modern wood cat tree tower" },
         { name: "Top-entry or self-cleaning litter box", price: "$40–$180", why: "The gift that quietly improves daily life for both of them.", tags: ["Cats", "Practical"], store: "amazon", searchQuery: "top entry litter box" },
         { name: "Cat water fountain", price: "$25–$45", why: "Cats drink more from running water, which helps with kidney health. Stainless steel is easiest to clean.", tags: ["Cats", "Practical"], store: "amazon", searchQuery: "cat water fountain stainless steel" },
-        { name: "Window perch or cat hammock", price: "$18–$35", why: "A sunny spot that mounts to the glass. Cheap, and a reliable hit.", tags: ["Cats", "Home"], store: "amazon", searchQuery: "cat window perch suction" },
+        { name: "Window perch or cat hammock", price: "$18–$35", why: "A sunny spot that mounts to the glass. Cheap, and a reliable hit.", note: "My friend, who didn't have one of these for their cat already, loved this.", tags: ["Cats", "Home"], store: "amazon", searchQuery: "cat window perch suction" },
         { name: "Puzzle feeder and wand toy set", price: "$15–$30", why: "Makes a bored indoor cat work for its food and its play.", tags: ["Cats", "Practical"], store: "amazon", searchQuery: "cat puzzle feeder wand toy set" },
       ],
     },
@@ -52,5 +52,5 @@ export const catLovers: GiftGuide = {
   ],
   related: ["dog-lovers", "person-who-has-everything", "book-lovers"],
   published: "2026-08-27",
-  updated: "2026-08-27",
+  updated: "2026-11-30",
 };

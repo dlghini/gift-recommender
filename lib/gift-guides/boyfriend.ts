@@ -20,7 +20,7 @@ export const boyfriend: GiftGuide = {
         { name: "Brewery tour and tasting", price: "From $40 per person", why: "Behind the tanks, then a flight of whatever he likes best. Easy for a first holiday together because there is no wrong answer.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "brewery tour" },
         { name: "Axe throwing session", price: "From $30 per person", why: "Loud, a little competitive, and over in an hour. A good pick if he would rather do something than sit through dinner.", tags: ["Experience"], store: "viator", searchQuery: "axe throwing" },
         { name: "Go-kart or race car experience", price: "From $50 per person", why: "For the guy who watches racing or drives like he is training for it. Book it for the two of you and let him win once.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "race car driving experience" },
-        { name: "Pasta-making class for two", price: "From $65 per person", why: "You cook, you eat what you made, and nobody has to plan a second stop. Works on a weeknight too.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "pasta making class" },
+        { name: "Pasta-making class for two", price: "From $65 per person", why: "You cook, you eat what you made, and nobody has to plan a second stop. Works on a weeknight too.", note: "If he likes cooking, then this is a great option that you can turn into a date.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "pasta making class" },
       ],
     },
     {
@@ -52,5 +52,5 @@ export const boyfriend: GiftGuide = {
   ],
   related: ["husband-who-has-everything", "men-who-have-everything", "dad-who-has-everything"],
   published: "2026-11-11",
-  updated: "2026-11-11",
+  updated: "2026-11-30",
 };
