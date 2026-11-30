@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import {
   Dialog,
   DialogContent,
@@ -59,7 +60,7 @@ export function CreateLovedOneDialog({ open, onOpenChange, onCreated }: CreateLo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className={NO_CAPTURE}>
         <DialogHeader>
           <DialogTitle>Add a loved one</DialogTitle>
         </DialogHeader>

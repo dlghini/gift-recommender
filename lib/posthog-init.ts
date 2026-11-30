@@ -1,5 +1,6 @@
 import posthog from "posthog-js";
 import { getIsInternal } from "@/lib/wizard-telemetry";
+import { scrubPayload } from "@/lib/analytics-privacy";
 
 /**
  * Starts PostHog once. Safe to call repeatedly: the provider calls it on every
@@ -23,6 +24,14 @@ export function initPostHog(): void {
     // events (not console.error calls). Set here rather than in the PostHog
     // dashboard so it is visible in the repo.
     capture_exceptions: true,
+    // Addresses can carry a whole finder search, so it's blanked before sending.
+    before_send: (event) =>
+      event && {
+        ...event,
+        properties: scrubPayload(event.properties),
+        $set: scrubPayload(event.$set),
+        $set_once: scrubPayload(event.$set_once),
+      },
     loaded: (ph) => {
       // Tag browsers the app already treats as internal/dev traffic (same
       // signal lib/wizard-telemetry.ts uses for run_events.is_internal —

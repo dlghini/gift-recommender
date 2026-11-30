@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ClerkProvider, useClerk } from "@clerk/nextjs";
+import { signInRedirect } from "@/lib/sign-in-redirect";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 
 // Rendering <ClerkProvider> loads Clerk's full cross-origin script
 // immediately, for every visitor, whether or not anyone's signed in — real
@@ -46,7 +48,7 @@ function AutoOpenSignIn({ pending, onOpened }: { pending: boolean; onOpened: () 
   const clerk = useClerk();
   useEffect(() => {
     if (!pending) return;
-    clerk.openSignIn();
+    clerk.openSignIn(signInRedirect());
     onOpened();
   }, [pending, clerk, onOpened]);
   return null;
@@ -64,7 +66,9 @@ export function LazyClerkProvider({
   const [pendingSignIn, setPendingSignIn] = useState(false);
 
   // Route changes (e.g. clicking "Loved ones" in the nav) can require
-  // Clerk even when the initial server-rendered page didn't.
+  // Clerk even when the initial server-rendered page didn't. The render below
+  // checks the path itself, because those pages use Clerk components on their
+  // very first render; this only keeps the provider mounted after leaving.
   useEffect(() => {
     if (pathNeedsClerk(pathname)) setWantsClerk(true);
   }, [pathname]);
@@ -74,12 +78,14 @@ export function LazyClerkProvider({
     setWantsClerk(true);
   }
 
-  if (!wantsClerk) {
+  if (!wantsClerk && !pathNeedsClerk(pathname)) {
     return <ClerkLazyContext.Provider value={{ clerkReady: false, requestClerk }}>{children}</ClerkLazyContext.Provider>;
   }
 
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={{ elements: { userButtonPopoverCard: NO_CAPTURE, identityPreview: NO_CAPTURE, userProfile: NO_CAPTURE } }}
+    >
       <ClerkLazyContext.Provider value={{ clerkReady: true, requestClerk }}>
         <AutoOpenSignIn pending={pendingSignIn} onOpened={() => setPendingSignIn(false)} />
         {children}

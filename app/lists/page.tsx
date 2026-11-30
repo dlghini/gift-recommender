@@ -1,5 +1,6 @@
 import { Show, SignInButton } from "@clerk/nextjs";
 import { GiftListsDashboard } from "@/components/gift-lists-dashboard";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { routeMeta } from "@/lib/site";
 
@@ -19,7 +20,9 @@ export default function ListsPage() {
         {CLERK_ENABLED ? (
           <>
             <Show when="signed-in">
-              <GiftListsDashboard />
+              <div className={NO_CAPTURE}>
+                <GiftListsDashboard />
+              </div>
             </Show>
             <Show when="signed-out">
               <div className="text-center py-20">
@@ -28,7 +31,7 @@ export default function ListsPage() {
                   Sign in to build a shared gift list for someone and send the link to family or
                   friends. Everyone claims a gift so nobody doubles up.
                 </p>
-                <SignInButton mode="modal" forceRedirectUrl="/lists">
+                <SignInButton mode="modal" forceRedirectUrl="/lists" signUpForceRedirectUrl="/lists">
                   <button className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-2.5 rounded-lg cursor-pointer">
                     Sign in
                   </button>
