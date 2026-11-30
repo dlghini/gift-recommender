@@ -14,6 +14,8 @@ import { husbandWhoHasEverything } from "./husband-who-has-everything";
 import { retroGifts } from "./retro-gifts";
 import { nostalgiaGifts80s } from "./80s-nostalgia-gifts";
 import { nostalgiaGifts90s } from "./90s-nostalgia-gifts";
+import { nostalgiaGifts70s } from "./70s-nostalgia-gifts";
+import { nostalgiaGifts2000s } from "./2000s-nostalgia-gifts";
 import { golfers } from "./golfers";
 import { gardeners } from "./gardeners";
 import { plantLovers } from "./plant-lovers";
@@ -37,8 +39,10 @@ export const GIFT_GUIDES: GiftGuide[] = [
   grandparentsWhoHaveEverything,
   husbandWhoHasEverything,
   retroGifts,
+  nostalgiaGifts70s,
   nostalgiaGifts80s,
   nostalgiaGifts90s,
+  nostalgiaGifts2000s,
   golfers,
   gardeners,
   plantLovers,

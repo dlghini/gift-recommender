@@ -51,7 +51,7 @@ export const nostalgiaGifts90s: GiftGuide = {
     { q: "Any 90s nostalgia gifts under $30?", a: "A 90s snack box, a single vinyl reissue, a reissued handheld toy, a framed poster print, or a pack of the trading cards or Pogs they collected." },
     { q: "What goes in a 90s gift box?", a: "Build it around one real item, like a Tamagotchi or a vinyl reissue, then add a 90s snack and candy assortment and a reproduction front page from their birth year. Pre-made decade boxes tend to be mostly filler. A box with three things they remember beats a bigger one with ten they don't." },
   ],
-  related: ["80s-nostalgia-gifts", "retro-gifts", "person-who-has-everything"],
+  related: ["80s-nostalgia-gifts", "2000s-nostalgia-gifts", "70s-nostalgia-gifts", "retro-gifts", "person-who-has-everything"],
   published: "2026-08-28",
   updated: "2026-11-20",
 };

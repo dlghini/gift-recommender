@@ -51,7 +51,7 @@ export const retroGifts: GiftGuide = {
     { q: "Any retro gifts under $30?", a: "A retro candy box, one vinyl reissue, a classic lava lamp, a reissued card or board game, or a framed reproduction poster print." },
     { q: "What is a good nostalgic gift?", a: "The specific thing they owned or loved at one age: the toy, the record, the movie, the candy. One real item they remember beats a themed basket. For a list by decade, see [80s nostalgia gifts](/gifts-for/80s-nostalgia-gifts) and [90s nostalgia gifts](/gifts-for/90s-nostalgia-gifts)." },
   ],
-  related: ["80s-nostalgia-gifts", "90s-nostalgia-gifts", "person-who-has-everything"],
+  related: ["70s-nostalgia-gifts", "80s-nostalgia-gifts", "90s-nostalgia-gifts", "2000s-nostalgia-gifts", "person-who-has-everything"],
   published: "2026-08-28",
   updated: "2026-11-20",
 };
