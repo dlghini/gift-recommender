@@ -883,7 +883,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Separate from the tabled "From Daniel" box (backlog #30), which stays tabled.
 - Seen in local preview, not from this change: on a wide window the guide pages scroll sideways, tied to the header. Not checked on the live site.
 - State: LIVE 2026-11-30 (PR #80, squash 9a1503a); all 23 verified on the live pages, book-lovers unchanged. GSC 'Indexing requested' 2026-11-30 for 90s, 80s and secret-santa (last crawls had been 11/20, 11/20, 11/24); do not re-request.
-- Found same day, not fixed: `app/sitemap.ts` stamps every URL with the current time as lastmod, so Google can't tell which pages changed (GSC last read the sitemap 11/21, 38 URLs; live has 42). Proposed: use each guide's `updated` date; asked Daniel.
+- Found same day: the sitemap stamped every URL with the current time. Fixed in Phase 85.
+
+### Phase 85: Honest sitemap dates (2026-11-30)
+- `app/sitemap.ts`: guides report their `updated` date, `/gifts-for` reports the newest guide's `published` date, all other pages send no lastmod. Never stamp the current time there.
+- So bump a guide's `updated` whenever its title or content changes. Fixed three that had missed the 11/24 retitles (gardeners, golfers, white-elephant).
 
 ## Prioritized Roadmap
 

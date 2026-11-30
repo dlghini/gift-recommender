@@ -52,5 +52,5 @@ export const whiteElephant: GiftGuide = {
   ],
   related: ["secret-santa", "person-who-has-everything", "coffee-lovers"],
   published: "2026-11-11",
-  updated: "2026-11-11",
+  updated: "2026-11-24",
 };
