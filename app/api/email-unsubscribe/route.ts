@@ -57,3 +57,6 @@ export async function GET(request: Request) {
     return page("Unsubscribe", `<p style="font-size:14px;color:#6c756b;">Something went wrong. Please try again from the link in your email.</p>`);
   }
 }
+
+// Mail apps send their one-click unsubscribe as a POST to the same address.
+export const POST = GET;

@@ -181,8 +181,7 @@ function escapeHtml(text: string): string {
 }
 
 function renderDueEmail(items: { label: string; date: Date; url: string }[], stopUrl: string): string {
-  // The placeholder in lib/site.ts must never reach an inbox.
-  const address = MAILING_ADDRESS.startsWith("[") ? "" : `<br>${escapeHtml(MAILING_ADDRESS)}`;
+  const address = MAILING_ADDRESS ? `<br>${escapeHtml(MAILING_ADDRESS)}` : "";
   const rows = items
     .map(
       (item) => `
