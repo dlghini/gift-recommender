@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import {
   Dialog,
   DialogContent,
@@ -145,7 +146,7 @@ export function AssignGiftDialog({ gift, open, onOpenChange, onAssigned }: Assig
         onOpenChange(next);
       }}
     >
-      <DialogContent>
+      <DialogContent className={NO_CAPTURE}>
         <DialogHeader>
           <DialogTitle>Who&apos;s this gift for?</DialogTitle>
         </DialogHeader>

@@ -1,5 +1,6 @@
 import { Show, SignInButton } from "@clerk/nextjs";
 import { LovedOnesList } from "@/components/loved-ones-list";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { routeMeta } from "@/lib/site";
 
@@ -16,7 +17,9 @@ export default function LovedOnesPage() {
         {CLERK_ENABLED ? (
           <>
             <Show when="signed-in">
-              <LovedOnesList />
+              <div className={NO_CAPTURE}>
+                <LovedOnesList />
+              </div>
             </Show>
             <Show when="signed-out">
               <div className="text-center py-20">
@@ -25,7 +28,7 @@ export default function LovedOnesPage() {
                   Sign in to save gift ideas by person, log what you&apos;ve already given them, and get a
                   reminder before their birthday and other special occasions.
                 </p>
-                <SignInButton mode="modal" forceRedirectUrl="/loved-ones">
+                <SignInButton mode="modal" forceRedirectUrl="/loved-ones" signUpForceRedirectUrl="/loved-ones">
                   <button className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-2.5 rounded-lg cursor-pointer">
                     Sign in
                   </button>

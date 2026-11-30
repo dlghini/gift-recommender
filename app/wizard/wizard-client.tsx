@@ -21,9 +21,13 @@ import { INTERESTS } from "@/lib/interests";
 import { useResolvedImage } from "@/lib/use-resolved-image";
 import { trackPinterest, parsePriceValue } from "@/lib/pinterest";
 import { buildViatorSearchLink } from "@/lib/affiliate";
+import { RESUME_KEY } from "@/lib/sign-in-redirect";
+import { NO_CAPTURE } from "@/lib/analytics-privacy";
 
+// The payload goes into the address bar, so it travels to shared links and
+// analytics tools. What someone typed about a person stays out of it.
 function encodeSharePayload(form: FormState, gifts: GiftResult[]): string {
-  return btoa(encodeURIComponent(JSON.stringify({ form, gifts })));
+  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts })));
 }
 
 function decodeSharePayload(encoded: string): { form: FormState; gifts: GiftResult[] } | null {
@@ -362,7 +366,16 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   useEffect(() => {
     applyInternalParam();
     const params = new URLSearchParams(window.location.search);
-    const r = params.get("r");
+    // "resume" is the way back to your results after signing in.
+    let resumed: string | null = null;
+    if (params.has("resume")) {
+      try {
+        resumed = sessionStorage.getItem(RESUME_KEY);
+      } catch {
+        // storage unavailable: start the finder fresh
+      }
+    }
+    const r = params.get("r") ?? resumed;
     if (r) {
       const decoded = decodeSharePayload(r);
       if (decoded) {
@@ -416,7 +429,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   useEffect(() => {
     if (!isSignedIn) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("r") || params.get("lovedOneId")) return;
+    if (params.get("r") || params.get("resume") || params.get("lovedOneId")) return;
     fetch("/api/loved-ones")
       .then((res) => res.json())
       .then((data) => setSavedProfiles(Array.isArray(data.lovedOnes) ? data.lovedOnes : []))
@@ -427,6 +440,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     if (step === "results" && gifts.length > 0) {
       const encoded = encodeSharePayload(form, gifts);
       window.history.replaceState(null, "", `?r=${encoded}`);
+      try {
+        sessionStorage.setItem(RESUME_KEY, encoded);
+      } catch {
+        // storage unavailable: signing in returns to an empty finder
+      }
     } else if (step !== "results" && step !== "loading") {
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -453,6 +471,13 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             ? form.budget !== ""
             : false;
 
+  // The finder answers as analytics gets them: whether something was typed,
+  // never what.
+  const formForAnalytics = () => {
+    const { freetext, ...rest } = form;
+    return { ...rest, has_freetext: freetext.trim() !== "" };
+  };
+
   const fetchRecommendations = async (isRegenerate = false) => {
     const nextAttempt = attempt + 1;
     const exclude = [...seenGifts, ...gifts.map((g) => g.name)];
@@ -466,10 +491,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     const isInternal = getIsInternal();
 
     if (isRegenerate) {
-      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...form });
+      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...formForAnalytics() });
       runEvent(runId, "regenerate_clicked", { attempt: nextAttempt });
     } else {
-      posthog?.capture("wizard_completed", { ...form, has_city: recipientCity.trim() !== "" });
+      posthog?.capture("wizard_completed", { ...formForAnalytics(), has_city: recipientCity.trim() !== "" });
       // Pinterest: mid-funnel conversion — one per genuine wizard run
       // (regenerates are excluded by the branch above).
       trackPinterest("lead", { lead_type: "wizard_completed" });
@@ -503,7 +528,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
       setApiError(msg);
       setStep(4);
-      posthog?.capture("recommendations_error", { error: msg, ...form });
+      posthog?.capture("recommendations_error", { error: msg, ...formForAnalytics() });
     }
   };
 
@@ -511,7 +536,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     if (step === 4) {
       fetchRecommendations(false);
     } else if (typeof step === "number") {
-      posthog?.capture("wizard_step_completed", { step, ...form });
+      posthog?.capture("wizard_step_completed", { step, ...formForAnalytics() });
       const prefilled =
         (step === 1 && prefilledSteps.s1) || (step === 2 && prefilledSteps.s2) || (step === 3 && prefilledSteps.s3);
       questionMetaRef.current.push({ step, tMs: Date.now(), prefilled });
@@ -668,7 +693,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       store: gift.store,
       price: gift.price,
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
-      ...form,
+      ...formForAnalytics(),
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
     // Pinterest: bottom-funnel conversion. It's an affiliate outbound click, not
@@ -776,7 +801,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           <Heart className={cn("w-5 h-5 transition-colors", !isSignedIn && savedIds.has(gift.id) ? "fill-rose-500 text-rose-500" : "text-stone-300")} />
                         </button>
                       </div>
-                      <p className="text-stone-500 text-sm mt-3 leading-relaxed">{gift.rationale}</p>
+                      <p className={cn(NO_CAPTURE, "text-stone-500 text-sm mt-3 leading-relaxed")}>{gift.rationale}</p>
                       <div className="flex flex-wrap gap-1.5 mt-3">
                         {gift.tags.map((tag) => (
                           <span key={tag} className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-100">{tag}</span>
@@ -957,7 +982,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             </div>
 
             {lovedOne && (
-              <div className="flex items-start gap-2 mb-6 rounded-lg bg-amber-50 border border-amber-100 px-3 py-2.5 text-sm text-amber-800">
+              <div className={cn(NO_CAPTURE, "flex items-start gap-2 mb-6 rounded-lg bg-amber-50 border border-amber-100 px-3 py-2.5 text-sm text-amber-800")}>
                 <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Shopping for <span className="font-semibold">{lovedOne.name}</span>. We&apos;ve filled in
@@ -978,7 +1003,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                 <h1 className="font-heading text-2xl text-stone-900 mb-1">Who are you buying for?</h1>
                 <p className="text-stone-400 text-sm mb-6">Select their relationship and age range</p>
                 {savedProfiles.length > 0 && !lovedOne && (
-                  <div className="mb-6">
+                  <div className={cn(NO_CAPTURE, "mb-6")}>
                     <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
                       Shopping for someone you&apos;ve saved?
                     </p>
