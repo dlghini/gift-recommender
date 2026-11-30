@@ -52,5 +52,5 @@ export const gardeners: GiftGuide = {
   ],
   related: ["plant-lovers", "coffee-lovers", "grandparents-who-have-everything", "person-who-has-everything"],
   published: "2026-10-26",
-  updated: "2026-10-26",
+  updated: "2026-11-24",
 };

@@ -53,5 +53,5 @@ export const golfers: GiftGuide = {
   ],
   related: ["dad-who-has-everything", "men-who-have-everything", "wine-lovers"],
   published: "2026-10-26",
-  updated: "2026-10-26",
+  updated: "2026-11-24",
 };
