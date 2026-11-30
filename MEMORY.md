@@ -107,7 +107,7 @@
 - Sign-up landed on the homepage after Google. Every sign-in entry point now sets both `forceRedirectUrl` and `signUpForceRedirectUrl` (`lib/sign-in-redirect.ts`). From finder results it returns to `/wizard?resume=1`, restored from sessionStorage.
 - Analytics privacy (`lib/analytics-privacy.ts`): wrap anything that shows a person's name, notes or email in `NO_CAPTURE` (`ph-no-capture`); finder events DO send the typed free text (Daniel wants it, 11/30; privacy page says so); `?r=` is blanked in PostHog `before_send`; the share payload no longer includes the free text (so a reloaded or shared result regenerates without it).
 - Verified in dev: crash path, redirect arguments, resume, and from PostHog itself that typed text arrives in finder events and no event carried the `?r=` payload. Not tested: a real Google sign-up round trip, signed-in page clicks being ignored.
-- Open (Daniel's decision, Clerk dashboard setting): sign-up requires a 15-character password, which stalled the 11/5 sign-up. Daniel asked for 7 on 11/30; Clerk's floor is 8, so nothing was changed pending their answer.
+- Clerk Production password minimum lowered from 15 to 8 on 11/30 (Daniel's call; the 15 stalled the 11/5 sign-up). Leaked-password check stays on. Clerk's floor is 8.
 - Open: older PostHog events still hold saved people's names and `?r=` payloads; deleting them needs Daniel's go.
 
 ### Phase 80: Date reminders without an account — branch `feat/date-reminder-card` (2026-11-30)
