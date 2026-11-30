@@ -39,7 +39,7 @@ export const coffeeLovers: GiftGuide = {
         { name: "Specialty coffee subscription", price: "$20–$100", why: "Fresh single-origin from rotating roasters, matched to how they take it. Trade, Atlas, and Bean Box all do gift plans.", tags: ["Coffee", "Subscription"], store: "amazon", searchQuery: "trade coffee subscription gift" },
         { name: "Single-origin bean sampler", price: "$25–$45", why: "Three or four bags from a top roaster, meant to be brewed side by side.", tags: ["Coffee", "Food"], store: "amazon", searchQuery: "single origin coffee sampler gift set" },
         { name: "Local roaster gift card", price: "$25–$75", why: "Supports the shop they already like and covers whatever new lot they have been eyeing.", tags: ["Coffee", "Personalized"], store: "amazon", searchQuery: "coffee shop gift card" },
-        { name: "Coffee tasting or latte-art class", price: "From $40 per person", why: "A hands-on session at a local roastery, for the person who wants to get properly nerdy about it.", tags: ["Coffee", "Experience"], store: "viator", searchQuery: "coffee tasting class" },
+        { name: "Coffee tasting or latte-art class", price: "From $40 per person", why: "A hands-on session at a local roastery, for the person who wants to get properly nerdy about it.", note: "This one went over well with my friend who was already into coffee in a deeper way than just using it to get through the day.", tags: ["Coffee", "Experience"], store: "viator", searchQuery: "coffee tasting class" },
         { name: "Coffee farm or roastery tour", price: "From $35 per person", why: "Where available, a walk through how the beans get from cherry to cup.", tags: ["Coffee", "Experience", "Travel"], store: "viator", searchQuery: "coffee plantation tour" },
       ],
     },
@@ -52,5 +52,5 @@ export const coffeeLovers: GiftGuide = {
   ],
   related: ["book-lovers", "wine-lovers", "person-who-has-everything"],
   published: "2026-08-27",
-  updated: "2026-08-27",
+  updated: "2026-11-30",
 };

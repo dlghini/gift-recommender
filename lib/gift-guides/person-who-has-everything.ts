@@ -20,7 +20,7 @@ export const personWhoHasEverything: GiftGuide = {
         { name: "A class in something they keep mentioning", price: "From $50 per person", why: "Pottery, sailing, letterpress, sourdough. The thing they say they would love to try.", tags: ["Experience"], store: "viator", searchQuery: "hands on workshop class" },
         { name: "A local day tour or tasting", price: "From $40 per person", why: "A food walk, a distillery visit, or a guided hike in their own city, which people rarely do at home.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "food walking tour" },
         { name: "Tickets to a show, match, or concert", price: "$40–$200", why: "An evening out beats another object, especially with dinner attached.", tags: ["Experience"], store: "viator", searchQuery: "theatre and show tickets" },
-        { name: "A scenic train ride", price: "From $40 per person", why: "A few hours with nothing to do but look out the window together. Good for someone who never plans a slow day.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "scenic train ride" },
+        { name: "A scenic train ride", price: "From $40 per person", why: "A few hours with nothing to do but look out the window together. Good for someone who never plans a slow day.", note: "If there's a scenic train ride available in your area, it's definitely worth it. Fun, unique idea that most people would never think of.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "scenic train ride" },
       ],
     },
     {
@@ -52,5 +52,5 @@ export const personWhoHasEverything: GiftGuide = {
   ],
   related: ["men-who-have-everything", "women-who-have-everything", "white-elephant"],
   published: "2026-08-27",
-  updated: "2026-11-29",
+  updated: "2026-11-30",
 };

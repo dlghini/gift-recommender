@@ -7,6 +7,11 @@ export interface GiftPick {
   price: string;
   /** One or two sentences on why it fits this recipient. */
   why: string;
+  /**
+   * Daniel's own first-hand experience, shown as "Daniel's note: ...". Their
+   * words with typo fixes only. Never write or extend one for them.
+   */
+  note?: string;
   /** Optional one-line "who it suits", shown as "Best for: ..." under the blurb. */
   bestFor?: string;
   /** 1–3 interest/theme tags (drive the emoji fallback). */

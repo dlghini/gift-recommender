@@ -20,7 +20,7 @@ export const grandparentsWhoHaveEverything: GiftGuide = {
         { name: "Scenic train or boat ride", price: "From $25 per person", why: "Sitting down, moving slowly, and looking at something nice together.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "scenic train ride" },
         { name: "Family cooking or baking class", price: "From $50 per person", why: "Three generations in one kitchen, with someone else running the lesson.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "family cooking class" },
         { name: "Holiday lights or Christmas market tour", price: "From $25 per person", why: "Seasonal, short, and good for bundling up together.", tags: ["Experience"], store: "viator", searchQuery: "christmas lights tour" },
-        { name: "Family photo session", price: "From $90 per session", why: "An hour with a photographer and everyone in the shot. The result goes on the wall for years.", tags: ["Experience", "Keepsake"], store: "viator", searchQuery: "family photo session" },
+        { name: "Family photo session", price: "From $90 per session", why: "An hour with a photographer and everyone in the shot. The result goes on the wall for years.", note: "This one goes over well with the grandparents who really care about family. Getting the family together is the hard part.", tags: ["Experience", "Keepsake"], store: "viator", searchQuery: "family photo session" },
       ],
     },
     {
@@ -37,7 +37,7 @@ export const grandparentsWhoHaveEverything: GiftGuide = {
     {
       heading: "Comforts for everyday",
       picks: [
-        { name: "Smart bird feeder with a camera", price: "$90–$200", why: "Sends a photo to their phone each time a cardinal shows up. A favorite with grandparents who like watching the yard.", tags: ["Home", "Outdoors", "Tech"], store: "amazon", searchQuery: "smart bird feeder camera" },
+        { name: "Smart bird feeder with a camera", price: "$90–$200", why: "Sends a photo to their phone each time a cardinal shows up. A favorite with grandparents who like watching the yard.", note: "This one went over great with my grandpa who loves birdwatching.", tags: ["Home", "Outdoors", "Tech"], store: "amazon", searchQuery: "smart bird feeder camera" },
         { name: "Heated lap blanket or seat cushion", price: "$35–$80", why: "Warm on the sofa or in a drafty chair. Choose one with an auto shut-off.", tags: ["Home", "Practical"], store: "amazon", searchQuery: "heated lap blanket" },
         { name: "Large-print playing cards and game set", price: "$15–$40", why: "Easier to read, and just as good for a rainy afternoon with the kids.", tags: ["Practical", "Gaming"], store: "amazon", searchQuery: "large print playing cards" },
         { name: "Gourmet fruit or cookie gift box", price: "$40–$90", why: "Arrives, gets eaten, and leaves nothing to store.", tags: ["Food"], store: "amazon", searchQuery: "gourmet gift basket" },
@@ -53,5 +53,5 @@ export const grandparentsWhoHaveEverything: GiftGuide = {
   ],
   related: ["mom-who-has-everything", "dad-who-has-everything", "person-who-has-everything", "gardeners"],
   published: "2026-09-29",
-  updated: "2026-09-29",
+  updated: "2026-11-30",
 };

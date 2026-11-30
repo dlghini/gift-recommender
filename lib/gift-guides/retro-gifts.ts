@@ -19,7 +19,7 @@ export const retroGifts: GiftGuide = {
         { name: "Plug-and-play retro game console", price: "$60–$130", why: "The reissued Atari 2600+, NES Classic, or Genesis Mini, each loaded with the era's games and ready for a modern TV. Match it to the console they actually had.", tags: ["Retro", "Gaming"], store: "amazon", searchQuery: "retro game console plug and play" },
         { name: "Vinyl reissue of the album they wore out", price: "$25–$40", why: "The one record that never left the turntable, whichever decade that was. A clean current pressing.", tags: ["Music", "Retro"], store: "amazon", searchQuery: "classic album vinyl reissue" },
         { name: "Reissued edition of a classic board game", price: "$20–$35", why: "Connect Four, Simon, Operation, Trouble, and the rest, in packaging close to the original.", tags: ["Retro", "Home"], store: "amazon", searchQuery: "retro edition classic board game" },
-        { name: "Classic lava lamp", price: "$25–$50", why: "Still made, still the same slow blob of wax. Goes straight onto the shelf it was on decades ago.", tags: ["Home", "Retro"], store: "amazon", searchQuery: "lava lamp classic" },
+        { name: "Classic lava lamp", price: "$25–$50", why: "Still made, still the same slow blob of wax. Goes straight onto the shelf it was on decades ago.", note: "I've bought a lava lamp for multiple people in my life and it's always gone over well, both adults and kids. Everyone loves lava lamps.", tags: ["Home", "Retro"], store: "amazon", searchQuery: "lava lamp classic" },
         { name: "Retro candy assortment box", price: "$25–$40", why: "Pop Rocks, Bottle Caps, Pixy Stix, wax bottles, candy sticks. The corner-store haul in one box. Decade-specific versions exist too.", tags: ["Food", "Retro"], store: "amazon", searchQuery: "retro candy assortment box" },
       ],
     },
@@ -53,5 +53,5 @@ export const retroGifts: GiftGuide = {
   ],
   related: ["70s-nostalgia-gifts", "80s-nostalgia-gifts", "90s-nostalgia-gifts", "2000s-nostalgia-gifts", "person-who-has-everything"],
   published: "2026-08-28",
-  updated: "2026-11-20",
+  updated: "2026-11-30",
 };

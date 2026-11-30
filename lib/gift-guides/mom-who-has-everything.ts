@@ -26,7 +26,7 @@ export const momWhoHasEverything: GiftGuide = {
     {
       heading: "Small comforts she won't buy herself",
       picks: [
-        { name: "Heated throw blanket", price: "$45–$100", why: "The kind she'll deny needing and then not give back.", tags: ["Home", "Practical"], store: "amazon", searchQuery: "heated throw blanket" },
+        { name: "Heated throw blanket", price: "$45–$100", why: "The kind she'll deny needing and then not give back.", note: "I got this for my mom and she never takes it off in the winter.", tags: ["Home", "Practical"], store: "amazon", searchQuery: "heated throw blanket" },
         { name: "Heated neck and shoulder massager", price: "$40–$120", why: "For the tension she carries from carrying everyone else's day.", tags: ["Wellness", "Practical"], store: "amazon", searchQuery: "neck shoulder massager heat" },
         { name: "A good hand cream set", price: "$25–$60", why: "L'Occitane or Aesop, not the drugstore tube. She washes her hands forty times a day.", tags: ["Beauty", "Luxury"], store: "amazon", searchQuery: "l'occitane hand cream set" },
         { name: "Linen or bamboo sheet set", price: "$80–$180", why: "A real upgrade to something she sleeps on every night and hasn't replaced in years.", tags: ["Home", "Luxury"], store: "amazon", searchQuery: "linen sheet set" },
@@ -52,5 +52,5 @@ export const momWhoHasEverything: GiftGuide = {
   ],
   related: ["women-who-have-everything", "grandparents-who-have-everything", "person-who-has-everything"],
   published: "2026-09-29",
-  updated: "2026-09-29",
+  updated: "2026-11-30",
 };

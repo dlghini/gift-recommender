@@ -77,6 +77,11 @@ export function PickCard({ pick, slug }: { pick: GiftPick; slug: string }) {
           <span className="text-sm font-medium text-stone-500">{pick.price}</span>
         </div>
         <p className="mt-1 text-sm leading-relaxed text-stone-600">{pick.why}</p>
+        {pick.note && (
+          <p className="mt-2 border-l-2 border-amber-300 pl-3 text-sm leading-relaxed text-stone-700">
+            <span className="font-medium text-stone-900">Daniel&rsquo;s note:</span> {pick.note}
+          </p>
+        )}
         {pick.bestFor && (
           <p className="mt-1 text-sm leading-relaxed text-stone-500">
             <span className="font-medium text-stone-700">Best for:</span> {pick.bestFor}

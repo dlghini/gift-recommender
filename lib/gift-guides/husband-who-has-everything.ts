@@ -16,10 +16,10 @@ export const husbandWhoHasEverything: GiftGuide = {
     {
       heading: "Time for the two of you",
       picks: [
-        { name: "Hot air balloon ride at sunrise", price: "From $150 per person", why: "Early, quiet, and worth the alarm. He'll remember it long after the socks are worn out.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "hot air balloon ride" },
+        { name: "Hot air balloon ride at sunrise", price: "From $150 per person", why: "Early, quiet, and worth the alarm. He'll remember it long after the socks are worn out.", note: "This one is a very romantic date for the both of you and feels very surreal, being up in the sky standing in a basket of all things.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "hot air balloon ride" },
         { name: "Craft beer or cocktail-making class", price: "From $55 per person", why: "A class where you both end up with something to drink.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "cocktail making class" },
         { name: "Sunset sail or private boat charter", price: "From $60 per person", why: "Two hours, a cooler, and no plans afterward.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "sunset sail" },
-        { name: "Tickets to his team or a band he loves", price: "$40–$200", why: "Seats you book before he ever mentions it. Add dinner beforehand.", tags: ["Experience"], store: "viator", searchQuery: "sports game tickets" },
+        { name: "Tickets to his team or a band he loves", price: "$40–$200", why: "Seats you book before he ever mentions it. Add dinner beforehand.", note: "This one never goes wrong in my experience.", tags: ["Experience"], store: "viator", searchQuery: "sports game tickets" },
         { name: "Couples' cooking class", price: "From $60 per person", why: "Pasta, sushi, or steak in a real kitchen with a chef. Dinner is included.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "couples cooking class" },
       ],
     },
@@ -52,5 +52,5 @@ export const husbandWhoHasEverything: GiftGuide = {
   ],
   related: ["men-who-have-everything", "boyfriend", "dad-who-has-everything"],
   published: "2026-09-29",
-  updated: "2026-09-29",
+  updated: "2026-11-30",
 };
