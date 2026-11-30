@@ -888,6 +888,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 ### Phase 85: Honest sitemap dates (2026-11-30)
 - `app/sitemap.ts`: guides report their `updated` date, `/gifts-for` reports the newest guide's `published` date, all other pages send no lastmod. Never stamp the current time there.
 - So bump a guide's `updated` whenever its title or content changes. Fixed three that had missed the 11/24 retitles (gardeners, golfers, white-elephant).
+- LIVE 11/30 (PR #81, squash f9b7339). Sitemap resubmitted in GSC the same day: Success, last read 11/30, 42 pages (was 38, read 11/21).
 
 ## Prioritized Roadmap
 
