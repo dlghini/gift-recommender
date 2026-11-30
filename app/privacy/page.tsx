@@ -5,7 +5,7 @@ import { routeMeta } from "@/lib/site";
 export const metadata = routeMeta(
   "/privacy",
   "Privacy Policy",
-  "What data The Gift Whisperer collects when you use the gift finder or a Loved Ones account, how it's used and shared, and the choices you have over it."
+  "What data The Gift Whisperer collects when you use the gift finder, email reminders or a Loved Ones account, how it's used, and the choices you have."
 );
 
 export default function PrivacyPage() {
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: September 1, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: November 30, 2026</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -40,6 +40,11 @@ export default function PrivacyPage() {
               relationship, birthdays or anniversaries, interests, free-text notes, your
               reminder preferences, and any gifts you save or log against a person, including
               your feedback on how a gift landed.</p>
+            <p className="mt-3"><strong>If you ask us to email your picks or remind you.</strong> We
+              keep your email address and the picks we sent. If you ask for a reminder, we also
+              store the relationship, age range and interests from that search and any birthday
+              or anniversary month and day you enter. No account is needed, and reminders start
+              only after you confirm them from the email.</p>
             <p className="mt-3"><strong>Group gift lists.</strong> If you build a shared list, we store the
               list contents and, when someone claims an item using the share link, the name
               they enter and an email address if they choose to provide one.</p>
@@ -53,7 +58,7 @@ export default function PrivacyPage() {
             <h2 className="font-heading text-xl text-stone-800 mb-3">2. How we use your information</h2>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>to generate and improve gift recommendations;</li>
-              <li>to run the Loved Ones features you opt into: saved profiles, gift history, and occasion reminders;</li>
+              <li>to run the features you opt into: saved profiles, gift history, and occasion reminders;</li>
               <li>to send the emails described in section 3;</li>
               <li>to operate group gift lists and let people claim items;</li>
               <li>to analyze usage patterns, and to build and evaluate the systems that produce recommendations, including future machine-learning models. Wizard-run data is used for this in aggregate; runs that come from our own testing are flagged and excluded;</li>
@@ -68,16 +73,20 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="font-heading text-xl text-stone-800 mb-3">3. Email</h2>
-            <p>If you have an account, we may send you:</p>
+            <p>If you ask for it, we send your gift picks to the address you enter. If you
+              confirm reminders without an account, we email you about two weeks before the
+              dates you gave us and the holidays that apply to that relationship. Each reminder
+              has a link that stops them and deletes your dates. If you later create an account
+              with the same verified email address, those reminders move into Loved Ones.</p>
+            <p className="mt-3">If you have an account, we may send you:</p>
             <ul className="mt-3 list-disc pl-5 space-y-1.5">
               <li><strong>Occasion reminders</strong> — a note roughly two weeks before a birthday, anniversary, or applicable holiday for a Loved One;</li>
               <li><strong>A monthly summary</strong> — a once-a-month digest of upcoming occasions;</li>
               <li><strong>List notifications</strong> — a note to the list owner when someone claims a gift.</li>
             </ul>
-            <p className="mt-3">You can turn reminders and the monthly summary on or off on your
-              Loved Ones page, or use the unsubscribe link in any of those emails. Each email
-              also includes our postal address, as required by law. We use a third-party email
-              provider to deliver these messages.</p>
+            <p className="mt-3">With an account, you can turn reminders and the monthly summary on
+              or off on your Loved Ones page, or use the unsubscribe link in any of those emails.
+              We use a third-party email provider to deliver these messages.</p>
           </section>
 
           <section>
@@ -118,6 +127,9 @@ export default function PrivacyPage() {
             <p>If you have an account, you can delete it at any time. Deleting your account
               removes your Loved Ones profiles, saved and logged gifts, group gift lists, and
               email preferences. It also unlinks your account from any wizard-run records.</p>
+            <p className="mt-3">Reminder requests that are never confirmed are deleted after 30
+              days, though we keep the record of the picks email. Confirmed reminders are kept
+              until you stop them or ask us to delete them.</p>
             <p className="mt-3">Wizard-run data (the inputs, the ideas generated, and the
               interactions with the results) is retained for analytics and to build and
               evaluate recommendation systems. Where it is not tied to an account it is not

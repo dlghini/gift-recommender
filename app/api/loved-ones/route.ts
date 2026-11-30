@@ -1,5 +1,6 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { getDb } from "@/lib/db";
+import { moveRemindersToLovedOnes } from "@/lib/date-reminders";
 
 export async function GET() {
   try {
@@ -7,6 +8,16 @@ export async function GET() {
     if (!userId) return Response.json({ error: "Not signed in." }, { status: 401 });
 
     const sql = getDb();
+    // Reminders set up by email before the account existed come along, but only
+    // for an address the sign-in provider has verified.
+    try {
+      const email = (await currentUser())?.primaryEmailAddress;
+      if (email?.verification?.status === "verified") {
+        await moveRemindersToLovedOnes(sql, userId, email.emailAddress);
+      }
+    } catch (moveError) {
+      console.error("[/api/loved-ones move reminders]", moveError);
+    }
     const lovedOnes = await sql`
       SELECT * FROM loved_ones WHERE clerk_user_id = ${userId} ORDER BY name ASC
     `;

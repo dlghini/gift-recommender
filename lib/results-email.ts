@@ -144,11 +144,31 @@ function renderGiftCard(gift: EmailGift): string {
     </table>`;
 }
 
-export function renderEmail(gifts: EmailGift[]): string {
+export interface ReminderInvite {
+  confirmUrl: string;
+  /** Lines such as "Your mom's birthday, March 4", built from checked values. */
+  dates: string[];
+}
+
+function renderReminderInvite(invite: ReminderInvite): string {
+  return `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;margin-bottom:20px;border:2px solid #f59e0b;">
+      <tr><td style="padding:20px;text-align:center;">
+        <p style="font-family:Georgia,serif;font-size:18px;color:#1c1917;margin:0 0 8px;">Turn on your reminders</p>
+        <p style="font-size:14px;color:#78716c;line-height:1.6;margin:0 0 4px;">We'll email you two weeks before:</p>
+        <p style="font-size:14px;color:#1c1917;line-height:1.6;margin:0 0 16px;">${invite.dates.map(escapeHtml).join("<br>")}</p>
+        <a href="${escapeHtml(invite.confirmUrl)}" style="display:inline-block;background:#f59e0b;color:#ffffff;font-weight:600;font-size:14px;padding:10px 20px;border-radius:6px;text-decoration:none;">Turn on reminders</a>
+        <p style="font-size:12px;color:#a8a29e;margin:14px 0 0;">Didn't ask for this? Ignore it and no reminders will be sent.</p>
+      </td></tr>
+    </table>`;
+}
+
+export function renderEmail(gifts: EmailGift[], invite?: ReminderInvite): string {
   return `
     <div style="font-family:Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#fffbeb;">
       <h1 style="font-family:Georgia,serif;font-size:22px;color:#1c1917;text-align:center;margin-bottom:4px;">🎁 The Gift Whisperer</h1>
       <p style="text-align:center;color:#78716c;font-size:14px;margin-bottom:24px;">Here are the gifts we picked for you</p>
+      ${invite ? renderReminderInvite(invite) : ""}
       ${gifts.map(renderGiftCard).join("")}
       <p style="font-size:12px;color:#a8a29e;margin-top:24px;">Someone asked for these gift ideas to be sent to this address. <a href="https://www.thegiftwhisperer.gifts" style="color:#a8a29e;">Find more at The Gift Whisperer</a></p>
     </div>`;

@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { DoodleIcon, type DoodleName } from "@/components/doodle-icon";
 import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 import { AssignGiftDialog } from "@/components/assign-gift-dialog";
+import { ReminderCard, type ReminderSent } from "@/components/reminder-card";
 import { pickRelationshipEmoji } from "@/components/relationship-emoji";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
@@ -382,7 +383,22 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           setLoadingLovedOne(false);
         })
         .catch(() => setLoadingLovedOne(false));
+      return;
     }
+    // A link from a reminder email: fill in what we know and skip those steps.
+    const relationship = params.get("relationship") ?? "";
+    if (!RELATIONSHIPS.includes(relationship)) return;
+    const age = params.get("age") ?? "";
+    const occasion = params.get("occasion") ?? "";
+    const prefill = {
+      ageRange: AGE_RANGES.includes(age) ? age : "",
+      occasion: OCCASIONS.some((o) => o.label === occasion) ? occasion : "",
+      interests: (params.get("interests") ?? "").split(",").filter((i) => INTERESTS.includes(i)),
+    };
+    setForm((f) => ({ ...f, relationship, ...prefill }));
+    const done = { s1: !!prefill.ageRange, s2: !!prefill.occasion, s3: prefill.interests.length > 0 };
+    setPrefilledSteps(done);
+    setStep(!done.s1 ? 1 : !done.s2 ? 2 : !done.s3 ? 3 : 4);
   }, []);
 
   // Start the city box with the shopper's own approximate city, unless they've typed.
@@ -632,6 +648,13 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     }
   };
 
+  const handleReminderSent = ({ hasBirthday, hasAnniversary }: ReminderSent) => {
+    posthog?.capture("results_emailed", { gifts: gifts.map((g) => g.name) });
+    posthog?.capture("reminder_requested", { has_birthday: hasBirthday, has_anniversary: hasAnniversary });
+    runEvent(runIdRef.current, "results_emailed", {});
+    trackPinterest("signup", { lead_type: "email_results" });
+  };
+
   // Updating the gift itself carries the new listing into the buy button, share
   // link, email and group list.
   const handleListingChange = (id: string, changes: Partial<GiftResult>) => {
@@ -784,42 +807,51 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             <a href="/disclosure" className="underline underline-offset-2 hover:text-stone-600">Learn more</a>
           </p>
 
-          <Card className="bg-white border-0 shadow-sm mt-6">
-            <CardContent className="p-5">
-              {emailStatus === "sent" ? (
-                <div className="flex items-center gap-2 text-sm text-green-700">
-                  <Check className="w-4 h-4" />
-                  Sent! Check your inbox for these picks.
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Mail className="w-4 h-4 text-amber-500" />
-                    <span className="text-sm font-semibold text-stone-700">Send these to your inbox</span>
+          {isSignedIn ? (
+            <Card className="bg-white border-0 shadow-sm mt-6">
+              <CardContent className="p-5">
+                {emailStatus === "sent" ? (
+                  <div className="flex items-center gap-2 text-sm text-green-700">
+                    <Check className="w-4 h-4" />
+                    Sent! Check your inbox for these picks.
                   </div>
-                  <div className="flex gap-2">
-                    <Input
-                      type="email"
-                      placeholder="you@example.com"
-                      value={emailValue}
-                      onChange={(e) => setEmailValue(e.target.value)}
-                      className="border-stone-200 focus:border-amber-400"
-                    />
-                    <Button
-                      onClick={handleSendEmail}
-                      disabled={!emailValue || emailStatus === "sending"}
-                      className="bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0"
-                    >
-                      {emailStatus === "sending" ? "Sending…" : "Send"}
-                    </Button>
-                  </div>
-                  {emailStatus === "error" && (
-                    <p className="text-xs text-red-600 mt-2">{emailError}</p>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Mail className="w-4 h-4 text-amber-500" />
+                      <span className="text-sm font-semibold text-stone-700">Send these to your inbox</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        value={emailValue}
+                        onChange={(e) => setEmailValue(e.target.value)}
+                        className="border-stone-200 focus:border-amber-400"
+                      />
+                      <Button
+                        onClick={handleSendEmail}
+                        disabled={!emailValue || emailStatus === "sending"}
+                        className="bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0"
+                      >
+                        {emailStatus === "sending" ? "Sending…" : "Send"}
+                      </Button>
+                    </div>
+                    {emailStatus === "error" && (
+                      <p className="text-xs text-red-600 mt-2">{emailError}</p>
+                    )}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <ReminderCard
+              relationship={form.relationship}
+              runId={gifts.find((g) => g.runId)?.runId}
+              onSent={handleReminderSent}
+              onError={(msg) => posthog?.capture("results_email_error", { error: msg })}
+            />
+          )}
 
           {isSignedIn && (
             <Card className="bg-white border-0 shadow-sm mt-6">
@@ -850,29 +882,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                 {groupListStatus === "error" && (
                   <p className="text-xs text-red-600 mt-2">{groupListError}</p>
                 )}
-              </CardContent>
-            </Card>
-          )}
-
-          {!isSignedIn && (
-            <Card className="bg-white border-0 shadow-sm mt-6">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-2 mb-2">
-                  <Heart className="w-4 h-4 text-rose-500" />
-                  <span className="text-sm font-semibold text-stone-700">Save these for next time</span>
-                </div>
-                <p className="text-stone-500 text-sm leading-relaxed">
-                  A free Loved Ones profile keeps every idea, remembers what you&apos;ve already
-                  given each person, and nudges you two weeks before every birthday, holiday,
-                  and anniversary.
-                </p>
-                <a
-                  href="/loved-ones"
-                  onClick={() => posthog?.capture("cta_clicked", { location: "wizard_results_loved_ones" })}
-                  className="mt-3 inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-semibold h-9 px-5 text-sm rounded-md transition-colors"
-                >
-                  Set up Loved Ones →
-                </a>
               </CardContent>
             </Card>
           )}
