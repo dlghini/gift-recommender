@@ -275,6 +275,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   const cityTypedRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  // The answers behind the picks on hand, to go back to them after a failed search.
+  const lastSearchRef = useRef<FormState | null>(null);
   const [form, setForm] = useState<FormState>({
     relationship: "",
     ageRange: "",
@@ -479,6 +481,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     setStep("loading");
 
     // A regenerate is a new run against the same inputs.
+    const previousRunId = runIdRef.current;
     const runId = crypto.randomUUID();
     runIdRef.current = runId;
     const isInternal = getIsInternal();
@@ -514,13 +517,20 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       setSeenActivities((prev) => [...prev, ...results.flatMap((g) => (g.activity && g.type === "experience" ? [g.activity] : []))]);
       setNotice(data.notice ?? null);
       setGifts(results);
+      lastSearchRef.current = form;
       setStep("results");
       posthog?.capture("recommendations_shown", { attempt: nextAttempt, gifts: results.map((g) => g.name) });
       runEvent(runId, "results_shown", { attempt: nextAttempt, count: results.length });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
       setApiError(msg);
-      setStep(4);
+      // Asking for different picks must never cost someone the ones they have.
+      if (isRegenerate) {
+        runIdRef.current = previousRunId;
+        setStep("results");
+      } else {
+        setStep(4);
+      }
       posthog?.capture("recommendations_error", { error: msg, ...form });
     }
   };
@@ -540,7 +550,14 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     }
   };
 
+  const showLastPicks = () => {
+    if (lastSearchRef.current) setForm(lastSearchRef.current);
+    setApiError(null);
+    setStep("results");
+  };
+
   const back = () => {
+    setApiError(null);
     if (step === "results") { setStep(4); setAttempt(0); setSeenGifts([]); setSeenActivities([]); }
     else if (typeof step === "number" && step > 1) {
       let target = step - 1;
@@ -752,6 +769,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
           <h1 className="font-heading text-3xl text-stone-900 mb-3">3 gifts they&apos;ll love</h1>
           <AffiliateDisclosure className="mb-8" />
+          {apiError && (
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>We couldn&apos;t get new picks. {apiError} Your last ones are still here.</span>
+            </div>
+          )}
           {notice && (
             <p role="status" className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-stone-700">
               {notice}
@@ -987,7 +1010,17 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             {apiError && (
               <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-6">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                {apiError}
+                <span>
+                  {apiError}
+                  {gifts.length > 0 && (
+                    <>
+                      {" "}
+                      <button type="button" onClick={showLastPicks} className="font-semibold underline underline-offset-2 cursor-pointer">
+                        See your last picks
+                      </button>
+                    </>
+                  )}
+                </span>
               </div>
             )}
 

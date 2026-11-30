@@ -102,6 +102,11 @@
 - **Numeric gate (check about 2027-01-02, six weeks after deploy plus indexing; judge by POSITION, not impressions, because gift-search impressions fall after Christmas):** (a) Wine: impression-weighted average position of the wine query cluster below 50, and at least one wine query in the top 30, means the rewrite worked, so extend the same treatment to the next guides with impressions (book lovers, 90s); still above 70 means stop spending effort on head-term guides. Needs at least 100 wine impressions in the window to read. (b) Nostalgia: "90s nostalgia gifts" at 20 or better, or any nostalgia query in the top 10, is a pass; otherwise leave the guides alone. (c) Kill criterion: if neither group moves, on-page changes alone are not the lever, so stop rewriting guides and put the effort into links and Pinterest instead. Baselines are the numbers above.
 - Request Indexing for the four updated URLs: done 2026-11-20 after merge (PR #61). dad guide re-check still planned for mid-January (Phase 64); no Pinterest pin was made for the new wine title.
 
+### Phase 82: A failed search keeps the picks — branch `fix/failed-search-keeps-results` (2026-11-30)
+- A shopper hit the search limit on "Try different gifts" and was sent to the budget question with no way back. Now a failed "different gifts" stays on the results with a message; a failed new search offers "See your last picks".
+- Search limit is 25 per hour per IP (`app/api/recommend/route.ts`), left unchanged: in 180 days 1 of 62 searching visitors passed 20 in an hour. Upstash's sliding window let that one reach 29.
+- Verified in dev with a stubbed 429: both paths. No real searches run.
+
 ### Phase 81: Loved Ones crash, sign-in return, analytics privacy — branch `fix/sign-in-and-analytics-privacy` (2026-11-30)
 - Crash: tapping "Loved ones" from another page threw "SignInButton can only be used within <ClerkProvider />" because `LazyClerkProvider` switched the provider on in an effect. It now also checks the path during render. Keep it that way: pages under `/loved-ones` and `/lists` use Clerk components on their first render.
 - Sign-up landed on the homepage after Google. Every sign-in entry point now sets both `forceRedirectUrl` and `signUpForceRedirectUrl` (`lib/sign-in-redirect.ts`). From finder results it returns to `/wizard?resume=1`, restored from sessionStorage.
