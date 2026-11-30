@@ -4,6 +4,7 @@ import { getResend } from "@/lib/resend";
 import { findDueOccasions, type LovedOneRow } from "@/lib/reminders";
 import { ensureUnsubToken, unsubscribeUrl } from "@/lib/email-prefs";
 import { MAILING_ADDRESS } from "@/lib/site";
+import { sendDateReminders } from "@/lib/date-reminders";
 
 function escapeHtml(text: string): string {
   return text
@@ -48,6 +49,12 @@ async function handleReminderRun(request: Request): Promise<Response> {
     }
 
     const sql = getDb();
+    // Reminders asked for without an account. Run first and caught on its own, so
+    // neither kind can block the other.
+    const dateReminders = await sendDateReminders(sql).catch((error) => {
+      console.error("[send-reminders] date reminders failed", error);
+      return null;
+    });
     const lovedOnes = (await sql`
       SELECT id, clerk_user_id, name, relationship,
         birthday_month, birthday_day, anniversary_month, anniversary_day,
@@ -118,7 +125,7 @@ async function handleReminderRun(request: Request): Promise<Response> {
       }
     }
 
-    return Response.json({ ok: true, due: dueOccasions.length, sent });
+    return Response.json({ ok: true, due: dueOccasions.length, sent, dateReminders });
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[/api/send-reminders]", msg);

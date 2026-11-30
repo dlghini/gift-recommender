@@ -174,5 +174,34 @@ export async function GET() {
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS gift_list_items_list_id_idx ON gift_list_items (list_id)`;
+  // Gift date reminders asked for by email, no account. Nothing is sent until
+  // `confirmed_at` is set; unconfirmed rows are deleted after 30 days.
+  await sql`
+    CREATE TABLE IF NOT EXISTS date_reminders (
+      id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      created_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      email             TEXT NOT NULL,
+      relationship      TEXT NOT NULL,
+      birthday_month    INTEGER,
+      birthday_day      INTEGER,
+      anniversary_month INTEGER,
+      anniversary_day   INTEGER,
+      age_range         TEXT,
+      interests         JSONB,
+      token             TEXT NOT NULL UNIQUE,
+      confirmed_at      TIMESTAMP WITH TIME ZONE
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS date_reminders_email_idx ON date_reminders (email)`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS date_reminder_log (
+      id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      reminder_id    UUID NOT NULL REFERENCES date_reminders(id) ON DELETE CASCADE,
+      occasion_key   TEXT NOT NULL,
+      occasion_year  INTEGER NOT NULL,
+      sent_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      UNIQUE (reminder_id, occasion_key, occasion_year)
+    )
+  `;
   return NextResponse.json({ ok: true, message: "Tables ready" });
 }
