@@ -102,6 +102,14 @@
 - **Numeric gate (check about 2027-01-02, six weeks after deploy plus indexing; judge by POSITION, not impressions, because gift-search impressions fall after Christmas):** (a) Wine: impression-weighted average position of the wine query cluster below 50, and at least one wine query in the top 30, means the rewrite worked, so extend the same treatment to the next guides with impressions (book lovers, 90s); still above 70 means stop spending effort on head-term guides. Needs at least 100 wine impressions in the window to read. (b) Nostalgia: "90s nostalgia gifts" at 20 or better, or any nostalgia query in the top 10, is a pass; otherwise leave the guides alone. (c) Kill criterion: if neither group moves, on-page changes alone are not the lever, so stop rewriting guides and put the effort into links and Pinterest instead. Baselines are the numbers above.
 - Request Indexing for the four updated URLs: done 2026-11-20 after merge (PR #61). dad guide re-check still planned for mid-January (Phase 64); no Pinterest pin was made for the new wine title.
 
+### Phase 83: 70s and 2000s nostalgia guides — branch `feature/70s-and-2000s-guides` (2026-11-30)
+- Why: the 90s guide is the best performer (since 10/1: 9 of 41 visitors tapped a store link; 18 Google clicks in the week to 11/27). 80s and retro are much smaller.
+- New `/gifts-for/70s-nostalgia-gifts` and `/gifts-for/2000s-nostalgia-gifts` ("15 ... Nostalgia Gifts for Adults", 15 picks, 4 sections so each gets a table of contents, Best for + caveat on every pick, "for men / for her" style FAQ, no first-hand claims). Amazon and Etsy only: no experience picks (no verified listings).
+- **Daniel's rule: nothing matching the 90s guide** (no consoles, reissued toys, snack boxes, vinyl or turntables, movie discs, tickets, posters, history books, cassette prints, signs, instant cameras). Also no pick shared with the 80s or retro pages. Keep it that way when editing. "90s" is not in either title or heading; only the FAQ link on the 2000s page.
+- 90s, 80s and retro: only `related` changed (titles and copy are inside the ~1/2 gate).
+- **Gate:** week of 12/14, consider a 60s guide only if a new page gets 100 Google impressions that week; early January, keep investing if either ranks top 20 or 10%+ of 30 visitors tap a store link. Act on overlap only if COMBINED nostalgia clicks fall for two weeks.
+- After merge: Request Indexing for both URLs.
+
 ### Phase 82: A failed search keeps the picks — branch `fix/failed-search-keeps-results` (2026-11-30)
 - A shopper hit the search limit on "Try different gifts" and was sent to the budget question with no way back. Now a failed "different gifts" stays on the results with a message; a failed new search offers "See your last picks".
 - Search limit is 25 per hour per IP (`app/api/recommend/route.ts`), left unchanged: in 180 days 1 of 62 searching visitors passed 20 in an hour. Upstash's sliding window let that one reach 29.

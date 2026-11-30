@@ -51,7 +51,7 @@ export const nostalgiaGifts80s: GiftGuide = {
     { q: "Any 80s nostalgia gifts under $30?", a: "A retro candy box, one vinyl reissue, a reissued card or board game, a framed poster print, or a set of the trading cards they collected." },
     { q: "What is a good gift for someone who loves 80s music?", a: "A vinyl reissue of the album they played to death, a turntable to play it on, or tickets to a legacy act or tribute night. A custom mixtape-style cassette print with their songs on it is the personal version." },
   ],
-  related: ["90s-nostalgia-gifts", "retro-gifts", "person-who-has-everything"],
+  related: ["90s-nostalgia-gifts", "70s-nostalgia-gifts", "2000s-nostalgia-gifts", "retro-gifts", "person-who-has-everything"],
   published: "2026-08-28",
   updated: "2026-11-20",
 };
