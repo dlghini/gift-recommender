@@ -471,13 +471,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             ? form.budget !== ""
             : false;
 
-  // The finder answers as analytics gets them: whether something was typed,
-  // never what.
-  const formForAnalytics = () => {
-    const { freetext, ...rest } = form;
-    return { ...rest, has_freetext: freetext.trim() !== "" };
-  };
-
   const fetchRecommendations = async (isRegenerate = false) => {
     const nextAttempt = attempt + 1;
     const exclude = [...seenGifts, ...gifts.map((g) => g.name)];
@@ -491,10 +484,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     const isInternal = getIsInternal();
 
     if (isRegenerate) {
-      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...formForAnalytics() });
+      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...form });
       runEvent(runId, "regenerate_clicked", { attempt: nextAttempt });
     } else {
-      posthog?.capture("wizard_completed", { ...formForAnalytics(), has_city: recipientCity.trim() !== "" });
+      posthog?.capture("wizard_completed", { ...form, has_city: recipientCity.trim() !== "" });
       // Pinterest: mid-funnel conversion — one per genuine wizard run
       // (regenerates are excluded by the branch above).
       trackPinterest("lead", { lead_type: "wizard_completed" });
@@ -528,7 +521,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
       setApiError(msg);
       setStep(4);
-      posthog?.capture("recommendations_error", { error: msg, ...formForAnalytics() });
+      posthog?.capture("recommendations_error", { error: msg, ...form });
     }
   };
 
@@ -536,7 +529,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     if (step === 4) {
       fetchRecommendations(false);
     } else if (typeof step === "number") {
-      posthog?.capture("wizard_step_completed", { step, ...formForAnalytics() });
+      posthog?.capture("wizard_step_completed", { step, ...form });
       const prefilled =
         (step === 1 && prefilledSteps.s1) || (step === 2 && prefilledSteps.s2) || (step === 3 && prefilledSteps.s3);
       questionMetaRef.current.push({ step, tMs: Date.now(), prefilled });
@@ -693,7 +686,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       store: gift.store,
       price: gift.price,
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
-      ...formForAnalytics(),
+      ...form,
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
     // Pinterest: bottom-funnel conversion. It's an affiliate outbound click, not

@@ -51,7 +51,9 @@ export default function PrivacyPage() {
             <p className="mt-3"><strong>Automatically.</strong> Standard technical data such as your
               IP address (used for rate limiting and abuse prevention) and, for signed-in
               accounts, a session cookie set by our authentication provider. We use a
-              privacy-focused product-analytics service to understand how the Service is used.</p>
+              privacy-focused product-analytics service to understand how the Service is used.
+              It receives your gift finder answers, including anything you type in the free-text
+              box and notes filled in from a saved profile.</p>
           </section>
 
           <section>

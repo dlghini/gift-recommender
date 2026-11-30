@@ -1,5 +1,6 @@
-// What analytics must not record: people's names, notes, or anything typed
-// about them.
+// Analytics gets the finder answers, including what's typed in the free-text
+// box. It must not record what's on screen about saved people: names, profiles,
+// notes, or sign-in email addresses.
 //
 // Parts of a page that show those carry this class, which tells PostHog to
 // ignore clicks inside them. Named events (posthog.capture) still fire.
