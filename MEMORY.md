@@ -882,7 +882,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Reads affected: pages with open position gates (nostalgia and wine ~1/2, retitled guides ~12/6-12/13, dad ~1/5) now also carry this change.
 - Separate from the tabled "From Daniel" box (backlog #30), which stays tabled.
 - Seen in local preview, not from this change: on a wide window the guide pages scroll sideways, tied to the header. Not checked on the live site.
-- State: on branch `feature/guide-first-hand-notes`, build passed; not pushed or merged until Daniel says.
+- State: published 2026-11-30 on Daniel's go-ahead (branch `feature/guide-first-hand-notes`).
 
 ## Prioritized Roadmap
 
