@@ -913,6 +913,13 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Why: results addresses carry the whole search in `?r=`, and the tag sent them to Pinterest.
 - Vercel Analytics now gets `?r=removed` (`components/page-analytics.tsx`, reusing `scrubPayload`). Checked in dev logs.
 - Privacy page (effective December 1) now names the city, the service that creates the ideas and the experience booking partner. Wording avoids "AI" (site rule).
+- Phases 87-89 LIVE 2026-12-01 (PR #83, squash 8eb2d45). Checked live: no Pinterest tag, verification meta present, privacy dated December 1, no sideways scroll signed in on desktop, remote images refused by the resizer, reminder route rejects unauthenticated calls. Finder scroll fix confirmed in the live bundle only; first live reminder sends are 12/9 to 12/11.
+
+### Phase 90: Next.js 16.4.6 (2026-12-01) — branch `chore/next-16-4`
+- `next` and `eslint-config-next` 16.2.6 to 16.4.6 (exact). Clears every `next`, `sharp`, `postcss` and `nanoid` audit finding (33 to 29; the 2 criticals left, cross-spawn and proxy-addr, come in through eslint and the shadcn CLI).
+- Checked against 16.2.6 with a local production server: 84 GET requests (all sitemap pages, images, redirects, errors) matched in status, headers, metadata, text and links. Same background preload count. Finder (search faked), client navigation, sign-in popup, guide images and dev server worked. Lint output unchanged (19 pre-existing problems), tsc clean.
+- Only difference seen: a missing URL's browser-tab title is now the site title instead of "404" (still status 404 and noindex).
+- Not testable locally: Vercel's own handling. Check the preview deployment before merging.
 
 ## Prioritized Roadmap
 
