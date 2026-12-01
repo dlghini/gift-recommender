@@ -913,6 +913,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Why: results addresses carry the whole search in `?r=`, and the tag sent them to Pinterest.
 - Vercel Analytics now gets `?r=removed` (`components/page-analytics.tsx`, reusing `scrubPayload`). Checked in dev logs.
 - Privacy page (effective December 1) now names the city, the service that creates the ideas and the experience booking partner. Wording avoids "AI" (site rule).
+- Phases 87-89 LIVE 2026-12-01 (PR #83, squash 8eb2d45). Checked live: no Pinterest tag, verification meta present, privacy dated December 1, no sideways scroll signed in on desktop, remote images refused by the resizer, reminder route rejects unauthenticated calls. Finder scroll fix confirmed in the live bundle only; first live reminder sends are 12/9 to 12/11.
 
 ## Prioritized Roadmap
 
