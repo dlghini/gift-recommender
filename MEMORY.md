@@ -903,6 +903,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Checked in local preview: no sideways scroll at 640, 768, 1024, 1280 (also with a signed-in-sized avatar) or on a phone.
 - State: committed on `fix/header-sideways-scroll`, not pushed.
 
+### Phase 88: Results at the top, grouped reminders, no remote image resizing (2026-12-01)
+- Finder results opened at the bottom at phone width: the browser's scroll anchoring held the footer as results appeared above it. `wizard-client.tsx` now scrolls to the top on each screen change (not when a shared or saved search is restored). Reproduced at 1038px before, 0 after; not tested on a real phone.
+- Account reminders (`lib/account-reminders.ts`): one email per account covering everything newly due, marks removed if a send fails so the next run retries (kept for an account that no longer exists), 600ms between sends (also added to the no-account reminders). Tested with fakes and one email to Resend's test inbox. NEVER call `/api/send-reminders` locally.
+- `next.config.ts`: removed `images.remotePatterns` (no next/image anywhere; none of the 43 live pages checked used the resizer). Next.js upgrade to 16.4.6 still pending.
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE
