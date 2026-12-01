@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { usePostHog } from "posthog-js/react";
 import { applyInternalParam, getIsInternal, runEvent } from "@/lib/wizard-telemetry";
@@ -438,6 +438,19 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       .then((data) => setSavedProfiles(Array.isArray(data.lovedOnes) ? data.lovedOnes : []))
       .catch(() => {});
   }, [isSignedIn]);
+
+  // Each new screen starts at the top. Without this the browser holds the footer
+  // in place as the results appear above it, and they open at the bottom.
+  const previousStepRef = useRef(step);
+  useLayoutEffect(() => {
+    const previous = previousStepRef.current;
+    previousStepRef.current = step;
+    if (previous === step) return;
+    // A question jumping straight to results is a saved search being restored,
+    // where the browser's own scroll position should stand.
+    if (typeof previous === "number" && step === "results") return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
 
   useEffect(() => {
     if (step === "results" && gifts.length > 0) {
