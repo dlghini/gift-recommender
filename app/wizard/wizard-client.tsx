@@ -23,6 +23,7 @@ import { trackPinterest, parsePriceValue } from "@/lib/pinterest";
 import { buildViatorSearchLink } from "@/lib/affiliate";
 import { RESUME_KEY } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
+import { searchErrorMessage } from "@/lib/search-error";
 
 // The payload goes into the address bar, so it travels to shared links and
 // analytics tools. What someone typed about a person stays out of it.
@@ -495,6 +496,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       // (regenerates are excluded by the branch above).
       trackPinterest("lead", { lead_type: "wizard_completed" });
     }
+    let status: number | undefined;
+    let serverError: unknown;
     try {
       const res = await fetch("/api/recommend", {
         method: "POST",
@@ -510,7 +513,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           questionMeta: questionMetaRef.current,
         }),
       });
+      status = res.status;
       const data = await res.json();
+      serverError = data?.error;
       if (!res.ok) throw new Error(data?.error ?? "API error");
       const results = (data.gifts as Omit<GiftResult, "id">[]).map((g) => ({ ...g, id: crypto.randomUUID(), runId }));
       setSeenGifts((prev) => [...prev, ...results.map((g) => g.name)]);
@@ -522,8 +527,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       posthog?.capture("recommendations_shown", { attempt: nextAttempt, gifts: results.map((g) => g.name) });
       runEvent(runId, "results_shown", { attempt: nextAttempt, count: results.length });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
-      setApiError(msg);
+      const raw = e instanceof Error ? e.message : String(e);
+      setApiError(searchErrorMessage(status, serverError));
       // Asking for different picks must never cost someone the ones they have.
       if (isRegenerate) {
         runIdRef.current = previousRunId;
@@ -531,7 +536,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       } else {
         setStep(4);
       }
-      posthog?.capture("recommendations_error", { error: msg, ...form });
+      posthog?.capture("recommendations_error", { error: raw, status, ...form });
     }
   };
 
