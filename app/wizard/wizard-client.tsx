@@ -772,8 +772,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             <Sparkles className="w-4 h-4 text-amber-500" />
             <span className="text-amber-600 text-xs font-semibold uppercase tracking-widest">Your picks</span>
           </div>
-          <h1 className="font-heading text-3xl text-stone-900 mb-3">3 gifts they&apos;ll love</h1>
-          <AffiliateDisclosure className="mb-8" />
+          <h1 className="font-heading text-3xl text-stone-900 mb-8">3 gifts they&apos;ll love</h1>
           {apiError && (
             <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -848,10 +847,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             ))}
           </div>
 
-          <p className="text-xs text-stone-400 mt-4">
-            We earn from qualifying purchases via affiliate partnerships.{" "}
-            <a href="/disclosure" className="underline underline-offset-2 hover:text-stone-600">Learn more</a>
-          </p>
+          <AffiliateDisclosure className="mt-4" />
 
           {isSignedIn ? (
             <Card className="bg-white border-0 shadow-sm mt-6">
