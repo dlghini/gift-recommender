@@ -938,7 +938,8 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Competitor numbers (12/1, public Semrush/Similarweb estimates, Ahrefs lapsed): Uncommon Goods 2.37M visits/mo, 33.9K referring domains; GiftList 770K visits (most of its search traffic is 'flip a coin', not gift finder), ~4K referring domains; Listful 756K visits, ~4K referring domains. Small finders rank anyway: Giftruly ~7.3K visits/mo, The Gift Tool ~1.2K; Giftruly ranks for 'gift finder' with 39 keywords total. Small sites have no Semrush page.
 - Internal link text to /wizard now says gift finder: guide CTA and research CTA "Try the free gift finder" (was "Ask the Gift Whisperer"), nav "Gift finder" (was "Find a gift"), homepage how-it-works button, /gifts-for index link and button, research page link. Left alone: hero button "Find the perfect gift" (conversion copy) and the plant-lovers guide's in-text "tell the Whisperer about them" link (content edit would need an `updated` bump). Guide `updated` dates not bumped (template wording only).
 - Gate: Search Console for "gift finder", "gift recommender", "gift finder tool" on `/` and `/wizard` at ~2027-01-05. Kill criterion: neither on page 2 by then, stop spending effort on these terms and go back to guides. Ahrefs Starter has lapsed, so no volume numbers; the free keyword tool only shows ">100".
-- State: built and checked in local preview; not yet merged.
+- State: LIVE 2026-12-01 (PR #86, squash 20d6947). Checked live: homepage and wizard titles, WebApplication on /wizard only, new CTA text on guides and /gifts-for.
+- Daniel's reminder 12/1: once there is more click data, review which guide products people actually click (guide_buy_clicked by `guide` and `gift`) and rework recommendations to match.
 
 ## Prioritized Roadmap
 
