@@ -925,7 +925,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 ### Phase 91: One-line affiliate disclosure under the links (2026-12-01) — branch `change/disclosure-at-bottom`
 - Daniel's call, after being told bottom placement is below FTC placement guidance and carries some Amazon account risk: one line, shown under the links, no top copy. Don't move it back up unless Daniel asks.
 - Wording (`components/affiliate-disclosure.tsx`): "As an Amazon Associate we earn from qualifying purchases, and some other links pay us too. More."
-- Homepage: directly under the example cards. Finder results: directly under the picks (top copy removed). Guides: page bottom, as before, keeping the prices/photos note and how-we-choose link; the "never affects which gifts we pick" sentence was dropped. Shared gift lists: NEW, under the items (they had affiliate links and no disclosure).
+- Homepage: directly under the example cards. Finder results: directly under the picks (top copy removed). Guides: directly under the last gift, above Common questions (Daniel chose this 12/1), keeping the prices/photos note and how-we-choose link; the "never affects which gifts we pick" sentence was dropped. Shared gift lists: NEW, under the items (they had affiliate links and no disclosure).
 - Guide `updated` dates not bumped (template wording, no guide content change).
 - Checked in local preview at phone width: exactly one disclosure, after the last link, on homepage, a guide, results (search faked) and a shared list (data faked).
 

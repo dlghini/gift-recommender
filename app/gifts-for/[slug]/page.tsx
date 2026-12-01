@@ -185,6 +185,14 @@ export default async function GiftGuidePage({
           </section>
         ))}
 
+        <AffiliateDisclosure className="mt-6">
+          {" "}Prices are estimates. Photos are illustrative. See{" "}
+          <Link href="/how-we-choose" className="underline underline-offset-2 hover:text-stone-600">
+            how we choose
+          </Link>
+          .
+        </AffiliateDisclosure>
+
         <section id="common-questions" className="mt-12 scroll-mt-6">
           <h2 className="font-heading text-2xl text-stone-900">Common questions</h2>
           <div className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
@@ -229,14 +237,6 @@ export default async function GiftGuidePage({
             </ul>
           </section>
         )}
-
-        <AffiliateDisclosure className="mt-12 border-t border-stone-200 pt-6">
-          {" "}Prices are estimates. Photos are illustrative. See{" "}
-          <Link href="/how-we-choose" className="underline underline-offset-2 hover:text-stone-600">
-            how we choose
-          </Link>
-          .
-        </AffiliateDisclosure>
       </main>
     </div>
   );
