@@ -888,6 +888,13 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 ### Phase 85: Honest sitemap dates (2026-11-30)
 - `app/sitemap.ts`: guides report their `updated` date, `/gifts-for` reports the newest guide's `published` date, all other pages send no lastmod. Never stamp the current time there.
 - So bump a guide's `updated` whenever its title or content changes. Fixed three that had missed the 11/24 retitles (gardeners, golfers, white-elephant).
+- LIVE 11/30 (PR #81, squash f9b7339). Sitemap resubmitted in GSC the same day: Success, last read 11/30, 42 pages (was 38, read 11/21).
+
+### Phase 86: Plain search error messages (2026-12-01)
+- Why: 11/30 11:45 PM CT an iPhone (Brave) visitor's first search ended in a red box reading "Load failed", the browser's own wording.
+- Cause, from timing: the page went to the background ~14s after the tap (the INP web vital is only reported when a page is hidden), the server saved 3 picks at ~16s, and the error fired at 43s together with the delayed 5s analytics timer, i.e. when the paused page resumed. App switch vs screen lock unknown. Searches in the 30 days before: median 10s, max 14s.
+- `lib/search-error.ts`: no reply or cut-off reply says the connection dropped; server errors say something went wrong on our end; only the 429 server message is shown as written. The raw error and `status` still go to PostHog `recommendations_error`.
+- Not built: fetching the already-saved picks by run id when the page comes back.
 
 ## Prioritized Roadmap
 
