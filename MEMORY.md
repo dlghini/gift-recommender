@@ -920,6 +920,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Checked against 16.2.6 with a local production server: 84 GET requests (all sitemap pages, images, redirects, errors) matched in status, headers, metadata, text and links. Same background preload count. Finder (search faked), client navigation, sign-in popup, guide images and dev server worked. Lint output unchanged (19 pre-existing problems), tsc clean.
 - Only difference seen: a missing URL's browser-tab title is now the site title instead of "404" (still status 404 and noindex).
 - Not testable locally: Vercel's own handling. Check the preview deployment before merging.
+- State: LIVE 2026-12-01 (PR #84, squash e77b98d). Vercel preview and live comparisons: only the 404 tab title differed, plus the new version restores missing spaces the old compiler dropped (two spots on /privacy, three on the research page). Preview has no sign-in keys, so signed-in pages were checked on live: Loved Ones loads. One internal finder search on live returned 3 picks in 12s, opened at the top, no Pinterest object. No server errors in the logs right after release.
 
 ## Prioritized Roadmap
 
