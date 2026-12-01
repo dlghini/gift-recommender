@@ -15,7 +15,7 @@ export function Nav() {
     </button>
   );
   return (
-    <header className="border-b border-stone-100 bg-white/80 backdrop-blur sticky top-0 z-40">
+    <header className="group/header border-b border-stone-100 bg-white/80 backdrop-blur sticky top-0 z-40">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-stone-800">
           <Gift className="h-5 w-5 text-amber-500" />
@@ -35,7 +35,7 @@ export function Nav() {
             </Link>
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-1/2 top-full z-50 mt-3 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 translate-y-1 rounded-xl border border-amber-100 bg-white p-3 text-left opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:block"
+              className="pointer-events-none absolute left-1/2 top-full z-50 mt-3 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 translate-y-1 whitespace-normal rounded-xl border border-amber-100 bg-white p-3 text-left opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:block group-has-[[data-nudge=open]]/header:hidden"
             >
               <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-amber-100 bg-white" />
               <span className="mb-1 block font-heading text-xs font-semibold text-stone-900">

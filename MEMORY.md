@@ -897,6 +897,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Not built: fetching the already-saved picks by run id when the page comes back.
 - State: LIVE 2026-12-01 (PR #82, squash db87e5b); both new messages confirmed in the live wizard bundle.
 
+### Phase 87: Desktop sideways scroll (2026-12-01)
+- Cause: the hidden "Loved Ones" hover tooltip inherited the nav's `whitespace-nowrap`, so its text ran on one line and widened every page (1781px at a 1280px window).
+- Fix: `whitespace-normal` on the tooltip; it is also hidden while the first-visit pop-up is open (`data-nudge` on the pop-up) so the two don't stack. Daniel is keeping the pop-up.
+- Checked in local preview: no sideways scroll at 640, 768, 1024, 1280 (also with a signed-in-sized avatar) or on a phone.
+- State: committed on `fix/header-sideways-scroll`, not pushed.
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE

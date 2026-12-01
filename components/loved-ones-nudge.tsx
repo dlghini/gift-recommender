@@ -47,6 +47,8 @@ export function LovedOnesNudge() {
 
   return (
     <div
+      // The header hides its hover tooltip while this is open, so they don't stack.
+      data-nudge={visible ? "open" : "closed"}
       className={`fixed right-3 top-[4.25rem] z-50 w-80 max-w-[calc(100vw-1.5rem)] transition-all duration-200 ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
       }`}
