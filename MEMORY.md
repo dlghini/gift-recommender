@@ -895,6 +895,24 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Cause, from timing: the page went to the background ~14s after the tap (the INP web vital is only reported when a page is hidden), the server saved 3 picks at ~16s, and the error fired at 43s together with the delayed 5s analytics timer, i.e. when the paused page resumed. App switch vs screen lock unknown. Searches in the 30 days before: median 10s, max 14s.
 - `lib/search-error.ts`: no reply or cut-off reply says the connection dropped; server errors say something went wrong on our end; only the 429 server message is shown as written. The raw error and `status` still go to PostHog `recommendations_error`.
 - Not built: fetching the already-saved picks by run id when the page comes back.
+- State: LIVE 2026-12-01 (PR #82, squash db87e5b); both new messages confirmed in the live wizard bundle.
+
+### Phase 87: Desktop sideways scroll (2026-12-01)
+- Cause: the hidden "Loved Ones" hover tooltip inherited the nav's `whitespace-nowrap`, so its text ran on one line and widened every page (1781px at a 1280px window).
+- Fix: `whitespace-normal` on the tooltip; it is also hidden while the first-visit pop-up is open (`data-nudge` on the pop-up) so the two don't stack. Daniel is keeping the pop-up.
+- Checked in local preview: no sideways scroll at 640, 768, 1024, 1280 (also with a signed-in-sized avatar) or on a phone.
+- State: committed on `fix/header-sideways-scroll` with Phases 88-89.
+
+### Phase 88: Results at the top, grouped reminders, no remote image resizing (2026-12-01)
+- Finder results opened at the bottom at phone width: the browser's scroll anchoring held the footer as results appeared above it. `wizard-client.tsx` now scrolls to the top on each screen change (not when a shared or saved search is restored). Reproduced at 1038px before, 0 after; not tested on a real phone.
+- Account reminders (`lib/account-reminders.ts`): one email per account covering everything newly due, marks removed if a send fails so the next run retries (kept for an account that no longer exists), 600ms between sends (also added to the no-account reminders). Tested with fakes and one email to Resend's test inbox. NEVER call `/api/send-reminders` locally.
+- `next.config.ts`: removed `images.remotePatterns` (no next/image anywhere; none of the 43 live pages checked used the resizer). Next.js upgrade to 16.4.6 still pending.
+
+### Phase 89: Pinterest tag removed (2026-12-01)
+- Daniel plans no more Pinterest ads. Removed the conversion tag (Phase 43): `components/pinterest-tag.tsx`, `lib/pinterest.ts` and its finder events are gone. KEPT: the `p:domain_verify` meta tag, the profile link in the organization schema and the plain "Save to Pinterest" button.
+- Why: results addresses carry the whole search in `?r=`, and the tag sent them to Pinterest.
+- Vercel Analytics now gets `?r=removed` (`components/page-analytics.tsx`, reusing `scrubPayload`). Checked in dev logs.
+- Privacy page (effective December 1) now names the city, the service that creates the ideas and the experience booking partner. Wording avoids "AI" (site rule).
 
 ## Prioritized Roadmap
 

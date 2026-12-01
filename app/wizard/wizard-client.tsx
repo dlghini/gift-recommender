@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { usePostHog } from "posthog-js/react";
 import { applyInternalParam, getIsInternal, runEvent } from "@/lib/wizard-telemetry";
@@ -19,7 +19,6 @@ import { pickRelationshipEmoji } from "@/components/relationship-emoji";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
 import { useResolvedImage } from "@/lib/use-resolved-image";
-import { trackPinterest, parsePriceValue } from "@/lib/pinterest";
 import { buildViatorSearchLink } from "@/lib/affiliate";
 import { RESUME_KEY } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
@@ -439,6 +438,19 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       .catch(() => {});
   }, [isSignedIn]);
 
+  // Each new screen starts at the top. Without this the browser holds the footer
+  // in place as the results appear above it, and they open at the bottom.
+  const previousStepRef = useRef(step);
+  useLayoutEffect(() => {
+    const previous = previousStepRef.current;
+    previousStepRef.current = step;
+    if (previous === step) return;
+    // A question jumping straight to results is a saved search being restored,
+    // where the browser's own scroll position should stand.
+    if (typeof previous === "number" && step === "results") return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+
   useEffect(() => {
     if (step === "results" && gifts.length > 0) {
       const encoded = encodeSharePayload(form, gifts);
@@ -492,9 +504,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       runEvent(runId, "regenerate_clicked", { attempt: nextAttempt });
     } else {
       posthog?.capture("wizard_completed", { ...form, has_city: recipientCity.trim() !== "" });
-      // Pinterest: mid-funnel conversion — one per genuine wizard run
-      // (regenerates are excluded by the branch above).
-      trackPinterest("lead", { lead_type: "wizard_completed" });
     }
     let status: number | undefined;
     let serverError: unknown;
@@ -679,7 +688,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       setEmailStatus("sent");
       posthog?.capture("results_emailed", { gifts: gifts.map((g) => g.name) });
       runEvent(runIdRef.current, "results_emailed", {});
-      trackPinterest("signup", { lead_type: "email_results" });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
       setEmailError(msg);
@@ -692,7 +700,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("results_emailed", { gifts: gifts.map((g) => g.name) });
     posthog?.capture("reminder_requested", { has_birthday: hasBirthday, has_anniversary: hasAnniversary });
     runEvent(runIdRef.current, "results_emailed", {});
-    trackPinterest("signup", { lead_type: "email_results" });
   };
 
   // Updating the gift itself carries the new listing into the buy button, share
@@ -711,13 +718,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       ...form,
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
-    // Pinterest: bottom-funnel conversion. It's an affiliate outbound click, not
-    // a confirmed purchase, but it's the closest optimizable signal we have.
-    trackPinterest("checkout", {
-      currency: "USD",
-      value: parsePriceValue(gift.price),
-      property: gift.store,
-    });
     window.open(buildBuyUrl(gift), "_blank", "noopener,noreferrer");
   };
 

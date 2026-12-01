@@ -1,17 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    // Gift-card thumbnails currently render via plain <img>. These patterns are
-    // here so the programmatic gift pages (and any future OG images) can switch
-    // to next/image without a config change. Pixabay is the fallback provider
-    // (see lib/pixabay.ts); add Viator / Amazon / Etsy hosts here when those
-    // images move to next/image too.
-    remotePatterns: [
-      { protocol: "https", hostname: "pixabay.com" },
-      { protocol: "https", hostname: "cdn.pixabay.com" },
-    ],
-  },
+  // No `images.remotePatterns` on purpose: pictures are plain <img> tags, so the
+  // built-in image resizer has no reason to fetch files from other sites. Add a
+  // host here only if a page starts using next/image for it.
   // The font files never change under the same name, so browsers can keep them.
   async headers() {
     return [
