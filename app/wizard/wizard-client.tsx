@@ -1061,6 +1061,15 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                     <button key={a} onClick={() => setForm((f) => ({ ...f, ageRange: a }))} className={pillClass(form.ageRange === a)}>{a}</button>
                   ))}
                 </div>
+                <div className="mt-10 border-t border-stone-100 pt-4">
+                  <h2 className="font-heading text-sm text-stone-700 mb-1">About this gift finder</h2>
+                  <p className="text-sm leading-relaxed text-stone-500">
+                    This is a free gift finder. Pick who the gift is for and their age range, then
+                    tell us the occasion, what they&apos;re into and your budget. You get three gift
+                    ideas matched to that person. You don&apos;t need an account, and you can ask for
+                    more ideas if the first three miss.
+                  </p>
+                </div>
               </div>
             )}
 
