@@ -5,9 +5,8 @@ import "./fonts.css";
 import { cookies } from "next/headers";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
-import { Analytics } from "@vercel/analytics/next";
+import { PageAnalytics } from "@/components/page-analytics";
 import { PostHogProvider } from "@/components/posthog-provider";
-import { PinterestTag } from "@/components/pinterest-tag";
 import { LazyClerkProvider } from "@/components/lazy-clerk-provider";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { hasClerkSessionCookie } from "@/lib/has-clerk-session";
@@ -93,8 +92,7 @@ export default async function RootLayout({
           {children}
           <Footer />
         </PostHogProvider>
-        <Analytics />
-        <PinterestTag />
+        <PageAnalytics />
       </body>
     </html>
   );

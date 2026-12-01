@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: November 30, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: December 1, 2026</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -30,7 +30,9 @@ export default function PrivacyPage() {
             <h2 className="font-heading text-xl text-stone-800 mb-3">1. Information we collect</h2>
             <p><strong>From the gift finder.</strong> When you use the wizard we store what you enter:
               the recipient&apos;s relationship to you, approximate age range, the occasion,
-              interests, any free-text description, and your budget range. We also store the gift
+              interests, any free-text description, your budget range and, if you ask about
+              experiences, the city where you want them. The city box may start filled with an
+              approximate city based on your internet connection. We also store the gift
               ideas that were generated for that request and, if you interact with the results,
               which ones you clicked, saved, or asked to regenerate. The gift finder does not
               require an account and these inputs are not tied to your name.</p>
@@ -108,6 +110,9 @@ export default function PrivacyPage() {
               <li>an authentication provider (account sign-in and email address);</li>
               <li>an email delivery provider (reminders, the monthly summary, list notifications);</li>
               <li>a product-analytics provider;</li>
+              <li>a service that creates the gift ideas, which receives your gift finder answers,
+                including anything you type in the free-text box;</li>
+              <li>an experience booking partner, which receives the activity and city we search for;</li>
               <li>image providers used to illustrate gift ideas.</li>
             </ul>
             <p className="mt-3">Each processes data under its own privacy terms. We do not sell or
