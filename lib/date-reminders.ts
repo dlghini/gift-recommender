@@ -8,6 +8,7 @@ import { PARTNER_RELATIONSHIPS } from "@/components/relationship-emoji";
 import { INTERESTS } from "@/lib/interests";
 import { getResend } from "@/lib/resend";
 import { MAILING_ADDRESS, SITE_URL } from "@/lib/site";
+import { pauseBetweenSends } from "@/lib/send-pause";
 
 type Sql = ReturnType<typeof getDb>;
 
@@ -230,6 +231,7 @@ export async function sendDateReminders(sql: Sql, options: { today?: Date; onlyE
   }
 
   let sent = 0;
+  let attempts = 0;
   for (const [email, occasions] of byEmail) {
     const claimed: typeof due = [];
     try {
@@ -256,6 +258,7 @@ export async function sendDateReminders(sql: Sql, options: { today?: Date; onlyE
       );
       const list = [...items.values()];
       const stopUrl = reminderUrl(byId.get(claimed[0].lovedOneId)!.token, "stop");
+      if (attempts++ > 0) await pauseBetweenSends();
       const { error } = await getResend().emails.send({
         from: "The Gift Whisperer <hello@thegiftwhisperer.gifts>",
         to: email,
