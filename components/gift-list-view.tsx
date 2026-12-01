@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 
 interface Item {
   id: string;
@@ -307,6 +308,8 @@ export function GiftListView({ shareId }: { shareId: string }) {
           })
         )}
       </div>
+
+      {items.some((item) => item.url) && <AffiliateDisclosure className="mt-4" />}
 
       <div className={cn("mt-10 flex items-center justify-between", !isOwner && "justify-center")}>
         <Link href="/" className="text-xs text-stone-400 hover:text-stone-600">

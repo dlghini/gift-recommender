@@ -10,6 +10,7 @@ import { PinterestSaveButton } from "@/components/gift-guide/pinterest-save-butt
 import { RichText } from "@/components/gift-guide/rich-text";
 import { plainText } from "@/lib/gift-guides/rich-text";
 import { getGuide, allGuideSlugs, GIFT_GUIDES } from "@/lib/gift-guides";
+import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 
 // All guides are known at build time; anything else 404s.
 export const dynamicParams = false;
@@ -184,6 +185,14 @@ export default async function GiftGuidePage({
           </section>
         ))}
 
+        <AffiliateDisclosure className="mt-6">
+          {" "}Prices are estimates. Photos are illustrative. See{" "}
+          <Link href="/how-we-choose" className="underline underline-offset-2 hover:text-stone-600">
+            how we choose
+          </Link>
+          .
+        </AffiliateDisclosure>
+
         <section id="common-questions" className="mt-12 scroll-mt-6">
           <h2 className="font-heading text-2xl text-stone-900">Common questions</h2>
           <div className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
@@ -228,20 +237,6 @@ export default async function GiftGuidePage({
             </ul>
           </section>
         )}
-
-        <p className="mt-12 border-t border-stone-200 pt-6 text-xs leading-relaxed text-stone-400">
-          Some links on this page are affiliate links, which means we may earn a small
-          commission if you buy through them, at no extra cost to you. It never affects
-          which gifts we pick. See our{" "}
-          <Link href="/disclosure" className="underline underline-offset-2 hover:text-stone-600">
-            affiliate disclosure
-          </Link>{" "}
-          and{" "}
-          <Link href="/how-we-choose" className="underline underline-offset-2 hover:text-stone-600">
-            how we choose
-          </Link>
-          . Prices are estimates. Photos are illustrative.
-        </p>
       </main>
     </div>
   );

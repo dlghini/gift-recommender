@@ -217,7 +217,6 @@ export default function Home({ guides }: { guides: { slug: string; label: string
           <DoodleIcon name="sparkle" className="w-5 h-5 text-amber-600" />
           <span className="text-amber-600 text-base font-semibold uppercase tracking-widest">Example gifts. Yours will be personalized</span>
         </div>
-        <AffiliateDisclosure className="mb-6 text-center" />
         <div className="flex flex-col gap-4">
           {EXAMPLE_GIFTS.map((gift, idx) => (
             <Card key={idx} className="bg-white border-0 shadow-sm opacity-90">
@@ -258,6 +257,7 @@ export default function Home({ guides }: { guides: { slug: string; label: string
             </Card>
           ))}
         </div>
+        <AffiliateDisclosure className="mt-6 text-center" />
       </div>
 
       {/* How it works */}
