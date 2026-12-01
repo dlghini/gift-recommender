@@ -35,6 +35,18 @@ export const organizationSchema = {
   },
 };
 
+// Tells search engines the finder is a free tool, not only a content site.
+export const finderSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: `${SITE_NAME} gift finder`,
+  url: `${SITE_URL}/wizard`,
+  applicationCategory: "ShoppingApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@id": ORGANIZATION_ID },
+};
+
 export function articleSchema(guide: GiftGuide) {
   const url = `${SITE_URL}/gifts-for/${guide.slug}`;
   return {

@@ -441,7 +441,7 @@ export default function AiGiftStudyPage() {
           </Link>
           . To see the recommender work on one real person, the{" "}
           <Link href="/wizard" className={link}>
-            wizard
+            gift finder
           </Link>{" "}
           takes about a minute. How picks are chosen is explained in{" "}
           <Link href="/how-we-choose" className={link}>

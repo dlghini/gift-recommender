@@ -14,7 +14,7 @@ import { JsonLd } from "@/components/json-ld";
 import { organizationSchema } from "@/lib/schema";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
-const TITLE_DEFAULT = `${SITE_NAME}: Find the perfect gift`;
+const TITLE_DEFAULT = `Free Gift Finder: Gift Ideas for Anyone · ${SITE_NAME}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
