@@ -928,6 +928,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Homepage: directly under the example cards. Finder results: directly under the picks (top copy removed). Guides: directly under the last gift, above Common questions (Daniel chose this 12/1), keeping the prices/photos note and how-we-choose link; the "never affects which gifts we pick" sentence was dropped. Shared gift lists: NEW, under the items (they had affiliate links and no disclosure).
 - Guide `updated` dates not bumped (template wording, no guide content change).
 - Checked in local preview at phone width: exactly one disclosure, after the last link, on homepage, a guide, results (search faked) and a shared list (data faked).
+- State: LIVE 2026-12-01 (PR #85, squash a58b2a2). All 24 live guides and the homepage verified; results and shared lists tested locally only.
 
 ## Prioritized Roadmap
 
