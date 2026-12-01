@@ -11,7 +11,7 @@ export const SITE_NAME = "The Gift Whisperer";
 // emails show no address rather than a placeholder. TODO: add it.
 export const MAILING_ADDRESS: string = "";
 export const SITE_DESCRIPTION =
-  "Thoughtful gift ideas for any person and any occasion. Tell The Gift Whisperer who you're shopping for and we'll do the thinking. Free, no sign-up.";
+  "A free gift finder and recommender. Answer a few questions about who you're shopping for and get gift ideas matched to them. No sign-up.";
 
 const OG_IMAGE_ALT = `${SITE_NAME}: thoughtful gift ideas for any person and any occasion`;
 

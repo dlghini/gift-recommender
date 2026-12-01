@@ -23,7 +23,7 @@ export function Nav() {
         </Link>
         <nav className="flex items-center gap-4 whitespace-nowrap text-sm text-stone-600 sm:gap-5">
           <Link href="/wizard" className="hidden hover:text-stone-900 sm:inline">
-            Find a gift
+            Gift finder
           </Link>
           <span className="group relative inline-flex">
             <Link href="/loved-ones" className="inline-flex items-center gap-1.5 hover:text-stone-900">

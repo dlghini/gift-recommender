@@ -136,7 +136,7 @@ export default async function GiftGuidePage({
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-600"
           >
             <Gift className="h-4 w-4" />
-            Ask the Gift Whisperer
+            Try the free gift finder
           </Link>
         </div>
 

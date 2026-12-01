@@ -116,7 +116,7 @@ export default function Home({ guides }: { guides: { slug: string; label: string
           Never give a bad<br />gift again.
         </h1>
         <p className="text-stone-500 text-lg mb-10 max-w-xl mx-auto">
-          Tell us about who you&apos;re buying for. We&apos;ll do the thinking, and find something they&apos;ll actually love.
+          Our free gift finder asks about who you&apos;re buying for, then recommends gifts they&apos;ll actually love.
         </p>
         <a
           href="/wizard"
@@ -282,7 +282,7 @@ export default function Home({ guides }: { guides: { slug: string; label: string
             onClick={() => posthog?.capture("cta_clicked", { location: "how_it_works" })}
             className="mt-12 inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-semibold h-12 px-8 text-base rounded-full transition-colors"
           >
-            Try it now, it&apos;s free
+            Try the free gift finder
           </a>
         </div>
       </div>
