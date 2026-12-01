@@ -1,5 +1,7 @@
 import WizardClient from "./wizard-client";
 import { routeMeta } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import { finderSchema } from "@/lib/schema";
 
 // Thin server wrapper: the wizard itself is a client component, but the route
 // still needs its own metadata (title, description, self-referencing canonical +
@@ -12,5 +14,10 @@ export const metadata = routeMeta(
 );
 
 export default function Page() {
-  return <WizardClient />;
+  return (
+    <>
+      <JsonLd data={finderSchema} />
+      <WizardClient />
+    </>
+  );
 }
