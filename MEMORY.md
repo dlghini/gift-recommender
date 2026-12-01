@@ -895,6 +895,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Cause, from timing: the page went to the background ~14s after the tap (the INP web vital is only reported when a page is hidden), the server saved 3 picks at ~16s, and the error fired at 43s together with the delayed 5s analytics timer, i.e. when the paused page resumed. App switch vs screen lock unknown. Searches in the 30 days before: median 10s, max 14s.
 - `lib/search-error.ts`: no reply or cut-off reply says the connection dropped; server errors say something went wrong on our end; only the 429 server message is shown as written. The raw error and `status` still go to PostHog `recommendations_error`.
 - Not built: fetching the already-saved picks by run id when the page comes back.
+- State: LIVE 2026-12-01 (PR #82, squash db87e5b); both new messages confirmed in the live wizard bundle.
 
 ## Prioritized Roadmap
 
