@@ -124,9 +124,15 @@ type Candidate = {
 };
 
 // Where experiences can be looked up, or why they can't, in words for the shopper.
-function experiencePlace(city: string): { destination: Destination } | { notice: string } {
+function experiencePlace(city: string, giftPreference: string): { destination: Destination } | { notice: string } | null {
   if (!experiencesEnabled()) return { notice: "Experiences aren't available right now, so here are gifts." };
-  if (!city) return { notice: "Tell us where they live and we can suggest experiences to book there." };
+  // A blank city was the shopper's choice (the box says optional), so say nothing,
+  // unless they asked for experiences only and would otherwise see gifts unexplained.
+  if (!city) {
+    return giftPreference === "experiences"
+      ? { notice: "You asked for experiences, but there was no city, so here are gifts. Add where they live on the interests step to see experiences." }
+      : null;
+  }
   const match = resolveCity(city);
   if (match.status === "ok") return { destination: match.destination };
   if (match.status === "ambiguous") {
@@ -182,7 +188,7 @@ export async function POST(request: Request) {
 
     const wantsExperiences = giftPreference !== "gifts";
     const city = typeof body.recipientCity === "string" ? body.recipientCity.trim().slice(0, 60) : "";
-    const place = wantsExperiences ? experiencePlace(city) : null;
+    const place = wantsExperiences ? experiencePlace(city, giftPreference) : null;
     const destination = place && "destination" in place ? place.destination : null;
     const mix = destination ? MIXES[giftPreference === "experiences" ? "experiences" : "both"] : MIXES.gifts;
     const usedActivities = new Set(Array.isArray(body.excludeActivities) ? body.excludeActivities.filter(isActivityKey) : []);
