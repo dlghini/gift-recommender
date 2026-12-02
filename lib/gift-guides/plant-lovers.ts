@@ -51,7 +51,7 @@ export const plantLovers: GiftGuide = {
     { q: "What is a good plant gift under $25?", a: "Precision pruning snips, a long-spout watering can, a propagation station, a small ceramic planter, a moisture meter, or a book on houseplant care. Most of these run $10 to $25 and get used every week." },
     { q: "How is this different from gifts for gardeners?", a: "This page covers indoor plants: houseplants, grow lights, planters, and shelf decor. For someone who grows outdoors, with tools, seeds and raised beds, see [gifts for gardeners](/gifts-for/gardeners)." },
   ],
-  related: ["gardeners", "person-who-has-everything", "cat-lovers"],
+  related: ["gardeners", "person-who-has-everything", "cat-lovers", "housewarming"],
   published: "2026-11-24",
   updated: "2026-11-24",
 };
