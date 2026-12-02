@@ -955,6 +955,14 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Privacy page section 1 mentions thumbs and star rating.
 - Public rating gate (not built): show a rating on the page and in markup only with 20+ real ratings, on the page and in the schema together.
 - Checked locally with search faked (no cost, no DB writes): prompt renders, thumbs and stars fire the right events, fresh prompt after "Try different gifts".
+- State: LIVE 2026-12-01 (PR #88, squash d9c5ab1).
+
+### Phase 95: Blank city is silent, no city prefill (2026-12-01) — branch `change/blank-city-no-prefill`
+- Daniel's call: the shopper's own approximate city is often not where the recipient lives, so the city box on step 3 no longer starts filled. It starts empty with the placeholder "Their city, for local experiences (optional)". The page no longer calls `/api/location` (the route is left in place, unused).
+- `/api/recommend` (`experiencePlace`): a blank city now returns no notice, so the results page no longer says "Tell us where they live..." Exception: shopper chose "Experiences" only and left the city blank, so they get "You asked for experiences, but there was no city, so here are gifts..." (otherwise they would see gifts unexplained).
+- Measure: share of searches with a city (`wizard_completed.has_city`) and Viator clicks, two weeks before vs after. Kill criterion: Viator clicks fall by more than half, restore the prefill but label the box "Their city". PostHog does not record whether a prefilled city was kept or changed, so the before number is only "has a city".
+- Ambiguous/uncovered-city messages unchanged; a small city box on the results page for those cases is a possible follow-up.
+- Checked locally: step 3 box empty with the placeholder, no location request. The server notice change is type-checked and builds; not exercised with a real search.
 - State: PR open, not merged.
 
 ## Prioritized Roadmap

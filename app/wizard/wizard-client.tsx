@@ -273,7 +273,6 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   // Where the recipient lives, so experiences can be checked there. Kept out of
   // the form object so what someone types never goes to analytics.
   const [recipientCity, setRecipientCity] = useState("");
-  const cityTypedRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [pickRatings, setPickRatings] = useState<Record<string, "up" | "down">>({});
   const [apiError, setApiError] = useState<string | null>(null);
@@ -418,15 +417,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     setStep(!done.s1 ? 1 : !done.s2 ? 2 : !done.s3 ? 3 : 4);
   }, []);
 
-  // Start the city box with the shopper's own approximate city, unless they've typed.
-  useEffect(() => {
-    fetch("/api/location")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.city && !cityTypedRef.current) setRecipientCity(data.city);
-      })
-      .catch(() => {});
-  }, []);
+  // The city box starts empty: the shopper's own approximate city is often not
+  // where the recipient lives, and an unnoticed wrong city gets experiences booked
+  // in the wrong place.
 
   // Load the user's saved profiles once Clerk reports them signed in (unless
   // they arrived via a share link or a specific profile already).
@@ -1171,14 +1164,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                     <span className="text-xs font-semibold text-stone-400 uppercase tracking-wider">Where do they live?</span>
                     <Input
                       type="text"
-                      placeholder="City, State (optional)"
+                      placeholder="Their city, for local experiences (optional)"
                       maxLength={60}
                       autoComplete="off"
                       value={recipientCity}
-                      onChange={(e) => {
-                        cityTypedRef.current = true;
-                        setRecipientCity(e.target.value);
-                      }}
+                      onChange={(e) => setRecipientCity(e.target.value)}
                       className="mt-2 border-stone-200 focus:border-amber-400"
                     />
                     <span className="mt-1.5 block text-xs text-stone-400">We only suggest experiences you can book near them.</span>
