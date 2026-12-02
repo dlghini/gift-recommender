@@ -63,7 +63,7 @@ export const wineLovers: GiftGuide = {
     { q: "Glasses: how many, and which?", a: "A pair of universal glasses is safer than a set of six region-specific ones. Thin, light, and one shape that works for red, white, and sparkling. Zalto and Gabriel-Glas are the enthusiast picks." },
     { q: "What is a good last-minute gift for a wine lover?", a: "A wine shop gift card or a club membership, both of which can be sent by email. A winery tour or class booked online also works. Pair either with a card saying what it is for, so it does not feel like a stand-in." },
   ],
-  related: ["coffee-lovers", "book-lovers", "person-who-has-everything", "men-who-have-everything"],
+  related: ["coffee-lovers", "book-lovers", "person-who-has-everything", "men-who-have-everything", "housewarming"],
   published: "2026-08-27",
   updated: "2026-11-30",
 };
