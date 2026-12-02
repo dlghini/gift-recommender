@@ -470,13 +470,16 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
 
   const progress = typeof step === "number" ? (step / 4) * 100 : 100;
 
+  // Experiences only needs a place to look; "both" and "gifts" can go without one.
+  const cityMissing = form.giftPreference === "experiences" && recipientCity.trim() === "";
+
   const canProceed =
     step === 1
       ? form.relationship !== "" && form.ageRange !== ""
       : step === 2
         ? form.occasion !== ""
         : step === 3
-          ? form.interests.length > 0 || form.freetext.trim() !== ""
+          ? (form.interests.length > 0 || form.freetext.trim() !== "") && !cityMissing
           : step === 4
             ? form.budget !== ""
             : false;
@@ -1164,14 +1167,18 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                     <span className="text-xs font-semibold text-stone-400 uppercase tracking-wider">Where do they live?</span>
                     <Input
                       type="text"
-                      placeholder="Their city, for local experiences (optional)"
+                      placeholder={form.giftPreference === "experiences" ? "Their city, so we can find experiences near them" : "Their city, for local experiences (optional)"}
                       maxLength={60}
                       autoComplete="off"
                       value={recipientCity}
                       onChange={(e) => setRecipientCity(e.target.value)}
                       className="mt-2 border-stone-200 focus:border-amber-400"
                     />
-                    <span className="mt-1.5 block text-xs text-stone-400">We only suggest experiences you can book near them.</span>
+                    <span className={cn("mt-1.5 block text-xs", cityMissing ? "text-amber-700" : "text-stone-400")}>
+                      {cityMissing
+                        ? "Add a city to continue. We only suggest experiences you can book near them."
+                        : "We only suggest experiences you can book near them."}
+                    </span>
                   </label>
                 )}
               </div>
