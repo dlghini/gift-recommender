@@ -9,12 +9,13 @@ import { useClerkLazy } from "@/components/lazy-clerk-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Heart, ExternalLink, ArrowLeft, Sparkles, Gift, AlertCircle, RefreshCw, Share2, Check, Ticket, Mail, Users } from "lucide-react";
+import { Heart, ExternalLink, ArrowLeft, Sparkles, Gift, AlertCircle, RefreshCw, Share2, Check, Ticket, Mail, Users, ThumbsUp, ThumbsDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DoodleIcon, type DoodleName } from "@/components/doodle-icon";
 import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 import { AssignGiftDialog } from "@/components/assign-gift-dialog";
 import { ReminderCard, type ReminderSent } from "@/components/reminder-card";
+import { ResultsRating } from "@/components/results-rating";
 import { pickRelationshipEmoji } from "@/components/relationship-emoji";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
@@ -274,6 +275,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   const [recipientCity, setRecipientCity] = useState("");
   const cityTypedRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pickRatings, setPickRatings] = useState<Record<string, "up" | "down">>({});
   const [apiError, setApiError] = useState<string | null>(null);
   // The answers behind the picks on hand, to go back to them after a failed search.
   const lastSearchRef = useRef<FormState | null>(null);
@@ -740,6 +742,19 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     );
   }
 
+  const handlePickRating = (gift: GiftResult, value: "up" | "down") => {
+    const next = pickRatings[gift.id] === value ? undefined : value;
+    setPickRatings((prev) => {
+      const copy = { ...prev };
+      if (next) copy[gift.id] = next;
+      else delete copy[gift.id];
+      return copy;
+    });
+    const rating = next ?? "cleared";
+    posthog?.capture("pick_rated", { gift: gift.name, rating });
+    runEvent(gift.runId ?? runIdRef.current, "pick_rated", { gift: gift.name, rating });
+  };
+
   if (step === "results") {
     return (
       <div className="min-h-screen bg-amber-50">
@@ -830,16 +845,42 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                       {gift.store === "viator" && gift.activity && gift.runId && (
                         <CityCheck gift={gift} onFound={(changes) => handleListingChange(gift.id, changes)} />
                       )}
-                      <Button
-                        className={cn(
-                          "mt-4 w-full text-white font-semibold h-9 text-sm",
-                          gift.type === "experience" ? "bg-indigo-500 hover:bg-indigo-600" : "bg-amber-500 hover:bg-amber-600"
-                        )}
-                        onClick={() => handleBuyClick(gift)}
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                        {gift.type === "experience" ? "Book now" : "Buy now"}
-                      </Button>
+                      <div className="mt-4 flex gap-2">
+                        <Button
+                          className={cn(
+                            "flex-1 text-white font-semibold h-9 text-sm",
+                            gift.type === "experience" ? "bg-indigo-500 hover:bg-indigo-600" : "bg-amber-500 hover:bg-amber-600"
+                          )}
+                          onClick={() => handleBuyClick(gift)}
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 mr-1" />
+                          {gift.type === "experience" ? "Book now" : "Buy now"}
+                        </Button>
+                        <button
+                          type="button"
+                          aria-label="This pick fits"
+                          aria-pressed={pickRatings[gift.id] === "up"}
+                          onClick={() => handlePickRating(gift, "up")}
+                          className={cn(
+                            "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors",
+                            pickRatings[gift.id] === "up" ? "border-green-300 bg-green-50 text-green-700" : "border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-600"
+                          )}
+                        >
+                          <ThumbsUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="This pick misses"
+                          aria-pressed={pickRatings[gift.id] === "down"}
+                          onClick={() => handlePickRating(gift, "down")}
+                          className={cn(
+                            "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors",
+                            pickRatings[gift.id] === "down" ? "border-red-300 bg-red-50 text-red-700" : "border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-600"
+                          )}
+                        >
+                          <ThumbsDown className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -848,6 +889,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
 
           <AffiliateDisclosure className="mt-4" />
+
+          {gifts.find((g) => g.runId)?.runId && (
+            <ResultsRating key={gifts.find((g) => g.runId)?.runId} runId={gifts.find((g) => g.runId)!.runId!} attempt={attempt} />
+          )}
 
           {isSignedIn ? (
             <Card className="bg-white border-0 shadow-sm mt-6">

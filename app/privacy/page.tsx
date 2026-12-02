@@ -34,7 +34,7 @@ export default function PrivacyPage() {
               experiences, the city where you want them. The city box may start filled with an
               approximate city based on your internet connection. We also store the gift
               ideas that were generated for that request and, if you interact with the results,
-              which ones you clicked, saved, or asked to regenerate. The gift finder does not
+              which ones you clicked, saved, rated with a thumb, or asked to regenerate, and the star rating you give a set of picks. The gift finder does not
               require an account and these inputs are not tied to your name.</p>
             <p className="mt-3"><strong>If you create an account.</strong> Sign-in is handled by our
               authentication provider, which stores your email address and login credentials.

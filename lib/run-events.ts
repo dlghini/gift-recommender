@@ -16,6 +16,8 @@ export const RUN_EVENT_NAMES = new Set([
   "results_shared",
   "results_emailed",
   "reception_recorded",
+  "results_rated",
+  "pick_rated",
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

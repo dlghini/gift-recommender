@@ -945,6 +945,16 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Daniel's call: tool markup (`finderSchema`) on the homepage as well as `/wizard` (same object, `url` is /wizard; no conflict). Phase 92 had moved it to /wizard only.
 - Step 1 of the finder (`app/wizard/wizard-client.tsx`) now ends with an "About this gift finder" paragraph: free, who/age then occasion/interests/budget, three ideas matched to the person, no account, ask for more if the first three miss. Reason: The Gift Tool's page explains itself in plain words and gets cited in Google's AI summary; ours was mostly a form. It is server-rendered, so crawlers see it. No "AI" wording.
 - Checked in local preview: paragraph shows on step 1 only; `WebApplication` in the HTML of both `/` and `/wizard`.
+- State: LIVE 2026-12-01 (PR #87, squash 668f8d6). Checked live: WebApplication on / and /wizard, description paragraph on /wizard.
+
+### Phase 94: Star rating and pick thumbs on results (2026-12-01) — branch `feature/results-rating`
+- Daniel's call: collect real ratings after a search (idea: a public rating later, and click/fit data to rework picks). Google ranking effect of ratings is small; the gain is stars in results (CTR), and only with real, visible ratings. Never invent one.
+- `components/results-rating.tsx`: "How well did these picks fit?" five stars under the affiliate disclosure, above the reminder/email card; one tap, then a thanks line (3 stars or fewer points to /contact). Keyed by run id so a new set of picks gets a fresh prompt.
+- Per-pick thumbs up/down beside Buy now (`wizard-client.tsx`, `handlePickRating`); toggles, tap again to clear.
+- Stored with no new table: `results_rated {rating, attempt}` and `pick_rated {gift, rating up/down/cleared}` in `run_events` (allow-list in `lib/run-events.ts`) and the same names in PostHog. No typed text, nothing about the person.
+- Privacy page section 1 mentions thumbs and star rating.
+- Public rating gate (not built): show a rating on the page and in markup only with 20+ real ratings, on the page and in the schema together.
+- Checked locally with search faked (no cost, no DB writes): prompt renders, thumbs and stars fire the right events, fresh prompt after "Try different gifts".
 - State: PR open, not merged.
 
 ## Prioritized Roadmap
