@@ -966,6 +966,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Checked locally: step 3 box empty with the placeholder, no location request. The server notice change is type-checked and builds; not exercised with a real search.
 - State: LIVE 2026-12-01 (PR #89, squash b6b96f5; PR #88 live first, squash d9c5ab1). Checked live on /wizard step 3: city box empty, optional placeholder for Both, Experiences only disables Next with the amber hint. The rating prompt itself was not exercised live (needs a real search); privacy page text for it is live. PR #89 was merged while its Vercel check was still pending (local build had passed); the production deploy then succeeded.
 
+### Phase 96: Secret Santa push (2026-12-02) — branch `content/secret-santa-push`, NOT pushed or merged
+- Secret Santa title now "15 Best Secret Santa Gift Ideas for Work and Friends" (H1 unchanged), new FAQ on gifts for women using picks already on the page, `updated` 2026-12-02.
+- One sentence linking to Secret Santa added to the first FAQ answer on the 80s and 90s nostalgia guides (their `updated` dates not bumped).
+- Why: GSC 28d, "best secret santa gifts" 173 impressions at position 10.5; page daily average slid from ~16 (11/25-26) to 30-43. Gate: average 8 or better on that query by ~2026-12-12, else leave the page until next season.
+- `npm run build` passed; checked on localhost. After merge: request indexing for the Secret Santa page.
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE
