@@ -964,7 +964,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Daniel 12/1 (later): if the shopper picks "Experiences" only, a city is REQUIRED on step 3 (`cityMissing` in `wizard-client.tsx`): Next stays disabled, hint "Add a city to continue..." in amber, placeholder "Their city, so we can find experiences near them". "Both" and "Physical gifts" still skip it. The server-side experiences-only-no-city notice stays as a safety net (saved/restored or older searches).
 - Ambiguous/uncovered-city messages unchanged; a small city box on the results page for those cases is a possible follow-up.
 - Checked locally: step 3 box empty with the placeholder, no location request. The server notice change is type-checked and builds; not exercised with a real search.
-- State: PR open, not merged.
+- State: LIVE 2026-12-01 (PR #89, squash b6b96f5; PR #88 live first, squash d9c5ab1). Checked live on /wizard step 3: city box empty, optional placeholder for Both, Experiences only disables Next with the amber hint. The rating prompt itself was not exercised live (needs a real search); privacy page text for it is live. PR #89 was merged while its Vercel check was still pending (local build had passed); the production deploy then succeeded.
 
 ## Prioritized Roadmap
 
