@@ -955,7 +955,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Privacy page section 1 mentions thumbs and star rating.
 - Public rating gate (not built): show a rating on the page and in markup only with 20+ real ratings, on the page and in the schema together.
 - Checked locally with search faked (no cost, no DB writes): prompt renders, thumbs and stars fire the right events, fresh prompt after "Try different gifts".
-- State: LIVE 2026-12-01 (PR #88, squash d9c5ab1).
+- State: LIVE 2026-12-01 (PR #88, squash d9c5ab1). Live test 12/1 ~6:50 PM CT (Daniel asked; internal-flagged browser, one real search): prompt, five stars and three thumbs show; one thumb up (Microplane Premium Zester Grater) and a 4-star rating were stored in `run_events`. Those two rows (`results_rated` rating 4, `pick_rated` up on the zester) are Daniel's test: exclude them from any real rating average. Not deleted.
 
 ### Phase 95: Blank city is silent, no city prefill (2026-12-01) — branch `change/blank-city-no-prefill`
 - Daniel's call: the shopper's own approximate city is often not where the recipient lives, so the city box on step 3 no longer starts filled. It starts empty with the placeholder "Their city, for local experiences (optional)". The page no longer calls `/api/location` (the route is left in place, unused).
