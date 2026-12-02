@@ -955,7 +955,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Privacy page section 1 mentions thumbs and star rating.
 - Public rating gate (not built): show a rating on the page and in markup only with 20+ real ratings, on the page and in the schema together.
 - Checked locally with search faked (no cost, no DB writes): prompt renders, thumbs and stars fire the right events, fresh prompt after "Try different gifts".
-- State: LIVE 2026-12-01 (PR #88, squash d9c5ab1).
+- State: LIVE 2026-12-01 (PR #88, squash d9c5ab1). Live test 12/1 ~6:50 PM CT (Daniel asked; internal-flagged browser, one real search): prompt, five stars and three thumbs show; one thumb up (Microplane Premium Zester Grater) and a 4-star rating were stored in `run_events`. Those two rows (`results_rated` rating 4, `pick_rated` up on the zester) were Daniel's test; DELETED at Daniel's request the same evening, so the rating events start at zero. The test run's other events (results_shown etc.) remain.
 
 ### Phase 95: Blank city is silent, no city prefill (2026-12-01) — branch `change/blank-city-no-prefill`
 - Daniel's call: the shopper's own approximate city is often not where the recipient lives, so the city box on step 3 no longer starts filled. It starts empty with the placeholder "Their city, for local experiences (optional)". The page no longer calls `/api/location` (the route is left in place, unused).
@@ -964,7 +964,13 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Daniel 12/1 (later): if the shopper picks "Experiences" only, a city is REQUIRED on step 3 (`cityMissing` in `wizard-client.tsx`): Next stays disabled, hint "Add a city to continue..." in amber, placeholder "Their city, so we can find experiences near them". "Both" and "Physical gifts" still skip it. The server-side experiences-only-no-city notice stays as a safety net (saved/restored or older searches).
 - Ambiguous/uncovered-city messages unchanged; a small city box on the results page for those cases is a possible follow-up.
 - Checked locally: step 3 box empty with the placeholder, no location request. The server notice change is type-checked and builds; not exercised with a real search.
-- State: PR open, not merged.
+- State: LIVE 2026-12-01 (PR #89, squash b6b96f5; PR #88 live first, squash d9c5ab1). Checked live on /wizard step 3: city box empty, optional placeholder for Both, Experiences only disables Next with the amber hint. The rating prompt itself was not exercised live (needs a real search); privacy page text for it is live. PR #89 was merged while its Vercel check was still pending (local build had passed); the production deploy then succeeded.
+
+### Phase 96: Secret Santa push (2026-12-02) — branch `content/secret-santa-push`, NOT pushed or merged
+- Secret Santa title now "15 Best Secret Santa Gift Ideas for Work and Friends" (H1 unchanged), new FAQ on gifts for women using picks already on the page, `updated` 2026-12-02.
+- One sentence linking to Secret Santa added to the first FAQ answer on the 80s and 90s nostalgia guides (their `updated` dates not bumped).
+- Why: GSC 28d, "best secret santa gifts" 173 impressions at position 10.5; page daily average slid from ~16 (11/25-26) to 30-43. Gate: average 8 or better on that query by ~2026-12-12, else leave the page until next season.
+- `npm run build` passed; checked on localhost. After merge: request indexing for the Secret Santa page.
 
 ## Prioritized Roadmap
 
