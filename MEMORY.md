@@ -972,6 +972,13 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Why: GSC 28d, "best secret santa gifts" 173 impressions at position 10.5; page daily average slid from ~16 (11/25-26) to 30-43. Gate: average 8 or better on that query by ~2026-12-12, else leave the page until next season.
 - `npm run build` passed; verified on the live site after deploy. GSC indexing requested 2026-12-02 for the Secret Santa page, `/` and `/wizard` (last crawls before that: 11/25 for `/`, 11/23 for `/wizard`); do not re-request.
 
+### Phase 98: IndexNow (2026-12-03) — branch `indexnow`, committed, NOT pushed or merged
+- `public/<32 hex>.txt` is the IndexNow key. Public on purpose (it proves ownership); not a secret.
+- `scripts/indexnow.mjs`: sends changed pages to api.indexnow.org. `--all`, `--commit <sha>`, or paths; `--dry-run`. Only sends URLs present in the live sitemap. Changes to shared components, `lib/` data other than guide files, or the layout send nothing; send those by hand.
+- `.github/workflows/indexnow.yml`: runs on a successful Vercel Production `deployment_status`, sends the pages the deployed commit changed. Not yet seen running.
+- After merge: run `node scripts/indexnow.mjs --all` once, and check the first workflow run.
+- Same day in Bing Webmaster Tools (verified since 8/27): requested indexing for secret-santa, white-elephant, women-who-have-everything, 2000s-nostalgia-gifts, retro-gifts and the homepage. Bing then showed 34 impressions, 1 click, 1 referring domain (prapi.dev). Gate: if Bing, DuckDuckGo and Yahoo are under 5% of search visitors by early February 2027, stop working on Bing.
+
 ### Phase 97: Links to the housewarming guide (2026-12-02) — branch `housewarming-related-links`, LIVE (PR #91, squash b09ae84)
 - Added `housewarming` to `related` on plant-lovers, wine-lovers and coffee-lovers. Before this it was linked only from `/` and `/gifts-for`. `updated` dates not bumped (no title or text change).
 - Same-day audit: 42/42 sitemap pages return 200 with a self-canonical, no orphans, max 2 clicks from home. Search Console's 10 'Discovered' pages are the gifting-style quiz pages, how-we-choose, privacy and terms.
