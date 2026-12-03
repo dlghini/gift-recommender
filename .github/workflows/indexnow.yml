@@ -1,0 +1,25 @@
+name: IndexNow
+
+# After Vercel reports a successful production deployment, tell IndexNow which
+# pages that commit changed. See scripts/indexnow.mjs.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/indexnow.mjs --commit "$DEPLOY_SHA"
+        env:
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
