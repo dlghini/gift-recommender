@@ -977,11 +977,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Same-day audit: 42/42 sitemap pages return 200 with a self-canonical, no orphans, max 2 clicks from home. Search Console's 10 'Discovered' pages are the gifting-style quiz pages, how-we-choose, privacy and terms.
 - `npm run build` passed; the three links checked on local dev and on the live site.
 
-### Phase 98: IndexNow (2026-12-03) — branch `indexnow`, committed, NOT pushed or merged
+### Phase 98: IndexNow (2026-12-03) — branch `indexnow`, LIVE (PR #92, squash 96fe957)
 - `public/<32 hex>.txt` is the IndexNow key. Public on purpose (it proves ownership); not a secret.
 - `scripts/indexnow.mjs`: sends changed pages to api.indexnow.org. `--all`, `--commit <sha>`, or paths; `--dry-run`. Only sends URLs present in the live sitemap. Changes to shared components, `lib/` data other than guide files, or the layout send nothing; send those by hand.
-- `.github/workflows/indexnow.yml`: runs on a successful Vercel Production `deployment_status`, sends the pages the deployed commit changed. Not yet seen running.
-- After merge: run `node scripts/indexnow.mjs --all` once, and check the first workflow run.
+- `.github/workflows/indexnow.yml`: runs on a successful Vercel Production `deployment_status`, sends the pages the deployed commit changed. First run (the merge deploy) succeeded and correctly sent nothing, since no page files changed; a run that actually sends is still unseen.
+- 2026-12-03 3 AM CT: `--all` sent 42 URLs, IndexNow answered 202 (accepted).
 - Same day in Bing Webmaster Tools (verified since 8/27): requested indexing for secret-santa, white-elephant, women-who-have-everything, 2000s-nostalgia-gifts, retro-gifts and the homepage. Bing then showed 34 impressions, 1 click, 1 referring domain (prapi.dev). Gate: if Bing, DuckDuckGo and Yahoo are under 5% of search visitors by early February 2027, stop working on Bing.
 
 ## Prioritized Roadmap
