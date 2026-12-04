@@ -18,6 +18,7 @@ export const RUN_EVENT_NAMES = new Set([
   "reception_recorded",
   "results_rated",
   "pick_rated",
+  "results_comment",
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,21 +27,24 @@ export function isValidRunId(v: unknown): v is string {
   return typeof v === "string" && UUID_RE.test(v);
 }
 
-/** Best-effort insert. Never throws — telemetry must not break a user action. */
+/** Best-effort insert. Never throws, so telemetry can't break a user action.
+ *  Returns whether the row was written. */
 export async function logRunEvent(
   sql: Sql,
   runId: string,
   event: string,
   meta: Record<string, unknown> = {}
-): Promise<void> {
+): Promise<boolean> {
   try {
-    if (!isValidRunId(runId) || !RUN_EVENT_NAMES.has(event)) return;
+    if (!isValidRunId(runId) || !RUN_EVENT_NAMES.has(event)) return false;
     const safeMeta = JSON.stringify(meta).slice(0, 4000);
     await sql`
       INSERT INTO run_events (run_id, event, meta)
       VALUES (${runId}, ${event}, ${safeMeta}::jsonb)
     `;
+    return true;
   } catch (error) {
     console.error("[run-events] insert failed", error);
+    return false;
   }
 }
