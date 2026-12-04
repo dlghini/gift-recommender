@@ -984,6 +984,14 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - 2026-12-03 3 AM CT: `--all` sent 42 URLs, IndexNow answered 202 (accepted).
 - Same day in Bing Webmaster Tools (verified since 8/27): requested indexing for secret-santa, white-elephant, women-who-have-everything, 2000s-nostalgia-gifts, retro-gifts and the homepage. Bing then showed 34 impressions, 1 click, 1 referring domain (prapi.dev). Gate: if Bing, DuckDuckGo and Yahoo are under 5% of search visitors by early February 2027, stop working on Bing.
 
+### Rating comment box (2026-12-03, branch `results-comment`, not merged)
+
+- Under the star rating, any score now shows an optional box, "What did you like/dislike?" (Daniel's wording), 300 characters max.
+- Saved to `run_events` as `results_comment` (`meta`: comment, rating, attempt). No schema change. Rate limit 5/hour/IP. PostHog only gets `results_comment_sent`, never the text; the form carries `ph-no-capture`.
+- `/api/run-event` returns 400/429/503 for a comment that wasn't saved; other events behave as before. Privacy page updated.
+- Verified locally with stubbed requests; a real database insert has not been exercised.
+- Review 1/5: with 10+ ratings and no useful comment, consider removing.
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE

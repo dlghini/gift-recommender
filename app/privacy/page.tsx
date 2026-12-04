@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: December 1, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: December 3, 2026</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
               experiences, the city where you want them. The city box may start filled with an
               approximate city based on your internet connection. We also store the gift
               ideas that were generated for that request and, if you interact with the results,
-              which ones you clicked, saved, rated with a thumb, or asked to regenerate, and the star rating you give a set of picks. The gift finder does not
+              which ones you clicked, saved, rated with a thumb, or asked to regenerate, and the star rating you give a set of picks, along with any comment you type under it. The gift finder does not
               require an account and these inputs are not tied to your name.</p>
             <p className="mt-3"><strong>If you create an account.</strong> Sign-in is handled by our
               authentication provider, which stores your email address and login credentials.

@@ -3,6 +3,8 @@
 
 const INTERNAL_KEY = "gw_internal";
 
+export const COMMENT_MAX_LENGTH = 300;
+
 /** Reads ?internal=1 / ?internal=0 and persists the choice, so you can flag your
  *  own browsers (including on production) once. Call on mount. */
 export function applyInternalParam(): void {
@@ -51,4 +53,22 @@ export function runEvent(
     body: payload,
     keepalive: true,
   }).catch(() => {});
+}
+
+/** Saves what someone typed under their star rating. Awaited, unlike runEvent,
+ *  so the box can say when it didn't go through. */
+export async function sendResultsComment(
+  runId: string,
+  meta: { comment: string; rating: number; attempt: number }
+): Promise<boolean> {
+  try {
+    const res = await fetch("/api/run-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ runId, event: "results_comment", meta }),
+    });
+    return res.status === 200;
+  } catch {
+    return false;
+  }
 }
