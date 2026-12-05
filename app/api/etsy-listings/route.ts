@@ -3,7 +3,8 @@ import { isValidRunId } from "@/lib/run-events";
 
 // Hands the page the Etsy listings found for its own search. It takes no search
 // text, so it can't be used to run lookups.
-const WAIT_MS = 6000;
+// A lookup is a search and then a match check, each allowed four seconds.
+const WAIT_MS = 9000;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);

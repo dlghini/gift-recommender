@@ -28,7 +28,8 @@ import { searchErrorMessage } from "@/lib/search-error";
 // The payload goes into the address bar, so it travels to shared links and
 // analytics tools. What someone typed about a person stays out of it.
 function encodeSharePayload(form: FormState, gifts: GiftResult[]): string {
-  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts })));
+  const picks = gifts.map((gift) => ({ ...gift, listing: undefined }));
+  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts: picks })));
 }
 
 function decodeSharePayload(encoded: string): { form: FormState; gifts: GiftResult[] } | null {
@@ -693,7 +694,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("buy_clicked", {
       gift: gift.name,
       store: gift.store,
-      price: gift.price,
+      price: gift.listing?.priceLabel ?? gift.price,
       ...(gift.listing && { etsy_listing: true }),
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
       ...form,
@@ -800,10 +801,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                             </span>
                           )}
                           <h2 className="font-heading text-lg text-stone-900 leading-tight">{gift.name}</h2>
-                          <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.price}</p>
+                          <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.listing?.priceLabel ?? gift.price}</p>
                           {gift.listing && (
                             <p className="text-xs text-stone-500 mt-1 line-clamp-2 break-words">
-                              On Etsy, {gift.listing.priceLabel.toLowerCase()}: {gift.listing.title}
+                              On Etsy: {gift.listing.title}
                             </p>
                           )}
                           {gift.type === "experience" && gift.rating && (

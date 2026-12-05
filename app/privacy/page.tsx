@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: December 3, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: December 5, 2026</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -113,7 +113,8 @@ export default function PrivacyPage() {
               <li>a service that creates the gift ideas, which receives your gift finder answers,
                 including anything you type in the free-text box;</li>
               <li>an experience booking partner, which receives the activity and city we search for;</li>
-              <li>image providers used to illustrate gift ideas.</li>
+              <li>an affiliate network, which receives the item we search for when we look up a store listing;</li>
+              <li>image providers used to illustrate gift ideas, including a store&apos;s own image servers when we show a listing&apos;s photo.</li>
             </ul>
             <p className="mt-3">Each processes data under its own privacy terms. We do not sell or
               rent your data to anyone.</p>

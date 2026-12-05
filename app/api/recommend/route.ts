@@ -7,7 +7,7 @@ import { aboutPrice, budgetMiss, fitsBudget } from "@/lib/budget";
 import { PHOTO_TYPES, PHOTO_TYPE_KEYS, approvedPhoto, type PhotoType } from "@/lib/gift-photos";
 import { cleanGift } from "@/lib/gift-format";
 import { etsyListingsEnabled, findEtsyListing, type ListingLookup } from "@/lib/etsy/listing";
-import { leaveListings, type RunListings } from "@/lib/etsy/pending";
+import { expectListings, leaveListings, type RunListings } from "@/lib/etsy/pending";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivityKey, type ActivityKey } from "@/lib/experiences/activities";
 import { resolveCity, stateHint, type Destination } from "@/lib/experiences/destinations";
@@ -396,7 +396,16 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
 
     // Etsy listings are never waited for: the page collects them once they're in.
     const awaited = picked.filter((i) => lookups.has(i));
+    let listingsComing = false;
     if (runId && awaited.length > 0) {
+      try {
+        await expectListings(runId, attempt);
+        listingsComing = true;
+      } catch (holdError) {
+        console.error("[etsy listings]", holdError);
+      }
+    }
+    if (runId && listingsComing) {
       after(async () => {
         try {
           const answers = await Promise.all(awaited.map(async (i) => ({ name: pool[i].name, ...(await lookups.get(i)!) })));
@@ -416,7 +425,7 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
       });
     }
 
-    return Response.json({ gifts, notice, ...(runId && awaited.length > 0 && { etsyListings: "pending" }) });
+    return Response.json({ gifts, notice, ...(listingsComing && { etsyListings: "pending" }) });
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[/api/recommend]", msg);

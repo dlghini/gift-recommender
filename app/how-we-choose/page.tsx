@@ -75,9 +75,11 @@ export default function HowWeChoosePage() {
                 that exist in most cities.
               </li>
               <li>
-                Linked to a search, not one listing. Each &ldquo;Buy&rdquo; or &ldquo;Book&rdquo;
-                button opens a search for that item, so the link still works after a single listing
-                sells out or changes.
+                Linked where you can act on it. A &ldquo;Buy now&rdquo; button opens a search for
+                that item, so the link still works after one seller sells out. Some Etsy picks show
+                a single listing we matched to the idea, with a &ldquo;See it on Etsy&rdquo; button
+                and a link to see more. &ldquo;Book now&rdquo; opens the experience listing we
+                checked.
               </li>
             </ul>
           </section>
@@ -85,14 +87,18 @@ export default function HowWeChoosePage() {
           <section>
             <h2 className="font-heading text-xl text-stone-800 mb-3">What&apos;s an estimate</h2>
             <p>
-              Product prices are estimates, shown as &ldquo;About $X&rdquo;. We don&apos;t pull them
-              from the store, so they can be wrong or out of date. The real number is whatever the
-              store shows when you click through. For experiences, we pull a live &ldquo;from&rdquo;
-              price where the provider publishes one.
+              Most product prices are estimates, shown as &ldquo;About $X&rdquo;. We don&apos;t pull
+              those from the store, so they can be wrong or out of date. When a pick shows an Etsy
+              listing, the price is that listing&apos;s as reported within the past hour or so.
+              Sales end and options change it. The real number is whatever the store shows when you
+              click through. For experiences, we pull a live &ldquo;from&rdquo; price where the
+              provider publishes one.
             </p>
             <p className="mt-3">
-              A photo on a product pick shows the kind of item, not the exact product you&apos;ll land
-              on. Some picks show a simple icon instead. Check the listing before you buy.
+              A photo on a product pick usually shows the kind of item, not the exact product
+              you&apos;ll land on. When a pick shows an Etsy listing, the photo is that
+              seller&apos;s own. Some picks show a simple icon instead. Check the listing before
+              you buy.
             </p>
           </section>
 

@@ -21,8 +21,15 @@ export const rakutenConfigured = () =>
   Boolean(process.env.RAKUTEN_CLIENT_ID && process.env.RAKUTEN_CLIENT_SECRET && process.env.RAKUTEN_ACCOUNT_ID);
 
 let held: { token: string; until: number } | null = null;
+let asking: Promise<string> | null = null;
 
-async function accessToken(): Promise<string> {
+// Lookups for one search run together, so they share a single token request.
+function accessToken(): Promise<string> {
+  asking ??= currentToken().finally(() => (asking = null));
+  return asking;
+}
+
+async function currentToken(): Promise<string> {
   if (held && held.until > Date.now()) return held.token;
   const shared = await redis?.get<{ token: string; until: number }>(TOKEN_KEY).catch(() => null);
   if (shared && shared.until > Date.now()) {
@@ -86,14 +93,19 @@ export async function searchEtsy(query: string): Promise<EtsyListing[]> {
   const key = `giftwhisperer:etsy:search:v1:${keyword}`;
   const hit = await redis?.get<EtsyListing[]>(key).catch(() => null);
   if (hit) return hit;
-  const res = await fetch(
-    `https://api.linksynergy.com/productsearch/1.0?${new URLSearchParams({ keyword, mid: ETSY_MID, max: String(SEARCH_RESULTS) })}`,
-    { headers: { Authorization: `Bearer ${await accessToken()}` }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" }
-  );
-  if (!res.ok) {
-    if (res.status === 401) held = null;
-    throw new Error(`Rakuten search ${res.status}`);
+  const ask = async () =>
+    fetch(
+      `https://api.linksynergy.com/productsearch/1.0?${new URLSearchParams({ keyword, mid: ETSY_MID, max: String(SEARCH_RESULTS) })}`,
+      { headers: { Authorization: `Bearer ${await accessToken()}` }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" }
+    );
+  let res = await ask();
+  // A token can be turned down before its time is up. Get a fresh one, once.
+  if (res.status === 401) {
+    held = null;
+    await redis?.del(TOKEN_KEY).catch(() => {});
+    res = await ask();
   }
+  if (!res.ok) throw new Error(`Rakuten search ${res.status}`);
   const listings = parse(await res.text());
   await redis?.set(key, listings, { ex: CACHE_SECONDS }).catch(() => {});
   return listings;
