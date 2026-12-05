@@ -1,3 +1,4 @@
+import { budgetFloor } from "@/lib/budget";
 import { ACTIVITIES, describeActivity, type ActivityKey } from "./activities";
 import { MAX_MILES, milesBetween, type Destination } from "./destinations";
 import { judgeListings } from "./judge";
@@ -57,6 +58,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
 
   const tagged = new Set(byTag.flat().map((l) => l.code));
   const top = BUDGET_TOP[budget] ?? Infinity;
+  const floor = budgetFloor(budget);
   const seen = new Map<string, { listing: Listing; rank: number }>();
   for (const listing of [...byTag.flat(), ...byText]) {
     if (seen.has(listing.code)) continue;
@@ -65,7 +67,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
     if (!spec.title.test(listing.title)) continue;
     if (listing.rating < MIN_RATING || listing.reviews < MIN_REVIEWS) continue;
     if (!listing.primaryHere || !listing.url.startsWith("https://www.viator.com/")) continue;
-    if (listing.fromPrice <= 0 || listing.fromPrice > top) continue;
+    if (listing.fromPrice <= 0 || listing.fromPrice < floor || listing.fromPrice > top) continue;
     if (BLOCKED.test(`${listing.title} ${listing.description}`)) continue;
     if (SELF_GUIDED.test(listing.title) || GROUP_TITLE.test(listing.title)) continue;
     if (GROUP_MINIMUM.test(`${listing.title}. ${listing.description}`)) continue;
@@ -114,7 +116,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
 export async function verifyExperience(request: VerifyRequest): Promise<VerifyResult> {
   if (!experiencesEnabled()) return { status: "none" };
   const minor = request.ageRange === "Under 10" || request.ageRange === "10–17";
-  const cacheKey = `giftwhisperer:exp:v6:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
+  const cacheKey = `giftwhisperer:exp:v7:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
 
   if (redis) {
     try {

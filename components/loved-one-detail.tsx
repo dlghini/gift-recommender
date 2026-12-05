@@ -24,7 +24,7 @@ import {
 import { applicableHolidays } from "@/lib/holidays";
 import { INTERESTS } from "@/lib/interests";
 import { cn } from "@/lib/utils";
-import { useResolvedImage } from "@/lib/use-resolved-image";
+import { usableImage } from "@/lib/gift-photos";
 
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -76,20 +76,15 @@ interface GiftRow {
   reception_note: string | null;
 }
 
-// Same real-photo-or-fallback pattern as the wizard's GiftThumb, with the same retry-before-giving-up
-// behavior — these images can be weeks old by the time someone views a saved idea or gift history, well
-// past Pixabay's ~24h URL validity, so a load failure here is the common case, not the rare one.
+// A listing or approved photo when the saved gift has one, otherwise a gift icon.
 function LovedOneGiftThumb({ gift }: { gift: GiftRow }) {
-  const { src, failed, handleError } = useResolvedImage(gift.image_url, gift.search_query || gift.name, gift.tags ?? []);
+  const [failed, setFailed] = useState(false);
+  const src = usableImage(gift.image_url);
 
   if (src && !failed) {
     return (
-      <img
-        src={src}
-        alt={gift.name}
-        className="w-10 h-10 shrink-0 rounded-lg object-cover bg-stone-100"
-        onError={handleError}
-      />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" className="w-10 h-10 shrink-0 rounded-lg object-cover bg-stone-100" onError={() => setFailed(true)} />
     );
   }
   return (
