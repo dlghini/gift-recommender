@@ -2,7 +2,8 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { getDb } from "@/lib/db";
 import { getResend } from "@/lib/resend";
-import { fetchPixabayImage } from "@/lib/pixabay";
+import { approvedPhoto } from "@/lib/gift-photos";
+import { SITE_URL } from "@/lib/site";
 import { renderEmail, toEmailGifts } from "@/lib/results-email";
 import { isValidRunId } from "@/lib/run-events";
 import {
@@ -77,14 +78,11 @@ export async function POST(request: Request) {
       return fail(429, "That address has had a few emails today. Please try again tomorrow.");
     }
 
-    // Resolve images at send time: Pixabay's URLs are only valid ~24h, and an email might sit
-    // unopened for longer than that.
-    const giftsWithImages = await Promise.all(
-      gifts.map(async (gift) => ({
-        ...gift,
-        imageUrl: gift.listingImageUrl ?? (await fetchPixabayImage(gift.imageQuery || gift.searchQuery, gift.tags)),
-      }))
-    );
+    // Listing photos for experiences, approved photos for products, otherwise none.
+    const giftsWithImages = gifts.map((gift) => {
+      const approved = gift.type === "product" ? approvedPhoto(gift.photoType, gift.name) : undefined;
+      return { ...gift, imageUrl: gift.listingImageUrl ?? (approved && `${SITE_URL}${approved}`) };
+    });
 
     try {
       await sql`INSERT INTO subscribers (email, gifts) VALUES (${email}, ${JSON.stringify(giftsWithImages)})`;

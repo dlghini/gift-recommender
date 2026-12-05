@@ -3,7 +3,8 @@ import { after } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { getDb } from "@/lib/db";
-import { fetchPixabayImage } from "@/lib/pixabay";
+import { aboutPrice, budgetMiss, fitsBudget } from "@/lib/budget";
+import { PHOTO_TYPES, PHOTO_TYPE_KEYS, approvedPhoto, type PhotoType } from "@/lib/gift-photos";
 import { cleanGift } from "@/lib/gift-format";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivityKey, type ActivityKey } from "@/lib/experiences/activities";
@@ -30,17 +31,19 @@ const client = new Anthropic();
 // latency lever — every extra candidate is more output tokens on the critical path.
 const CANDIDATE_POOL_SIZE = 4;
 const SHOWN_COUNT = 3;
+// A page with fewer products than this is topped up with the nearest budget misses.
+const MIN_SHOWN = 2;
 
-const SYSTEM_PROMPT = `You are a thoughtful gift recommendation expert. Given details about a gift recipient, recommend a ranked list of gifts (best fit first) that are genuinely well-suited to them. Return exactly as many as the request asks for. Vary the list across price points, categories, and a mix of safe and slightly unexpected picks.
+const SYSTEM_PROMPT = `You are a thoughtful gift recommendation expert. Given details about a gift recipient, recommend a ranked list of gifts (best fit first) that are genuinely well-suited to them. Return exactly as many as the request asks for. Vary the list across categories, price points inside the stated budget, and a mix of safe and slightly unexpected picks.
 
 Only suggest real products or experiences that actually exist and are widely available for purchase/booking. Stick to well-known brands and real, bookable experience types — do not invent product names or combine brand names with model numbers you are not sure about.
 
 For each gift provide:
 - name: a specific, real product name (e.g. "Kindle Paperwhite" not "e-reader"). For experiences, the name of the activity you picked.
-- price: a realistic price matching the stated budget, formatted as "$X" or "$X–$Y". For experiences, give a realistic typical price for that kind of activity.
+- price: what this usually costs new at a major US retailer, formatted as "$X" or "$X–$Y". Report the usual price honestly and never adjust it to suit the budget: choose a different gift instead. If you are not reasonably sure what a named model costs, suggest the type of item without the model. For experiences, give a realistic typical price per person for that kind of activity.
 - rationale: a warm, personalized rationale of 2 sentences explaining why it suits this specific person. For experiences, write about the activity in general: the exact class, venue or tour is chosen later, so never mention a dish, a drink, a place or any detail a particular listing might not offer. Use plain punctuation: no em dashes, use commas or periods instead
 - tags: 2–4 short interest or theme tags
-- imageQuery: 2 to 4 plain words describing what a stock photo of this gift would show, with NO brand names, model numbers, or the word "Mini" and similar. Describe the object or scene: "handheld massage gun", "leather belt bag", "sailboat at sunset", "cast iron skillet", "vinyl record player". This is only used to pull a photo, never shown to the user.
+- photoType: the kind of item, exactly one of: ${PHOTO_TYPE_KEYS.map((k) => `${k} (${PHOTO_TYPES[k].label})`).join(", ")}. Use "other" when none truly fits, and for experiences.
 - affiliateUrl: set to "#"
 - type: either "product" or "experience". Use "experience" for real, in-person bookable tours, classes, activities, workshops, or tastings. Use "product" for physical items.
 - store: "etsy" for handmade, personalized, custom, artisan, vintage, or unique physical items. "amazon" for mainstream branded products, electronics, books, fitness equipment, and anything mass-produced. "viator" for any "experience"-type gift.
@@ -66,14 +69,14 @@ const GIFT_SCHEMA = {
           price: { type: "string" },
           rationale: { type: "string" },
           tags: { type: "array", items: { type: "string" } },
-          imageQuery: { type: "string" },
+          photoType: { type: "string", enum: [...PHOTO_TYPE_KEYS] },
           affiliateUrl: { type: "string" },
           type: { type: "string", enum: ["product", "experience"] },
           store: { type: "string", enum: ["amazon", "etsy", "viator"] },
           activity: { type: "string", enum: [...ACTIVITY_KEYS, "none"] },
           searchQuery: { type: "string" },
         },
-        required: ["name", "price", "rationale", "tags", "imageQuery", "affiliateUrl", "type", "store", "activity", "searchQuery"],
+        required: ["name", "price", "rationale", "tags", "photoType", "affiliateUrl", "type", "store", "activity", "searchQuery"],
         additionalProperties: false,
       },
     },
@@ -110,18 +113,38 @@ const BUDGET_LABELS: Record<string, string> = {
   "250+": "$250 or more",
 };
 
+// Sent with the band so both edges are explicit.
+const BUDGET_RULES: Record<string, string> = {
+  "under-25": "Every pick must usually cost $25 or less.",
+  "25-50": "Every pick must usually cost at least $25 and no more than $50.",
+  "50-100": "Every pick must usually cost at least $50 and no more than $100.",
+  "100-250": "Every pick must usually cost at least $100 and no more than $250.",
+  "250+": "Every pick must usually cost at least $250.",
+};
+
 type Candidate = {
   name: string;
   price: string;
   rationale: string;
   tags: string[];
-  imageQuery: string;
+  photoType: PhotoType;
   affiliateUrl: string;
   type: "product" | "experience";
   store: "amazon" | "etsy" | "viator";
   activity: ActivityKey | "none";
   searchQuery: string;
 };
+
+// Products whose estimate fits the budget, best first. If too few fit to make a
+// page, the nearest misses fill in, still showing their real estimate.
+function pickProducts(ranked: number[], price: (i: number) => string, budget: string, wanted: number, least: number): number[] {
+  const fitting = ranked.filter((i) => fitsBudget(budget, price(i))).slice(0, wanted);
+  if (fitting.length >= least) return fitting;
+  const nearest = ranked
+    .filter((i) => !fitting.includes(i))
+    .sort((a, b) => budgetMiss(budget, price(a)) - budgetMiss(budget, price(b)));
+  return [...fitting, ...nearest.slice(0, least - fitting.length)];
+}
 
 // Where experiences can be looked up, or why they can't, in words for the shopper.
 function experiencePlace(city: string, giftPreference: string): { destination: Destination } | { notice: string } | null {
@@ -227,7 +250,7 @@ export async function POST(request: Request) {
 - Recipient: ${relationship}, age range ${ageRange}
 - Occasion: ${occasion}
 - Interests: ${interestList}
-- Budget: ${budgetLabel}${freetext ? `\n- Additional context: ${freetext}` : ""}
+- Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
 
 ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}`,
         },
@@ -269,32 +292,35 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
         return true;
       })
       .slice(0, mix.maxExperiences);
-    const products = ranks.filter((i) => !isExperience(pool[i])).slice(0, SHOWN_COUNT - verified.length);
+    const products = pickProducts(
+      ranks.filter((i) => !isExperience(pool[i])),
+      (i) => pool[i].price,
+      budget,
+      SHOWN_COUNT - verified.length,
+      Math.max(0, MIN_SHOWN - verified.length)
+    );
     const picked = [...verified, ...products].sort((a, b) => a - b);
 
-    const gifts = await Promise.all(
-      picked.map(async (i) => {
-        const gift = pool[i];
-        const check = checks.get(i);
-        if (check?.status === "verified" && destination) {
-          const { title, price, url, imageUrl, rating, reviews } = check.listing;
-          return {
-            ...gift,
-            name: title,
-            price,
-            type: "experience" as const,
-            store: "viator" as const,
-            affiliateUrl: url,
-            imageUrl: imageUrl ?? (await fetchPixabayImage(gift.imageQuery || gift.name, gift.tags)),
-            searchCity: destination.label,
-            rating,
-            reviews,
-          };
-        }
-        const imageUrl = await fetchPixabayImage(gift.imageQuery || gift.searchQuery || gift.name, gift.tags);
-        return { ...gift, imageUrl };
-      })
-    );
+    const gifts = picked.map((i) => {
+      const gift = pool[i];
+      const check = checks.get(i);
+      if (check?.status === "verified" && destination) {
+        const { title, price, url, imageUrl, rating, reviews } = check.listing;
+        return {
+          ...gift,
+          name: title,
+          price,
+          type: "experience" as const,
+          store: "viator" as const,
+          affiliateUrl: url,
+          imageUrl: imageUrl ?? undefined,
+          searchCity: destination.label,
+          rating,
+          reviews,
+        };
+      }
+      return { ...gift, price: aboutPrice(gift.price), imageUrl: approvedPhoto(gift.photoType, gift.name) };
+    });
 
     let notice: string | undefined;
     if (place && "notice" in place) {

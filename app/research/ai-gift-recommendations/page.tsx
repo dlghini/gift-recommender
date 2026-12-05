@@ -265,6 +265,10 @@ export default function AiGiftStudyPage() {
               more,&rdquo; {below250}% of picks were priced under $250.
             </p>
             <p>
+              These are the price ranges the AI wrote. I did not check them against what stores charge, so
+              a pick can look in budget here and cost something else at the checkout.
+            </p>
+            <p>
               The median price at the top tier was {usd(d.budget[4].median)}, so the AI does go high. It just
               does not always go high enough. I don&apos;t know why. My guess is that a $400 gift feels
               risky when the AI knows so little about the person, but it is only a guess.

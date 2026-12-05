@@ -13,6 +13,7 @@ export interface EmailGift {
   searchQuery: string;
   imageQuery?: string;
   imageUrl?: string;
+  photoType?: string;
   /** City for an experience search. */
   city?: string;
   /** The checked listing, without affiliate parameters, and its photo. */
@@ -92,6 +93,7 @@ export function toEmailGifts(saved: unknown): EmailGift[] {
       store,
       searchQuery,
       imageQuery: typeof g.imageQuery === "string" ? g.imageQuery.slice(0, 120) : undefined,
+      photoType: typeof g.photoType === "string" ? g.photoType.slice(0, 40) : undefined,
       city: store === "viator" && CITY_RE.test(city) ? city : undefined,
       listingUrl: store === "viator" ? savedListing(g.affiliateUrl) : undefined,
       listingImageUrl: store === "viator" ? savedListingImage(g.imageUrl) : undefined,

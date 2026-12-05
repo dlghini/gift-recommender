@@ -25,7 +25,7 @@ export default function HowWeChoosePage() {
           <Compass className="w-6 h-6 text-amber-500" />
           <h1 className="font-heading text-4xl text-stone-900">How we choose gifts</h1>
         </div>
-        <p className="text-stone-400 text-sm mb-10">Last updated: August 27, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Last updated: December 5, 2026</p>
 
         <div className="space-y-8 text-stone-600 text-sm leading-relaxed">
           <p className="text-stone-500 text-base">
@@ -44,7 +44,7 @@ export default function HowWeChoosePage() {
               <li>Their age range and the occasion. A 30th birthday and a retirement call for different things.</li>
               <li>Their interests. The specific hobbies and themes you pick do most of the work.</li>
               <li>Anything you add in the free-text box. It gets read closely, so &ldquo;already owns an espresso machine&rdquo; changes the answer.</li>
-              <li>Your budget, which is a hard limit rather than a hint.</li>
+              <li>Your budget. Every product idea is asked to fit it.</li>
               <li>Whether they prefer things or experiences, which sets the mix you get back.</li>
             </ul>
             <p className="mt-3">
@@ -57,11 +57,15 @@ export default function HowWeChoosePage() {
             <h2 className="font-heading text-xl text-stone-800 mb-3">What you can count on</h2>
             <ul className="space-y-1.5 list-disc pl-5">
               <li>
-                Real and specific. Every suggestion is an actual product or a bookable experience
-                you can get in most places. You&apos;ll see a named item like a &ldquo;Kindle
-                Paperwhite,&rdquo; never a vague &ldquo;e-reader&rdquo; or an invented product.
+                Real and specific. Every suggestion is a product or a bookable experience you can
+                get in most places. Many are named items like a &ldquo;Kindle Paperwhite.&rdquo;
+                When we aren&apos;t reasonably sure what a particular model costs, you get the kind
+                of item instead.
               </li>
-              <li>Inside your budget. Set &ldquo;$25 to $50&rdquo; and the picks land there.</li>
+              <li>
+                Matched to your budget by estimated price. Ideas whose estimate falls outside it are
+                dropped. If too few are left, you may see a close miss with its estimate shown.
+              </li>
               <li>
                 Sent to the right kind of store, so the thing is actually there when you click.
                 Mainstream items go to Amazon, handmade and personalized ones to Etsy, in-person
@@ -79,13 +83,14 @@ export default function HowWeChoosePage() {
           <section>
             <h2 className="font-heading text-xl text-stone-800 mb-3">What&apos;s an estimate</h2>
             <p>
-              Prices are estimates. They give you a sense of the range, not a quote. The real number
-              is whatever the store shows when you click through. For experiences, we pull a live
-              &ldquo;from&rdquo; price where the provider publishes one.
+              Product prices are estimates, shown as &ldquo;About $X&rdquo;. We don&apos;t pull them
+              from the store, so they can be wrong or out of date. The real number is whatever the
+              store shows when you click through. For experiences, we pull a live &ldquo;from&rdquo;
+              price where the provider publishes one.
             </p>
             <p className="mt-3">
-              Photos are illustrative. The image on a card stands for the type of gift, not
-              necessarily the exact product you&apos;ll land on. Check the listing before you buy.
+              A photo on a product pick shows the kind of item, not the exact product you&apos;ll land
+              on. Some picks show a simple icon instead. Check the listing before you buy.
             </p>
           </section>
 

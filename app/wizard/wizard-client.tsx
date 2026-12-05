@@ -19,7 +19,7 @@ import { ResultsRating } from "@/components/results-rating";
 import { pickRelationshipEmoji } from "@/components/relationship-emoji";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
-import { useResolvedImage } from "@/lib/use-resolved-image";
+import { GiftArt } from "@/components/gift-art";
 import { buildViatorSearchLink } from "@/lib/affiliate";
 import { RESUME_KEY } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
@@ -72,6 +72,7 @@ interface GiftResult {
   searchQuery: string;
   imageQuery?: string;
   imageUrl?: string;
+  photoType?: string;
   runId?: string;
   // Set on experiences backed by a checked listing: what it is and where.
   activity?: string;
@@ -119,21 +120,6 @@ const BUDGETS = [
   { label: "$100 – $250", value: "100-250" },
   { label: "$250+", value: "250+" },
 ];
-
-const TAG_EMOJI: Record<string, string> = {
-  Cooking: "🍳", Travel: "✈️", Fitness: "💪", Gaming: "🎮",
-  Reading: "📚", Music: "🎵", Art: "🎨", Outdoors: "🏕️",
-  Tech: "💻", Fashion: "👗", Kitchen: "🍳", Creative: "✏️",
-  Mindfulness: "🧘", Practical: "⚙️", Food: "🍽️", Coffee: "☕",
-};
-
-function pickEmoji(tags: string[], type?: "product" | "experience"): string {
-  for (const tag of tags) {
-    const match = TAG_EMOJI[tag];
-    if (match) return match;
-  }
-  return type === "experience" ? "🎟️" : "🎁";
-}
 
 // "Where else?" on an experience card: runs the same checks for another city and
 // swaps the listing only when one passes.
@@ -192,26 +178,6 @@ function CityCheck({ gift, onFound }: { gift: GiftResult; onFound: (changes: Par
       )}
     </form>
   );
-}
-
-// Renders the gift's real photo when we have one; falls back to an emoji if there's no image
-// (no key set up, lookup miss, or the image URL failed to load and a re-resolve also came up empty).
-function GiftThumb({ gift, size = "lg" }: { gift: GiftResult; size?: "lg" | "sm" }) {
-  const { src, failed, handleError } = useResolvedImage(gift.imageUrl, gift.imageQuery || gift.searchQuery || gift.name, gift.tags);
-  const boxClass = size === "lg" ? "w-14 h-14" : "w-10 h-10";
-  const textClass = size === "lg" ? "text-4xl" : "text-2xl";
-
-  if (src && !failed) {
-    return (
-      <img
-        src={src}
-        alt={gift.name}
-        className={cn(boxClass, "shrink-0 rounded-lg object-cover bg-stone-100")}
-        onError={handleError}
-      />
-    );
-  }
-  return <div className={cn(textClass, "shrink-0")}>{pickEmoji(gift.tags, gift.type)}</div>;
 }
 
 const pillClass = (selected: boolean) =>
@@ -807,7 +773,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
               >
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
-                    <GiftThumb gift={gift} size="lg" />
+                    <GiftArt imageUrl={gift.imageUrl} photoType={gift.photoType} experience={gift.type === "experience"} size="lg" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -980,7 +946,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                   <Card key={idx} className="bg-white border-0 shadow-sm">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
-                        <GiftThumb gift={gift} size="sm" />
+                        <GiftArt imageUrl={gift.imageUrl} photoType={gift.photoType} experience={gift.type === "experience"} size="sm" />
                         <div className="flex-1 min-w-0">
                           <p className="font-heading text-sm text-stone-900 truncate">{gift.name}</p>
                           <p className="text-amber-600 text-xs font-semibold">{gift.price}</p>
