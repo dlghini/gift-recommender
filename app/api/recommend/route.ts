@@ -5,7 +5,7 @@ import { Redis } from "@upstash/redis";
 import { getDb } from "@/lib/db";
 import { aboutPrice, budgetMiss, fitsBudget } from "@/lib/budget";
 import { PHOTO_TYPES, PHOTO_TYPE_KEYS, approvedPhoto, type PhotoType } from "@/lib/gift-photos";
-import { cleanGift } from "@/lib/gift-format";
+import { cleanGift, isUnfinished } from "@/lib/gift-format";
 import { etsyListingsEnabled, findEtsyListing, type ListingLookup } from "@/lib/etsy/listing";
 import { expectListings, leaveListings, type RunListings } from "@/lib/etsy/pending";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
@@ -218,55 +218,75 @@ export async function POST(request: Request) {
     const mix = destination ? MIXES[giftPreference === "experiences" ? "experiences" : "both"] : MIXES.gifts;
     const usedActivities = new Set(Array.isArray(body.excludeActivities) ? body.excludeActivities.filter(isActivityKey) : []);
 
-    const response = await client.messages.create({
-      model: "claude-sonnet-5",
-      // Sized for the largest pool in MIXES with headroom for verbose rationales.
-      // Kept tight because output tokens are the main driver of this endpoint's latency.
-      max_tokens: 4000,
-      // Sonnet 5 runs adaptive thinking by default; disable it here. Gift ideation
-      // doesn't need a reasoning pass, and the response is schema-constrained JSON
-      // (output_config.format), so there's nowhere for stray reasoning to leak.
-      // This is the latency win — no thinking tokens on the critical path.
-      thinking: { type: "disabled" },
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          // Cache the stable system prompt — saves input tokens on repeated calls
-          cache_control: { type: "ephemeral" },
+    // One model call, split into ideas that can be shown and ones it never finished.
+    const askForIdeas = async () => {
+      const response = await client.messages.create({
+        model: "claude-sonnet-5",
+        // Sized for the largest pool in MIXES with headroom for verbose rationales.
+        // Kept tight because output tokens are the main driver of this endpoint's latency.
+        max_tokens: 4000,
+        // Sonnet 5 runs adaptive thinking by default; disable it here. Gift ideation
+        // doesn't need a reasoning pass, and the response is schema-constrained JSON
+        // (output_config.format), so there's nowhere for stray reasoning to leak.
+        // This is the latency win — no thinking tokens on the critical path.
+        thinking: { type: "disabled" },
+        system: [
+          {
+            type: "text",
+            text: SYSTEM_PROMPT,
+            // Cache the stable system prompt — saves input tokens on repeated calls
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        output_config: {
+          // "medium" trims thinking/token spend vs the default "high"; gift ideation
+          // doesn't need deep reasoning and this shaves a few seconds off each call.
+          effort: "medium",
+          format: {
+            type: "json_schema",
+            schema: GIFT_SCHEMA,
+          },
         },
-      ],
-      output_config: {
-        // "medium" trims thinking/token spend vs the default "high"; gift ideation
-        // doesn't need deep reasoning and this shaves a few seconds off each call.
-        effort: "medium",
-        format: {
-          type: "json_schema",
-          schema: GIFT_SCHEMA,
-        },
-      },
-      messages: [
-        {
-          role: "user",
-          content: `Recommend ${mix.count} gift ideas, ranked best fit first, for:
+        messages: [
+          {
+            role: "user",
+            content: `Recommend ${mix.count} gift ideas, ranked best fit first, for:
 - Recipient: ${relationship}, age range ${ageRange}
 - Occasion: ${occasion}
 - Interests: ${interestList}
 - Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
 
 ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}`,
-        },
-      ],
-    });
+          },
+        ],
+      });
 
-    const textBlock = response.content.find((b) => b.type === "text");
-    if (!textBlock || textBlock.type !== "text") {
-      return Response.json({ error: "No response from AI" }, { status: 500 });
+      const textBlock = response.content.find((b) => b.type === "text");
+      if (!textBlock || textBlock.type !== "text") throw new Error("No response from AI");
+      const data = JSON.parse(textBlock.text) as { gifts: Candidate[] };
+      // Trim commentary out of price strings and hedges out of names (lib/gift-format.ts).
+      const cleaned = data.gifts.map(cleanGift);
+      const usable = cleaned.filter((g) => !isUnfinished(g));
+      return { usable, unfinished: cleaned.length - usable.length };
+    };
+
+    // Ask once more only when too little is left to make a page.
+    const tooThin = (ideas: Candidate[]) =>
+      ideas.length < SHOWN_COUNT || ideas.filter((g) => g.type === "product" && g.store !== "viator").length < MIN_SHOWN;
+    let answer = await askForIdeas();
+    let unfinished = answer.unfinished;
+    const retried = tooThin(answer.usable);
+    if (retried) {
+      try {
+        const again = await askForIdeas();
+        unfinished += again.unfinished;
+        if (!tooThin(again.usable) || again.usable.length > answer.usable.length) answer = again;
+      } catch (retryError) {
+        console.error("[/api/recommend retry]", retryError);
+      }
     }
-
-    const data = JSON.parse(textBlock.text) as { gifts: Candidate[] };
-    // Trim commentary out of price strings and hedges out of names (lib/gift-format.ts).
-    const pool = data.gifts.map(cleanGift);
+    const pool = answer.usable;
+    if (pool.length === 0) throw new Error("No usable gift ideas from AI");
 
     // An experience is only a candidate for the page once a real listing passes.
     const isExperience = (g: Candidate) => g.type === "experience" || g.store === "viator";
@@ -381,7 +401,8 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
         if (runId) {
           await logRunEvent(sql, runId, "recommend_generated", {
             attempt,
-            poolSize: data.gifts.length,
+            poolSize: pool.length,
+            ...((unfinished > 0 || retried) && { unfinished, retried }),
             isInternal,
             ...(destination && {
               city: destination.label,
