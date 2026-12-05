@@ -40,3 +40,20 @@ export function cleanName(name: string): string {
 export function cleanGift<T extends { name: string; price: string }>(gift: T): T {
   return { ...gift, name: cleanName(gift.name), price: cleanPrice(gift.price) };
 }
+
+const GAVE_UP = /\bplaceholder\b|\bnot suitable\b|\bswapping (?:it |this )?(?:out )?for\b/i;
+
+/**
+ * The model sometimes gives up partway through its list and writes filler: a
+ * "placeholder" reason or search, "$0" or "#" for a price. Those are never shown.
+ */
+export function isUnfinished(gift: { name: string; price: string; rationale: string; searchQuery: string }): boolean {
+  const amounts = (gift.price.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  return (
+    gift.name.trim() === "" ||
+    gift.searchQuery.trim() === "" ||
+    gift.rationale.trim().length < 20 ||
+    !amounts.some((n) => n > 0) ||
+    GAVE_UP.test(`${gift.name} | ${gift.rationale} | ${gift.searchQuery}`)
+  );
+}
