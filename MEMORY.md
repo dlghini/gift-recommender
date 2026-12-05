@@ -1003,6 +1003,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Eval (40 fixed personas, gift picks only, before -> after): picks outside budget by written price 13/160 -> 7/160; $250+ 9/32 -> 1/32; median time 8.1s -> 8.1s, p90 9.1s -> 9.2s. Limit: written prices are model estimates (Kindle Paperwhite still written as $100 twice at $50-100). No spare idea added (misses under 1 in 20).
 - Not yet: signed-in Loved Ones thumbnails not viewed.
 - Gate: next 10 real ratings average 3+, else rework how picks are chosen.
+- Etsy via Rakuten Product Search (tested 12/5, nothing built): keys in `.env.local` (`RAKUTEN_*`); 40 real Etsy phrases, first in-budget result was the right kind of item on 27 of 34 shown (6 had none); search median 0.47s, p90 0.88s; 5 of 6 listing prices matched etsy.com to the cent. Terms check and a match step still to do before any build.
 
 ## Prioritized Roadmap
 
