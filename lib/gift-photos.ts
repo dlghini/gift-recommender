@@ -14,7 +14,7 @@ export const PHOTO_TYPES = {
   "e-reader": { label: "E-reader or tablet", art: "reading", files: ["e-reader-1867751.jpg", "e-reader-3610618.jpg"] },
   book: { label: "Book", art: "reading", files: ["book-6941418.jpg", "book-1760998.jpg"] },
   journal: { label: "Journal or notebook", art: "writing", files: ["journal-420011.jpg", "journal-4806076.jpg"] },
-  watch: { label: "Watch or fitness tracker", art: "wearable", files: ["watch-3485548.jpg"] },
+  watch: { label: "Watch or fitness tracker", art: "wearable", files: [] },
   bag: { label: "Bag or backpack", art: "bags", files: ["bag-2728000.png", "bag-2751381.png"] },
   wallet: { label: "Wallet or travel accessory", art: "travel", files: ["wallet-3548021.jpg", "wallet-1013789.jpg"] },
   candle: { label: "Candle", art: "home", files: ["candle-1433175.jpg", "candle-913908.jpg"] },

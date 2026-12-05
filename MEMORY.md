@@ -993,10 +993,10 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Read comments with: `select created_at, meta from run_events where event='results_comment' order by created_at desc`.
 - Review 1/5: with 10+ ratings and no useful comment, consider removing.
 
-### Phase 99: Honest prices and checked photos in the finder (2026-12-05) — branch `fix/finder-prices-photos`, NOT PUSHED
+### Phase 99: Honest prices and checked photos in the finder (2026-12-05) — branch `fix/finder-prices-photos`
 - Why: first 5 results ratings averaged 1.8/5; audit of 64 product photos found 42% the right kind of item, 30% wrong; the prompt asked for "a realistic price matching the stated budget", so prices bent to the band.
 - Prices: prompt asks for the usual US price and says to choose another gift if it misses; per-band rules; `lib/budget.ts` drops misses in code (nearest misses fill to a minimum of 2); product prices show "About $X"; experiences must meet the band's low end (cache key v7).
-- Photos: finder no longer calls Pixabay. The model returns `photoType`; `lib/gift-photos.ts` lists approved files per type (62 Pixabay photos for 30 types in `public/gift-photos/`, approved by Daniel 12/5, sources in `docs/gift-photo-sources.md`); hat-scarf, smart-device and other show category graphics via `components/gift-art.tsx`. Old Pixabay URLs on saved gifts are ignored. `imageQuery` removed. Guides still use `lib/pixabay.ts` + `/api/resolve-image`.
+- Photos: finder no longer calls Pixabay. The model returns `photoType`; `lib/gift-photos.ts` lists approved files per type (61 Pixabay photos for 29 types in `public/gift-photos/`, approved by Daniel 12/5, sources in `docs/gift-photo-sources.md`); watch, hat-scarf, smart-device and other show category graphics via `components/gift-art.tsx`. Old Pixabay URLs on saved gifts are ignored. `imageQuery` removed. Guides still use `lib/pixabay.ts` + `/api/resolve-image`.
 - Wording: `/how-we-choose` budget, price, photo and naming claims corrected; research page says its budget figures are the AI's written prices, unchecked (should be live before the 12/8 follow-ups).
 - Eval (40 fixed personas, gift picks only, before -> after): picks outside budget by written price 13/160 -> 7/160; $250+ 9/32 -> 1/32; median time 8.1s -> 8.1s, p90 9.1s -> 9.2s. Limit: written prices are model estimates (Kindle Paperwhite still written as $100 twice at $50-100). No spare idea added (misses under 1 in 20).
 - Not yet: signed-in Loved Ones thumbnails not viewed; no live experience search run after the floor change.

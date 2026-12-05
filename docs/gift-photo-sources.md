@@ -13,7 +13,6 @@ Free stock photos from Pixabay (Pixabay Content License), saved 2026-12-05 and r
 - `book-1760998.jpg`: https://pixabay.com/photos/a-book-book-gift-heart-gift-read-1760998/
 - `journal-420011.jpg`: https://pixabay.com/photos/notebook-book-leather-leather-cover-420011/
 - `journal-4806076.jpg`: https://pixabay.com/photos/book-pen-notebook-diary-desk-4806076/
-- `watch-3485548.jpg`: https://pixabay.com/photos/work-write-desk-desktop-workplace-3485548/
 - `bag-2728000.png`: https://pixabay.com/photos/pocket-leather-bag-briefcase-2728000/
 - `bag-2751381.png`: https://pixabay.com/photos/leather-bag-pocket-briefcase-purse-2751381/
 - `wallet-3548021.jpg`: https://pixabay.com/photos/wallet-empty-poverty-bankrupt-3548021/
