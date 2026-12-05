@@ -1013,10 +1013,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - To release: Daniel adds `RAKUTEN_CLIENT_ID`, `RAKUTEN_CLIENT_SECRET`, `RAKUTEN_ACCOUNT_ID`, `ETSY_LISTINGS=on` to Vercel Production, then push and merge on Daniel's go-ahead. Switch off by removing `ETSY_LISTINGS` and redeploying.
 - Leather: since 11/1, 46 of 144 real Etsy picks (32%) were leather when nobody asked (Amazon 1 of 413). Not changed.
 
-### Phase 102: No more placeholder gift cards (2026-12-05) — branch `fix/placeholder-cards` (Phase 101, less leather, is on `fix/etsy-leather`, not released)
+### Phase 102: No more placeholder gift cards (2026-12-05) — branch `fix/placeholder-cards` (Phase 101, less leather, is on `fix/etsy-leather`, not released) — LIVE (PR #97, squash 8bba833)
 - Phase 100 (Etsy listings) is LIVE: PR #96, squash 0835fff. Checked with three flagged live searches: listings arrived 1.4-3.9s after results.
 - Bug: the model sometimes gives up mid-list and writes filler ("placeholder", "$0", "#"). 4 such ideas among 1,773 saved ones were shown to real shoppers on 11/29 and 11/30.
 - `isUnfinished` in `lib/gift-format.ts` drops them. If under 3 ideas or under 2 products remain, the route asks the model once more (adds about 8s, rare). Nothing usable twice returns the normal search error. The `recommend_generated` run event records `unfinished` and `retried`.
+- Live check after release: three flagged searches answered normally, Etsy listings still arriving.
+- Gate for Phase 100: on 12/19, Etsy clicks per Etsy card no lower than before 12/5, else remove ETSY_LISTINGS and redeploy.
 - Checked: flags exactly those 4 saved ideas and 4 filler ideas from test runs, nothing else; forced cases on the local copy behaved (retry, no retry, error).
 
 ## Prioritized Roadmap
