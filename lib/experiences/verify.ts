@@ -1,4 +1,4 @@
-import { budgetFloor } from "@/lib/budget";
+import { experienceFloor } from "@/lib/budget";
 import { ACTIVITIES, describeActivity, type ActivityKey } from "./activities";
 import { MAX_MILES, milesBetween, type Destination } from "./destinations";
 import { judgeListings } from "./judge";
@@ -58,7 +58,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
 
   const tagged = new Set(byTag.flat().map((l) => l.code));
   const top = BUDGET_TOP[budget] ?? Infinity;
-  const floor = budgetFloor(budget);
+  const floor = experienceFloor(budget);
   const seen = new Map<string, { listing: Listing; rank: number }>();
   for (const listing of [...byTag.flat(), ...byText]) {
     if (seen.has(listing.code)) continue;
@@ -116,7 +116,7 @@ async function findListing({ activity, destination, budget, ageRange }: VerifyRe
 export async function verifyExperience(request: VerifyRequest): Promise<VerifyResult> {
   if (!experiencesEnabled()) return { status: "none" };
   const minor = request.ageRange === "Under 10" || request.ageRange === "10–17";
-  const cacheKey = `giftwhisperer:exp:v7:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
+  const cacheKey = `giftwhisperer:exp:v8:${request.destination.id}:${request.activity}:${request.budget}:${minor ? "u18" : "adult"}`;
 
   if (redis) {
     try {

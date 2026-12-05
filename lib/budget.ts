@@ -18,6 +18,12 @@ function numbers(price: string): number[] {
   return (price.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 }
 
+/**
+ * Experiences list a "from" price that is usually for one person, so they may
+ * start at half the band's low end.
+ */
+export const experienceFloor = (budget: string) => (BUDGET_BANDS[budget]?.[0] ?? 0) / 2;
+
 /** True when the whole price or range sits inside the band. Unreadable input passes. */
 export function fitsBudget(budget: string, price: string): boolean {
   const band = BUDGET_BANDS[budget];

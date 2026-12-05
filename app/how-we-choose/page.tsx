@@ -65,6 +65,8 @@ export default function HowWeChoosePage() {
               <li>
                 Matched to your budget by estimated price. Ideas whose estimate falls outside it are
                 dropped. If too few are left, you may see a close miss with its estimate shown.
+                An experience can start below your range, since its &ldquo;from&rdquo; price is
+                usually for one person.
               </li>
               <li>
                 Sent to the right kind of store, so the thing is actually there when you click.
