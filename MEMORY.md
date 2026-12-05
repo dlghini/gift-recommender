@@ -1005,6 +1005,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Gate: next 10 real ratings average 3+, else rework how picks are chosen.
 - Etsy via Rakuten Product Search (tested 12/5, nothing built): keys in `.env.local` (`RAKUTEN_*`); 40 real Etsy phrases, first in-budget result was the right kind of item on 27 of 34 shown (6 had none); search median 0.47s, p90 0.88s; 5 of 6 listing prices matched etsy.com to the cent. Terms check and a match step still to do before any build.
 
+### Phase 100: Real Etsy listings on result cards, TEST BUILD (2026-12-05) — branch `feature/etsy-listings`, NOT pushed, OFF unless `ETSY_LISTINGS=on`
+- `lib/etsy/` (`rakuten.ts` token + Product Search, `match.ts` claude-haiku-5-5 picks a matching title or none, `listing.ts`, `pending.ts` hand-off by runId+attempt, memory map when no Redis), `app/api/etsy-listings/route.ts` (takes only runId+attempt). `/api/recommend` starts lookups, answers without waiting; the wizard then adds photo, "On Etsy, about $X: title", a "See it on Etsy" button to Rakuten's unmodified `linkurl`, and a "See more like this on Etsy" search link. Saved, emailed, shared and listed picks keep the search link and approved photo.
+- Measured 12/5: waiting inside the search failed the 1s bar (lookup+match median 1.4s, p90 3.1-3.4s), so listings load after results (results time unchanged; listing arrived 2.0-3.8s later). 80 real Etsy phrases: 40 got a listing (24/40 tuning set, 16/40 unseen set); 39 of 40 shown graded the right kind of item by Claude.
+- Terms read 12/5: Etsy Affiliates Policy (updated 11/23/2026) and Rakuten Publisher Membership Agreement §4.1 (updated 7/13/2026): use Rakuten tools and links unmodified, keep listings current and accurate, seller images not on Pinterest/Tumblr, disclosure near links, content "may not be entirely AI-written". Nothing found barring images/prices on the approved site; Etsy offer terms in the dashboard not read.
+- Before any release: fix `/how-we-choose` ("Linked to a search, not one listing", estimate wording), add keys and `ETSY_LISTINGS=on` to Vercel (Daniel enters keys), decide on the two prices shown per card.
+
 ## Prioritized Roadmap
 
 1. ~~Session logging~~ ✅ DONE

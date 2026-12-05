@@ -19,6 +19,7 @@ export const RUN_EVENT_NAMES = new Set([
   "results_rated",
   "pick_rated",
   "results_comment",
+  "etsy_listings_checked",
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
