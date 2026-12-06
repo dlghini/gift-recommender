@@ -73,6 +73,8 @@ Daniel graded 10 pages of the V5 run by hand. Agreement with the grader:
 
 The original grader marked picks "not specific" for made-up brands and wrong prices. The reword says to judge the idea only, and caps findability problems at one star. Specific stayed at 23 of 30, but the misses changed. The rest are taste calls on borderline items (a pressed-flower journal, an art book, a star map print, a power bank), where the grader is stricter than Daniel. It is stricter on both sides of every comparison, so comparisons hold. Read the absolute "specific %" as a lower bound.
 
+Note: Daniel answered the "specific" question as "is this a good pick?". Read that way, the grader never calls a pick bad when Daniel called it good, but it calls 5 of his 6 rejected picks "okay" (fit 1) rather than bad (fit 0). It also gives full marks (fit 2) to only 18 of the 30 picks, where Daniel liked 24. So it is softer on clearly bad picks and harsher on great ones. Treat its scores as good for comparing versions, not as an absolute measure.
+
 The grader sits between Daniel (avg 4.0 on these pages) and real shoppers (avg 1.8 on the site so far), so it is not too harsh.
 
 The V5 win holds under the reworded grader (both baselines and V5 regraded, out/g2/):
