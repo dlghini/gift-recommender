@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Browser tests for the gift finder. `npm run test:finder` builds the site and
 // serves it on port 3100 (so it never collides with a `next dev` on 3000).
+// `npm run test:finder:only` skips the build and needs an earlier `next build`.
 // Set BASE_URL to test a server that is already running instead, for example
 // BASE_URL=http://localhost:3000 npm run test:finder:only
 const PORT = 3100;
@@ -23,7 +24,8 @@ export default defineConfig({
     : {
         command: `npx next start -p ${PORT}`,
         url: `http://localhost:${PORT}/wizard`,
-        reuseExistingServer: true,
+        // Never reuse a server already on 3100: it could be serving older code.
+        reuseExistingServer: false,
         timeout: 60_000,
       },
 });

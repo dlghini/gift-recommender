@@ -21,9 +21,11 @@ async function stubNetworkAndPopups(page: Page) {
     recommendBodies.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) });
   });
-  await page.route("**/api/run-event", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
-  );
+  const runEvents: string[] = [];
+  await page.route("**/api/run-event", (route) => {
+    runEvents.push(route.request().postData() ?? "");
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
   // Dropped, but counted: a request here shows PostHog started on the page.
   const relayRequests: string[] = [];
   await page.route("**/relay/**", (route) => {
@@ -42,6 +44,13 @@ async function stubNetworkAndPopups(page: Page) {
   });
 
   await page.addInitScript(() => {
+    // runEvent() sends with navigator.sendBeacon, which page.route is not
+    // guaranteed to catch. Sent as fetch instead, it always hits the stub above
+    // and never reaches the server (local runs share the production database).
+    navigator.sendBeacon = (url: string | URL, data?: BodyInit | null) => {
+      void fetch(url, { method: "POST", body: data ?? null, keepalive: true });
+      return true;
+    };
     const w = window as unknown as { __opened: Opened[] };
     w.__opened = [];
     window.open = ((url?: string | URL) => {
@@ -50,7 +59,7 @@ async function stubNetworkAndPopups(page: Page) {
     }) as typeof window.open;
   });
 
-  return { recommendBodies, unexpected, relayRequests };
+  return { recommendBodies, unexpected, relayRequests, runEvents };
 }
 
 async function lastOpened(page: Page): Promise<URL> {
@@ -62,7 +71,7 @@ async function lastOpened(page: Page): Promise<URL> {
 test("gift finder reaches results with correct store links", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (err) => pageErrors.push(err.message));
-  const { recommendBodies, unexpected, relayRequests } = await stubNetworkAndPopups(page);
+  const { recommendBodies, unexpected, relayRequests, runEvents } = await stubNetworkAndPopups(page);
 
   await page.goto("/wizard?internal=1");
 
@@ -138,6 +147,9 @@ test("gift finder reaches results with correct store links", async ({ page }) =>
   expect(unexpected, "finder made API calls the test does not stub").toEqual([]);
   expect(pageErrors, "uncaught errors on the page").toEqual([]);
   expect(relayRequests.length, "PostHog should start and try to send events").toBeGreaterThan(0);
+  await expect
+    .poll(() => runEvents.some((body) => body.includes("buy_clicked")), { message: "run events should hit the stub" })
+    .toBe(true);
 });
 
 test("Amazon price filter is open-ended for the $250+ budget", async ({ page }) => {
