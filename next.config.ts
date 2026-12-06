@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   // Docs: https://posthog.com/docs/advanced/proxy/nextjs
   async rewrites() {
     return [
+      // Plain-Markdown copy of each guide at /gifts-for/<slug>.md, served by
+      // app/md/gifts-for/[slug]/route.ts. Listed in /llms.txt.
+      { source: "/gifts-for/:slug.md", destination: "/md/gifts-for/:slug" },
       {
         source: "/relay/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",

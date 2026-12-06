@@ -87,7 +87,7 @@ interface GiftResult {
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
 
-function buildBuyUrl(gift: GiftResult): string {
+function buildBuyUrl(gift: GiftResult, budget = ""): string {
   if (gift.store === "viator") {
     // affiliateUrl is a real, pre-attributed Viator productUrl. The search link only
     // remains for results shared or saved before listings were checked.
@@ -98,7 +98,7 @@ function buildBuyUrl(gift: GiftResult): string {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery || gift.name)}`;
     return `https://click.linksynergy.com/deeplink?id=${RAKUTEN_ID}&mid=${ETSY_MID}&murl=${encodeURIComponent(etsyUrl)}`;
   }
-  return buildAmazonUrl("finder", gift.searchQuery || gift.name);
+  return buildAmazonUrl("finder", gift.searchQuery || gift.name, budget);
 }
 
 const RELATIONSHIPS = ["Partner", "Friend", "Parent", "Sibling", "Child", "Colleague"];
@@ -635,7 +635,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             name: gift.name,
             price: gift.price,
             rationale: gift.rationale,
-            url: buildBuyUrl(gift),
+            url: buildBuyUrl(gift, form.budget),
             imageUrl: gift.imageUrl ?? null,
           }),
         }).catch(() => {});
@@ -700,7 +700,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       ...form,
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
-    window.open(gift.listing?.url ?? buildBuyUrl(gift), "_blank", "noopener,noreferrer");
+    window.open(gift.listing?.url ?? buildBuyUrl(gift, form.budget), "_blank", "noopener,noreferrer");
   };
 
   if (loadingLovedOne) {
@@ -868,7 +868,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                       </div>
                       {gift.listing && (
                         <a
-                          href={buildBuyUrl(gift)}
+                          href={buildBuyUrl(gift, form.budget)}
                           target="_blank"
                           rel="noopener noreferrer sponsored"
                           onClick={() => posthog?.capture("etsy_search_clicked", { gift: gift.name })}

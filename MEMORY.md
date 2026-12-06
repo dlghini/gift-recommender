@@ -1079,7 +1079,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 
 **Gotcha for future sessions:** the landing/wizard route split (commit `cf55e60`, 2026-08-25 5:08pm) means `/wizard` didn't exist before that — `app/page.tsx` *was* the entire wizard flow on one route for the ~3 months prior. Don't compare historical `/` traffic against `/wizard` traffic as a conversion funnel; they measure different eras of the app. (A first pass at this analysis made exactly this mistake.)
 
-### Phase 103: Amazon tracking IDs per surface (2026-12-06) — branch `feature/amazon-tracking-ids`, NOT pushed
+### Phase 103: Amazon tracking IDs per surface (2026-12-06) — branch `feature/amazon-tracking-ids`, LIVE (PR #99, squash a206c40)
 - Why: Amazon credits low-volume orders as "indirect / Other" with no product name, so there was no way to tell which part of the site earned an order. Tracking IDs split the earnings report by surface.
 - Daniel created `gwfinder-20` and `gwguides-20` in Associates (Manage Tracking IDs, under Account). Store ID `giftwhisper0e-20` unchanged.
 - `lib/affiliate.ts`: `AMAZON_TAGS` {home: giftwhisper0e-20, finder: gwfinder-20, guide: gwguides-20}, `buildAmazonUrl(surface, query)`; `buildAffiliateUrl` (guides) uses "guide". Finder (`wizard-client.tsx`) uses "finder". Home example cards (`home-client.tsx`) keep the main ID on purpose: Amazon's site check looks for it on the landing page (the account was suspended once when its bot could not find the tag).
@@ -1087,3 +1087,19 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Checked locally: home links 3x `giftwhisper0e-20`; guide pages (secret-santa, 90s, boyfriend) all `gwguides-20`; finder builder gives `gwfinder-20`.
 - Still no product names in reports; the Creators API still returns AssociateNotEligible (retested 12/6, token 200). Retest ~12/10. Claude cannot open affiliate-program.amazon.com in Chrome or the built-in browser (both refuse); Daniel sends screenshots.
 - Read orders by tracking ID from the Amazon report starting with the 12/9 click gate pull.
+- Live check 12/6: home 3x giftwhisper0e-20, secret-santa 12x / 90s 8x / boyfriend 5x gwguides-20. Finder tag not checked live (needs a search); same builder function.
+
+### Phase 104: Amazon price filter on finder links (2026-12-06) — branch `feature/amazon-price-filter`, NOT pushed
+- Idea from GiftWhisper.ai's links (competitor teardown). Daniel confirmed by hand that `rh=p_36:5000-10000` limits Amazon results to $50-$100.
+- `lib/budget.ts` `amazonPriceRange(budget)`: the band in cents with the same 10% slack as `fitsBudget`: under-25 `-2750`, 25-50 `2250-5500`, 50-100 `4500-11000`, 100-250 `9000-27500`, 250+ `22500-`, unknown budget empty (link unchanged).
+- `lib/affiliate.ts` `buildAmazonUrl(surface, query, budget)` appends `&rh=p_36%3A<range>`; finder (`wizard-client.tsx` `buildBuyUrl(gift, form.budget)`, three call sites) passes the budget. Guides, home cards and emails have no budget, so no filter.
+- Checked in a flagged local search at $50-$100: all three Buy now links carried `tag=gwfinder-20&rh=p_36%3A4500-11000`.
+- Daniel verified the max-only (`-2750`) and min-only (`22500-`) forms work (12/6).
+- Homepage headline fix (Daniel asked 12/6): `bad<br />gift` is now `bad <br />gift`, no visual change, but text extractors no longer read "badgift". It was the only glued `<br>` in app/components/lib.
+- Risk: a very specific query can return nothing inside the range. Watch Amazon clicks per finder search and any complaints for two weeks; remove the filter if finder Amazon clicks fall clearly below the 11/21-12/5 level.
+
+### Phase 105: llms.txt and Markdown guide copies (2026-12-06)
+- Daniel okayed it after the research said evidence of benefit is weak (no downside). `/llms.txt` (app/llms.txt/route.ts, built from guide data) lists the site, tools and every guide's `.md` copy. `/gifts-for/<slug>.md` is a rewrite in next.config.ts to `app/md/gifts-for/[slug]/route.ts`, text from `lib/gift-guides/markdown.ts`.
+- `.md` copies send `Link: rel=canonical` to the HTML guide and `X-Robots-Tag: noindex` (avoids duplicate-content risk); no affiliate links inside, store named in text, disclosure line at the end. Guide pages carry `<link rel="alternate" type="text/markdown">`.
+- llms.txt does not name the city (not public on the site). Keep it free of "AI" wording.
+- Judge: revisit at the 1/5 AI-answers read; drop at the 3/5 GEO gate if nothing changed.

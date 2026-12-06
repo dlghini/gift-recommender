@@ -113,7 +113,7 @@ export default function Home({ guides }: { guides: { slug: string; label: string
           <span className="font-heading text-xl font-bold text-stone-900 tracking-tight">The Gift Whisperer</span>
         </div>
         <h1 className="font-heading text-5xl text-stone-900 leading-tight mb-4">
-          Never give a bad<br />gift again.
+          Never give a bad <br />gift again.
         </h1>
         <p className="text-stone-500 text-lg mb-10 max-w-xl mx-auto">
           Our free gift finder asks about who you&apos;re buying for, then recommends gifts they&apos;ll actually love.

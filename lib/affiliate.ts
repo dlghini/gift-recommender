@@ -1,6 +1,8 @@
 // Affiliate link builders. Everything links to a store *search*, never a single
 // listing, so a link keeps working after an individual product sells out or
 // changes. Same IDs and shape as the builders in the wizard and landing page.
+import { amazonPriceRange } from "@/lib/budget";
+
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
 // Viator needs all three: pid and mcid tie a booking to the account, medium
@@ -24,8 +26,12 @@ export function buildViatorSearchLink(text: string): string {
   return `https://www.viator.com/searchResults/all?text=${encodeURIComponent(text)}&${VIATOR_TRACKING}`;
 }
 
-export function buildAmazonUrl(surface: AmazonSurface, searchQuery: string): string {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(searchQuery)}&tag=${AMAZON_TAGS[surface]}`;
+// With a budget, Amazon only lists items in that price range, so a link can't
+// land on a result far outside what the shopper chose.
+export function buildAmazonUrl(surface: AmazonSurface, searchQuery: string, budget = ""): string {
+  const range = amazonPriceRange(budget);
+  const priceFilter = range ? `&rh=p_36%3A${range}` : "";
+  return `https://www.amazon.com/s?k=${encodeURIComponent(searchQuery)}&tag=${AMAZON_TAGS[surface]}${priceFilter}`;
 }
 
 // Used by the gift guides.
