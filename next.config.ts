@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPostHogConfig } from "@posthog/nextjs-config";
 
 const nextConfig: NextConfig = {
   // No `images.remotePatterns` on purpose: pictures are plain <img> tags, so the
@@ -49,4 +50,27 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 };
 
-export default nextConfig;
+// Source maps for PostHog error tracking, so a recorded error shows the real file
+// and line instead of minified code. Only Vercel production builds that have
+// POSTHOG_PERSONAL_API_KEY (a PostHog personal key with the error_tracking:write
+// scope) do this; every other build, including local ones, is unchanged.
+// During the build the maps are generated, uploaded to PostHog, then deleted, so
+// visitors are never served them. If the upload fails the maps are still deleted
+// and the deploy goes ahead (failOnError: false). scripts/remove-source-maps.mjs
+// runs after every build as a second check that no .map file is left to publish.
+// Docs: https://posthog.com/docs/error-tracking/upload-source-maps/nextjs
+const uploadSourceMaps =
+  process.env.VERCEL_ENV === "production" && Boolean(process.env.POSTHOG_PERSONAL_API_KEY);
+
+export default withPostHogConfig(nextConfig, {
+  personalApiKey: process.env.POSTHOG_PERSONAL_API_KEY,
+  projectId: "453663",
+  host: "https://us.posthog.com",
+  sourcemaps: {
+    enabled: uploadSourceMaps,
+    releaseName: "gift-recommender",
+    releaseVersion: process.env.VERCEL_GIT_COMMIT_SHA,
+    deleteAfterUpload: true,
+    failOnError: false,
+  },
+});
