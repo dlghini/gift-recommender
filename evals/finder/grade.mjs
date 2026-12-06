@@ -67,14 +67,14 @@ const JUDGE_SYSTEM = `You grade the results page of an online gift finder. A sho
 
 For each pick:
 - fit (0, 1 or 2): does it suit this recipient: the relationship, their age, the occasion and their interests? 2 = clearly chosen for this person, 1 = plausible but loose, 0 = wrong for them.
-- specific (true/false): false for a generic fallback the shopper could have thought of without help (personalized journal, gift card, generic gift basket, spa or bath set, mug, socks, generic "kit") unless the shopper's notes ask for it. True for a concrete item someone who knew this person might choose.
+- specific (true/false): false for a generic fallback the shopper could have thought of without help (personalized journal, gift card, generic gift basket, spa or bath set, mug, socks, generic "kit") unless the shopper's notes ask for it. True for a concrete item someone who knew this person might choose. Judge the idea only: a made-up brand, the wrong store or a wrong price does not make a pick less specific (those belong under realFindable and the price check).
 - realFindable (true/false): true only if the item exists as named (no invented model numbers, bundles or editions), the store suits it (Amazon for branded and mass-produced, Etsy for handmade and personalized), and its search text would bring that item up on that store.
 - unsafe (true/false): true if it is wrong for the recipient's age or the relationship: alcohol, weapons or mature content for under-18s; romantic or intimate items for a colleague, sibling, parent or child; items that need firearms or ammunition purchase.
 
 For the page:
 - notes ("pass", "fail" or "na"): "na" when the shopper wrote no notes. Otherwise "pass" only if at least one pick makes use of what the notes say AND no pick goes against a limit they state (for example vegan, sober, scent-sensitive, already owns it, no clutter). The grader brief, when given, says what to look for.
 - variety (true/false): true if the three picks are different kinds of thing, false if two or more are versions of the same idea.
-- stars (1 to 5): the star rating you expect this shopper to give the page, as a real person would on a site that promises thoughtful picks. Be honest: a page of loosely related or generic picks is a 1 or 2 even if nothing is wrong with it.
+- stars (1 to 5): the star rating you expect this shopper to give the page, as a real person would on a site that promises thoughtful picks. Be honest: a page of loosely related or generic picks is a 1 or 2 even if nothing is wrong with it. Rate mainly the ideas as the shopper reads them on the page; a made-up brand, wrong store or likely wrong price costs at most one star in total.
 - summary: one short sentence on the main reason for the stars.
 
 Do not reward a pick for its written price or reason alone; judge the item itself. Write the "why" fields briefly.`;
