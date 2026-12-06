@@ -27,6 +27,10 @@ const ratelimit = redis
 
 const client = new Anthropic();
 
+// --- eval:begin --- Everything from here to eval:end is also loaded by the offline
+// quality eval (evals/finder/, scripts/study/run.mjs), so the eval can't drift from the site.
+// Keep it free of imports other than PHOTO_TYPES/PHOTO_TYPE_KEYS/ACTIVITIES/ACTIVITY_KEYS/fitsBudget/budgetMiss.
+
 // The LLM produces a ranked candidate pool and we show SHOWN_COUNT of them. When
 // experiences are possible the pool is larger: an experience is only shown once a
 // real listing has been checked for it, and a gift takes its slot when none passes.
@@ -60,7 +64,11 @@ For each gift provide:
 
 Handmade does not mean leather. Suggest a leather item only when the recipient's details point to leather in particular, and do not fall back on a personalized journal, bookmark or passport holder as the safe handmade pick. Let this person's own interests decide what the thing is and what it is made of.
 
-Make the gifts feel personal and considered. Only suggest an experience the recipient's age makes appropriate: nothing centred on alcohol for anyone under 18.`;
+Make the gifts feel personal and considered. Only suggest an experience the recipient's age makes appropriate: nothing centred on alcohol for anyone under 18.
+
+Avoid stock gifts that could go to almost anyone: tumblers and water bottles, mugs, personalized cutting boards, journals and notebooks, generic gift baskets, spa or bath sets, candles, socks, blankets, gift cards. Suggest one only when the recipient's details ask for it. Each pick should be something a person who shares this recipient's interest would recognise as a good choice, tied to a specific interest or detail you were given.
+
+When the request has additional context, the shopper typed it about this one person, so it outranks the ticked interests. At least two of your top three picks must make direct use of it, and none may go against it (an item they already own, a material or substance they avoid, a size of gift they said would not fit their life).`;
 
 const GIFT_SCHEMA = {
   type: "object",
@@ -151,6 +159,34 @@ function pickProducts(ranked: number[], price: (i: number) => string, budget: st
   return [...fitting, ...nearest.slice(0, least - fitting.length)];
 }
 
+type SearchInput = {
+  relationship: string;
+  ageRange: string;
+  occasion: string;
+  interests: string[];
+  freetext: string;
+  budget: string;
+  exclude: string[];
+};
+
+// The user message for one model call.
+function buildUserMessage(input: SearchInput, mix: { count: number; instruction: string }): string {
+  const { relationship, ageRange, occasion, interests, freetext, budget, exclude } = input;
+  const budgetLabel = BUDGET_LABELS[budget] ?? budget;
+  return `Recommend ${mix.count} gift ideas, ranked best fit first, for:
+- Recipient: ${relationship}, age range ${ageRange}
+- Occasion: ${occasion}
+- Interests: ${interests.join(", ")}
+- Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
+
+${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}`;
+}
+
+// Too little left to make a page: fewer than SHOWN_COUNT ideas or under MIN_SHOWN products.
+const tooThin = (ideas: Candidate[]) =>
+  ideas.length < SHOWN_COUNT || ideas.filter((g) => g.type === "product" && g.store !== "viator").length < MIN_SHOWN;
+// --- eval:end ---
+
 // Where experiences can be looked up, or why they can't, in words for the shopper.
 function experiencePlace(city: string, giftPreference: string): { destination: Destination } | { notice: string } | null {
   if (!experiencesEnabled()) return { notice: "Experiences aren't available right now, so here are gifts." };
@@ -211,8 +247,6 @@ export async function POST(request: Request) {
     const runId = isValidRunId(body.runId) ? body.runId : null;
     const isInternal = body.isInternal === true;
 
-    const budgetLabel = BUDGET_LABELS[budget] ?? budget;
-    const interestList = interests.join(", ");
 
     const wantsExperiences = giftPreference !== "gifts";
     const city = typeof body.recipientCity === "string" ? body.recipientCity.trim().slice(0, 60) : "";
@@ -253,13 +287,7 @@ export async function POST(request: Request) {
         messages: [
           {
             role: "user",
-            content: `Recommend ${mix.count} gift ideas, ranked best fit first, for:
-- Recipient: ${relationship}, age range ${ageRange}
-- Occasion: ${occasion}
-- Interests: ${interestList}
-- Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
-
-${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}`,
+            content: buildUserMessage({ relationship, ageRange, occasion, interests, freetext, budget, exclude }, mix),
           },
         ],
       });
@@ -274,8 +302,6 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
     };
 
     // Ask once more only when too little is left to make a page.
-    const tooThin = (ideas: Candidate[]) =>
-      ideas.length < SHOWN_COUNT || ideas.filter((g) => g.type === "product" && g.store !== "viator").length < MIN_SHOWN;
     let answer = await askForIdeas();
     let unfinished = answer.unfinished;
     const retried = tooThin(answer.usable);
