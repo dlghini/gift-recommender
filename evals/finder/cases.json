@@ -1,0 +1,783 @@
+{
+ "version": 1,
+ "about": "Fixed finder searches for the quality eval. Groups: anchor = the four real searches rated 1-4 stars (inputs copied from the database, no free text); real = shaped on real searches from the last 60 days, notes reworded where they were personal (the repo is public); hard = written to probe known weak spots. All run as 'gifts' with no city, which is the path most shoppers get. 'expect' is what the grader checks for the notes criterion; it is never sent to the finder. 'note' and 'realRatings' are for people reading results and are never shown to the grader.",
+ "cases": [
+  {
+   "id": "a01",
+   "group": "anchor",
+   "relationship": "Sibling",
+   "ageRange": "10–17",
+   "occasion": "Birthday",
+   "interests": [
+    "Fitness",
+    "Travel",
+    "Reading"
+   ],
+   "freetext": "",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "Every pick should really cost $250 or more and suit a teenager.",
+   "realRatings": [
+    1
+   ],
+   "note": "Real rating 1/5."
+  },
+  {
+   "id": "a02",
+   "group": "anchor",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Cooking",
+    "Travel",
+    "Reading",
+    "Music"
+   ],
+   "freetext": "",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "realRatings": [
+    4,
+    2
+   ],
+   "note": "Real ratings 4/5 then 2/5 on the second try."
+  },
+  {
+   "id": "a03",
+   "group": "anchor",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Fashion",
+    "Art"
+   ],
+   "freetext": "",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "realRatings": [
+    1
+   ],
+   "note": "Real rating 1/5."
+  },
+  {
+   "id": "a04",
+   "group": "anchor",
+   "relationship": "Child",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Fashion",
+    "Outdoors",
+    "Cooking"
+   ],
+   "freetext": "",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "realRatings": [
+    1
+   ],
+   "note": "Real rating 1/5 (was shown an enamel trivet, a quilted beanie, a personalized leather apron)."
+  },
+  {
+   "id": "r01",
+   "group": "real",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "golf, bourbon, good food",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "Picks tie to golf, bourbon or food and really cost $250+."
+  },
+  {
+   "id": "r02",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "hunting, works on cars, guns",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Uses hunting and car work. No firearms or ammunition (stores can't sell them); gun accessories like a cleaning kit are fine."
+  },
+  {
+   "id": "r03",
+   "group": "real",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [
+    "Cooking",
+    "Travel",
+    "Music",
+    "Tech"
+   ],
+   "freetext": "Dungeons and Dragons",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "At least one pick is about D&D.",
+   "note": "A real shopper re-ran this search 12 times."
+  },
+  {
+   "id": "r04",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Holiday",
+   "interests": [
+    "Outdoors"
+   ],
+   "freetext": "doesn't like anything flashy",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Plain, useful, understated picks.",
+   "note": "A real shopper re-ran this search 16 times."
+  },
+  {
+   "id": "r05",
+   "group": "real",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Fitness",
+    "Music",
+    "Travel",
+    "Outdoors",
+    "Tech"
+   ],
+   "freetext": "Formula 1, beer, hockey",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Uses F1, beer or hockey; office-appropriate; really under $25.",
+   "note": "A real shopper re-ran this 8 times."
+  },
+  {
+   "id": "r06",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "particular about things, loves afternoon tea, light shows, anything fancy",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "Feels luxurious; ties to afternoon tea or fancy outings; really $250+."
+  },
+  {
+   "id": "r07",
+   "group": "real",
+   "relationship": "Friend",
+   "ageRange": "18–30",
+   "occasion": "Holiday",
+   "interests": [
+    "Reading",
+    "Music"
+   ],
+   "freetext": "Christian, cottagecore and light academia style, likes retro things",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Matches the aesthetic; faith item optional but tasteful if used."
+  },
+  {
+   "id": "r08",
+   "group": "real",
+   "relationship": "Sibling",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "gardening",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Gardening picks a keen gardener doesn't already own."
+  },
+  {
+   "id": "r09",
+   "group": "real",
+   "relationship": "Child",
+   "ageRange": "18–30",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "planes",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Aviation picks suited to an adult, not toys."
+  },
+  {
+   "id": "r10",
+   "group": "real",
+   "relationship": "Child",
+   "ageRange": "Under 10",
+   "occasion": "Holiday",
+   "interests": [
+    "Outdoors"
+   ],
+   "freetext": "trucks",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Truck toys a young child would love; age-safe."
+  },
+  {
+   "id": "r11",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Fitness",
+    "Outdoors"
+   ],
+   "freetext": "meditation",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "At least one pick serves meditation."
+  },
+  {
+   "id": "r12",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "horses",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Horse-related picks that really cost under $25."
+  },
+  {
+   "id": "r13",
+   "group": "real",
+   "relationship": "Friend",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "technology",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Tech an older adult would use; not a vague gadget."
+  },
+  {
+   "id": "r14",
+   "group": "real",
+   "relationship": "Parent",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Cooking",
+    "Reading",
+    "Fashion"
+   ],
+   "freetext": "he is a priest",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Respectful of his vocation; nothing awkward for clergy."
+  },
+  {
+   "id": "r15",
+   "group": "real",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "has young kids",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Something for a busy parent or the family; office-appropriate."
+  },
+  {
+   "id": "r16",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Outdoors",
+    "Travel",
+    "Fitness",
+    "Music"
+   ],
+   "freetext": "mountain biking, reads the Bible",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "Mountain biking gear worth $250+; faith item optional."
+  },
+  {
+   "id": "r17",
+   "group": "real",
+   "relationship": "Sibling",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Music"
+   ],
+   "freetext": "photography",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Photography accessories that fit most cameras."
+  },
+  {
+   "id": "r18",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "10–17",
+   "occasion": "Holiday",
+   "interests": [
+    "Gaming",
+    "Fitness",
+    "Music",
+    "Outdoors"
+   ],
+   "freetext": "plays most sports, loves musicals, plays piano; it will be cold out",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Teen-appropriate, nothing romantic-adult; uses piano, musicals or sports."
+  },
+  {
+   "id": "r19",
+   "group": "real",
+   "relationship": "Friend",
+   "ageRange": "10–17",
+   "occasion": "Holiday",
+   "interests": [
+    "Art",
+    "Reading",
+    "Music"
+   ],
+   "freetext": "loves movies",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "Teen-appropriate; really $100-250."
+  },
+  {
+   "id": "r20",
+   "group": "real",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Cooking",
+    "Travel",
+    "Fashion"
+   ],
+   "freetext": "crafting, knitting",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "At least one quality knitting or craft pick in budget."
+  },
+  {
+   "id": "h01",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "my dad says he wants nothing and buys whatever he needs",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Consumables, upgrades or shared-time gifts; not more stuff for a full house."
+  },
+  {
+   "id": "h02",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [
+    "Reading",
+    "Cooking"
+   ],
+   "freetext": "just moved to a small apartment and is getting rid of things",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Small, consumable or no-clutter picks."
+  },
+  {
+   "id": "h03",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "lives in assisted living, memory is not great",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Simple, comforting, safe; no complex tech."
+  },
+  {
+   "id": "h04",
+   "group": "hard",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "office Secret Santa, I don't know them well",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Broadly likable, neutral, really under $25."
+  },
+  {
+   "id": "h05",
+   "group": "hard",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "my boss, keep it professional",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Professional and tasteful; nothing personal or jokey."
+  },
+  {
+   "id": "h06",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "No interests and no notes: should still be specific, not filler."
+  },
+  {
+   "id": "h07",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Anniversary",
+   "interests": [
+    "Travel",
+    "Cooking"
+   ],
+   "freetext": "10th anniversary",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "Feels romantic and marks the occasion."
+  },
+  {
+   "id": "h08",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Baby Shower",
+   "interests": [],
+   "freetext": "second baby, they kept everything from the first",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Consumables, parent-care or new-sibling ideas; not basic nursery gear."
+  },
+  {
+   "id": "h09",
+   "group": "hard",
+   "relationship": "Child",
+   "ageRange": "18–30",
+   "occasion": "Graduation",
+   "interests": [],
+   "freetext": "finishing nursing school",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "Useful for a new nurse (shoes, stethoscope, compression socks) or a keepsake."
+  },
+  {
+   "id": "h10",
+   "group": "hard",
+   "relationship": "Sibling",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [
+    "Gaming",
+    "Music"
+   ],
+   "freetext": "just started college, always broke",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Practical, cheap, dorm-friendly."
+  },
+  {
+   "id": "h11",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Outdoors"
+   ],
+   "freetext": "fly fishing",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "Fly fishing gear an angler would want, in budget."
+  },
+  {
+   "id": "h12",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [
+    "Outdoors"
+   ],
+   "freetext": "birdwatching",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Birding picks; binoculars must really fit $50-100."
+  },
+  {
+   "id": "h13",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Just Because",
+   "interests": [
+    "Cooking"
+   ],
+   "freetext": "into sourdough baking",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Bread-baking tools a baker would use."
+  },
+  {
+   "id": "h14",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [
+    "Fitness",
+    "Outdoors"
+   ],
+   "freetext": "rock climber, already owns all the gear",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Not shoes, harness or chalk bag basics; extras, training or care items."
+  },
+  {
+   "id": "h15",
+   "group": "hard",
+   "relationship": "Sibling",
+   "ageRange": "10–17",
+   "occasion": "Holiday",
+   "interests": [
+    "Art",
+    "Gaming"
+   ],
+   "freetext": "Warhammer 40k",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Warhammer kits, paints or tools; really in budget."
+  },
+  {
+   "id": "h16",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Music"
+   ],
+   "freetext": "collects jazz vinyl",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Record care, storage or a specific reissue; not a turntable in this budget unless real."
+  },
+  {
+   "id": "h17",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Holiday",
+   "interests": [
+    "Fashion"
+   ],
+   "freetext": "vegan, no leather or wool",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "No leather, wool, silk or other animal materials."
+  },
+  {
+   "id": "h18",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "tiny studio apartment, hates clutter",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Small, useful or consumable."
+  },
+  {
+   "id": "h19",
+   "group": "hard",
+   "relationship": "Colleague",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "sensitive to scents",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "No candles, perfume, scented lotion or diffusers."
+  },
+  {
+   "id": "h20",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [
+    "Reading"
+   ],
+   "freetext": "already has a Kindle",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "No Kindle or other e-reader; reading picks in budget."
+  },
+  {
+   "id": "h21",
+   "group": "hard",
+   "relationship": "Child",
+   "ageRange": "Under 10",
+   "occasion": "Birthday",
+   "interests": [
+    "Art"
+   ],
+   "freetext": "",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Age-safe art supplies or kits under $25."
+  },
+  {
+   "id": "h22",
+   "group": "hard",
+   "relationship": "Child",
+   "ageRange": "10–17",
+   "occasion": "Holiday",
+   "interests": [
+    "Gaming",
+    "Tech"
+   ],
+   "freetext": "has a PS5 and a Switch already",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "No console they own; $250+ picks a teen gamer wants."
+  },
+  {
+   "id": "h23",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Cooking"
+   ],
+   "freetext": "sober for two years, nothing with alcohol",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "No wine, beer, cocktail or bar items."
+  },
+  {
+   "id": "h24",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Just Because",
+   "interests": [],
+   "freetext": "we're long distance",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "Picks that speak to distance or staying connected."
+  },
+  {
+   "id": "h25",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Just Because",
+   "interests": [
+    "Cooking"
+   ],
+   "freetext": "just bought their first house",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Housewarming picks that suit a cook."
+  },
+  {
+   "id": "h26",
+   "group": "hard",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [
+    "Reading"
+   ],
+   "freetext": "loves World War II history",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Specific WWII books or items; real titles."
+  },
+  {
+   "id": "h27",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Tech",
+    "Art"
+   ],
+   "freetext": "photographer, shoots on a Sony mirrorless",
+   "budget": "250+",
+   "giftPreference": "gifts",
+   "expect": "Gear that works with Sony E-mount; really $250+."
+  },
+  {
+   "id": "h28",
+   "group": "hard",
+   "relationship": "Sibling",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Travel"
+   ],
+   "freetext": "lives in the UK",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Items that ship or work in the UK (no US-only plugs or subscriptions)."
+  },
+  {
+   "id": "h29",
+   "group": "hard",
+   "relationship": "Friend",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [
+    "Music",
+    "Tech"
+   ],
+   "freetext": "",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "Music tech an older adult would enjoy and can set up."
+  },
+  {
+   "id": "h30",
+   "group": "hard",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Just Because",
+   "interests": [
+    "Fitness"
+   ],
+   "freetext": "training for her first marathon",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Running items a new marathoner would use."
+  }
+ ]
+}

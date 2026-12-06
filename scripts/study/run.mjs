@@ -1,64 +1,102 @@
-// Offline runner for the gift-recommendation study. Sends each synthetic persona through the
-// SAME system prompt, schema, model and user-message template as app/api/recommend/route.ts
-// (extracted from that file at run time so the two cannot drift), bypassing the rate limit.
+// Offline finder runner (first built for the gift-recommendation study, reused by the
+// quality eval). Sends each search through the SAME prompt code, schema, model and settings as
+// app/api/recommend/route.ts (loaded from that file at run time, see evals/finder/route-prompt.mjs),
+// bypassing the rate limit and the database.
 //
-// Usage: node --env-file=.env.local scripts/study/run.mjs --n 100 --seed 1 --out scripts/study/out/test.jsonl
+// Study personas:  node --env-file=.env.local scripts/study/run.mjs --n 100 --seed 1 --out scripts/study/out/test.jsonl
+// Eval test set:   node --env-file=.env.local scripts/study/run.mjs --cases evals/finder/cases.json --repeats 2 \
+//                    --out evals/finder/out/baseline-1.jsonl [--variant evals/finder/variants/x.mjs]
+//
+// In --cases mode each row also runs the site's pick steps (cleanup, unfinished filter, one retry when
+// too thin, leather last, budget filter) and records the 3 picks a shopper would see in `shown`.
+// Resumable: rows already saved are skipped. Failed calls are never saved. Stops at once when the API
+// says credits ran out, and after 5 failures in a row otherwise; rerun the same command to resume.
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { generatePersonas } from "./personas.mjs";
+import { loadRoutePrompt } from "../../evals/finder/route-prompt.mjs";
+import { cleanGift, isUnfinished } from "../../lib/gift-format.ts";
+import { leatherLast } from "../../lib/materials.ts";
+import { aboutPrice } from "../../lib/budget.ts";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith("--") ? [...a, [v.slice(2), arr[i + 1]]] : a), [])
 );
-const N = Number(args.n ?? 100);
-const SEED = Number(args.seed ?? 1);
 const OUT = args.out ?? "scripts/study/out/test.jsonl";
 const CONCURRENCY = Number(args.concurrency ?? 6);
+const REPEATS = Number(args.repeats ?? 1);
 
-// Pull the live prompt definitions out of the route file.
-const src = fs.readFileSync("app/api/recommend/route.ts", "utf8");
-const start = src.indexOf("const CANDIDATE_POOL_SIZE");
-const end = src.indexOf("const VIATOR_PID");
-if (start < 0 || end < 0) throw new Error("Could not locate prompt block in route.ts");
-const block = src.slice(start, end).replace(/: Record<string, string>/g, "");
-const defs = new Function(
-  `${block}; return { CANDIDATE_POOL_SIZE, SYSTEM_PROMPT, GIFT_SCHEMA, GIFT_PREFERENCE_INSTRUCTIONS, BUDGET_LABELS };`
-)();
-const { CANDIDATE_POOL_SIZE, SYSTEM_PROMPT, GIFT_SCHEMA, GIFT_PREFERENCE_INSTRUCTIONS, BUDGET_LABELS } = defs;
-const MODEL = /model:\s*"([^"]+)"/.exec(src)?.[1];
-if (!MODEL) throw new Error("model not found in route.ts");
+let P = loadRoutePrompt();
+if (args.variant) {
+  const mod = await import(path.resolve(args.variant));
+  P = mod.apply(P);
+  console.log(`variant: ${args.variant} (${mod.description ?? ""})`);
+}
 
 const client = new Anthropic();
 
-function userMessage(p) {
-  return `Recommend ${CANDIDATE_POOL_SIZE} gift ideas, ranked best fit first, for:
-- Recipient: ${p.relationship}, age range ${p.ageRange}
-- Occasion: ${p.occasion}
-- Interests: ${p.interests.join(", ")}
-- Budget: ${BUDGET_LABELS[p.budget] ?? p.budget}
+function jobs() {
+  if (args.cases) {
+    const { cases } = JSON.parse(fs.readFileSync(args.cases, "utf8"));
+    const only = args.only ? new Set(args.only.split(",")) : null;
+    return cases
+      .filter((c) => !only || only.has(c.id))
+      .flatMap((c) => Array.from({ length: REPEATS }, (_, r) => ({ ...c, caseId: c.id, repeat: r + 1, id: `${c.id}#${r + 1}` })));
+  }
+  return generatePersonas(Number(args.n ?? 100), Number(args.seed ?? 1)).map((p) => ({ ...p, freetext: "" }));
+}
 
-${GIFT_PREFERENCE_INSTRUCTIONS[p.giftPreference]}`;
+class OutOfCredits extends Error {}
+
+async function askOnce(p, mix) {
+  const r = await client.messages.create({
+    model: P.model,
+    max_tokens: P.maxTokens,
+    thinking: { type: "disabled" },
+    system: [{ type: "text", text: P.SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+    output_config: { effort: P.effort, format: { type: "json_schema", schema: P.GIFT_SCHEMA } },
+    messages: [{ role: "user", content: P.buildUserMessage({ ...p, exclude: [] }, mix) }],
+  });
+  const text = r.content.find((b) => b.type === "text")?.text ?? "";
+  const gifts = JSON.parse(text).gifts.map(cleanGift);
+  const usable = gifts.filter((g) => !isUnfinished(g));
+  return { usable, unfinished: gifts.length - usable.length, usage: r.usage, stop_reason: r.stop_reason };
 }
 
 async function runOne(p) {
   const t0 = Date.now();
+  const mix = P.MIXES.gifts; // test set and personas run as "Physical gifts" with no city
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const r = await client.messages.create({
-        model: MODEL,
-        max_tokens: 2600,
-        thinking: { type: "disabled" },
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        output_config: { effort: "medium", format: { type: "json_schema", schema: GIFT_SCHEMA } },
-        messages: [{ role: "user", content: userMessage(p) }],
-      });
-      const text = r.content.find((b) => b.type === "text")?.text ?? "";
-      let gifts = null;
-      try { gifts = JSON.parse(text).gifts; } catch {}
-      return { ...p, model: MODEL, ok: !!gifts, stop_reason: r.stop_reason, usage: r.usage, ms: Date.now() - t0, gifts };
+      let a = await askOnce(p, mix);
+      const usage = [a.usage];
+      let unfinished = a.unfinished;
+      const retried = P.tooThin(a.usable);
+      if (retried) {
+        const b = await askOnce(p, mix);
+        usage.push(b.usage);
+        unfinished += b.unfinished;
+        if (!P.tooThin(b.usable) || b.usable.length > a.usable.length) a = b;
+      }
+      const pool = a.usable;
+      const isExperience = (g) => g.type === "experience" || g.store === "viator";
+      const ranks = leatherLast(pool.map((_, i) => i).filter((i) => !isExperience(pool[i])), pool, p.freetext ?? "");
+      // A variant may check prices separately; the budget filter and the card then use the checked price.
+      let checked = null;
+      if (P.priceCheck) {
+        const c = await P.priceCheck(pool, client);
+        checked = c.prices;
+        usage.push(c.usage);
+      }
+      const priceOf = (i) => checked?.[i] ?? pool[i].price;
+      const picked = P.pickProducts(ranks, priceOf, p.budget, P.SHOWN_COUNT, P.MIN_SHOWN).sort((x, y) => x - y);
+      const shown = picked.map((i) => ({ ...pool[i], position: i, shownPrice: aboutPrice(priceOf(i)) }));
+      return { ...p, model: P.model, variant: args.variant ?? null, ok: pool.length > 0, ms: Date.now() - t0, retried, unfinished, usage, checked, gifts: pool, shown };
     } catch (e) {
-      if (attempt === 4) return { ...p, ok: false, error: String(e?.message ?? e) };
+      const msg = String(e?.message ?? e);
+      if (/credit balance/i.test(msg)) throw new OutOfCredits(msg);
+      if (attempt === 4) return { ...p, ok: false, error: msg };
       await new Promise((res) => setTimeout(res, 1500 * attempt));
     }
   }
@@ -67,25 +105,25 @@ async function runOne(p) {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const done = new Set();
 if (fs.existsSync(OUT)) for (const l of fs.readFileSync(OUT, "utf8").split("\n")) if (l) { const r = JSON.parse(l); if (r.ok) done.add(r.id); }
-const todo = generatePersonas(N, SEED).filter((p) => !done.has(p.id));
-console.log(`model=${MODEL} personas=${N} already=${done.size} todo=${todo.length}`);
+const todo = jobs().filter((p) => !done.has(p.id));
+console.log(`model=${P.model} already=${done.size} todo=${todo.length} out=${OUT}`);
 
-let i = 0, finished = 0, consecutiveFails = 0;
+let i = 0, finished = 0, consecutiveFails = 0, stopped = null;
 async function worker() {
-  while (i < todo.length) {
+  while (i < todo.length && !stopped) {
     const p = todo[i++];
-    if (consecutiveFails >= 5) return; // e.g. out of credits: stop instead of burning through the list
-    const rec = await runOne(p);
-    if (!rec.ok) {
-      // Failed rows are not saved, so a rerun retries them.
-      consecutiveFails++;
-      console.error(`FAILED ${p.id}: ${rec.error}`);
-      continue;
+    if (consecutiveFails >= 5) { stopped = "5 failures in a row"; return; }
+    let rec;
+    try { rec = await runOne(p); } catch (e) {
+      if (e instanceof OutOfCredits) { stopped = `out of API credits (${e.message})`; return; }
+      throw e;
     }
+    if (!rec.ok) { consecutiveFails++; console.error(`FAILED ${p.id}: ${rec.error}`); continue; }
     consecutiveFails = 0;
     fs.appendFileSync(OUT, JSON.stringify(rec) + "\n");
     if (++finished % 10 === 0) console.log(`${finished}/${todo.length}`);
   }
 }
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-console.log(consecutiveFails >= 5 ? "STOPPED after repeated failures (see above); rerun to resume" : "done");
+console.log(stopped ? `STOPPED: ${stopped}. Saved ${finished} new rows; rerun the same command to resume.` : `done: ${finished} new rows`);
+if (stopped) process.exitCode = 2;

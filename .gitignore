@@ -43,3 +43,6 @@ next-env.d.ts
 
 # 10K study raw output
 /scripts/study/out/
+
+# finder eval raw output
+/evals/finder/out/
