@@ -72,12 +72,20 @@ async function runOne(p) {
       let a = await askOnce(p, mix);
       const usage = [a.usage];
       let unfinished = a.unfinished;
-      const retried = P.tooThin(a.usable);
+      // Same rule as the route's tooThin, but from P so a variant's SHOWN_COUNT/MIN_SHOWN count.
+      const tooThin = (ideas) =>
+        ideas.length < P.SHOWN_COUNT || ideas.filter((g) => g.type === "product" && g.store !== "viator").length < P.MIN_SHOWN;
+      const retried = tooThin(a.usable);
       if (retried) {
-        const b = await askOnce(p, mix);
-        usage.push(b.usage);
-        unfinished += b.unfinished;
-        if (!P.tooThin(b.usable) || b.usable.length > a.usable.length) a = b;
+        try {
+          const b = await askOnce(p, mix);
+          usage.push(b.usage);
+          unfinished += b.unfinished;
+          if (!tooThin(b.usable) || b.usable.length > a.usable.length) a = b;
+        } catch (e) {
+          // Like the route: a failed retry keeps the first answer (out of credits still stops the run).
+          if (/credit balance/i.test(String(e?.message ?? e))) throw e;
+        }
       }
       const pool = a.usable;
       const isExperience = (g) => g.type === "experience" || g.store === "viator";

@@ -1104,7 +1104,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - llms.txt does not name the city (not public on the site). Keep it free of "AI" wording.
 - Judge: revisit at the 1/5 AI-answers read; drop at the 3/5 GEO gate if nothing changed.
 
-### Phase 107: Finder quality eval + first prompt win (2026-12-06) — branch `eval/finder-quality`, NOT pushed
+### Phase 107: Finder quality eval + first prompt win (2026-12-06) — branch `eval/finder-quality`, PR #102 open (not merged)
 - Why: first 5 real ratings averaged 1.8/5. Needed a way to test finder changes before shoppers see them.
 - `evals/finder/`: `cases.json` (54 fixed searches: 4 real rated anchors, 20 shaped on real searches with personal notes reworded because the repo is public, 30 hard cases), `RUBRIC.md` (approved by Daniel 12/6), `RESULTS.md`, `run.sh <name> [variant]` (generate + grade + score, resumable, stops cleanly when credits run out), `grade.mjs` (claude-opus-5-5 grader + budget-blind price estimate, cache in out/prices.json), `score.mjs`, `variants/`. Raw output in `evals/finder/out/` (gitignored). About $2.60 and 6 min per run.
 - `scripts/study/run.mjs` reused and fixed (its prompt extraction had broken). It now loads the prompt code between `// --- eval:begin ---` and `// --- eval:end ---` in `app/api/recommend/route.ts` via `evals/finder/route-prompt.mjs`. Keep that block import-free apart from the names listed in its comment. The route's user message moved into `buildUserMessage()` and `tooThin` moved into the block (no behavior change).
@@ -1112,4 +1112,4 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Finding: only ~58% of shown picks really cost what the budget says (independent estimate), although 100% of written prices fit. The finder bends written prices; the budget filter trusts them; the Amazon link price filter (Phase 104) shows in-band items that aren't the named one. A cheap budget-blind price check (Haiku) raised real fit to 80-84% but lowered stars and added 5s; not shipped. Real price data is the fix.
 - Grader caveat: real 1-star anchors get ~2.9 predicted stars vs 3.1 overall (compressed). Daniel's 10-page hand check not yet done.
 - Gate after release: next 10 real ratings average 3+ (same gate as Phase 99).
-- API credits ran out during round 2 grading (V5 107/108 graded, V6 83/108). Spend about $23 of $45 approved.
+- Confirmed from route.ts after merge into the branch: 3.31 stars (variant 3.28). /code-review on PR #102: 5 nits fixed in the eval scripts; grader wording, .mjs vs TypeScript, and the pre-existing missing-`exclude` 500 left as they are. Spend about $26 of $45 approved.

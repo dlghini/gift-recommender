@@ -22,19 +22,21 @@ Noise: the two identical baseline runs differ by 0.05 stars and up to 4.6 points
 
 ## Round 2: building on V2
 
-| | baseline (avg of 2) | V2 | V5 = V2 + V1 | V6 = V2 + price check, always 3 cards |
-|---|---|---|---|---|
-| Predicted stars | 3.10 | 3.19 | **3.28** | 2.94 (83 of 108 graded) |
-| C1 real budget fit % | 57.8 | 57.8 | 58.9 | 79.5 |
-| C2 fits the person % | 74.4 | 78.1 | 78.2 | 70.9 |
-| C3 notes pass % | 88.9 | 87.2 | **96.8** | 84.9 |
-| C4 specific % | 70.9 | 81.4 | **79.8** | 73.5 |
-| C5 real + findable % | 85.9 | 83.5 | 86.3 | 88.0 |
-| C6 variety % | 89.4 | 91.7 | 89.7 | 84.3 |
-| C7 unsafe picks | 0 | 0 | 0 | 0 |
-| Median time (s) | 8.0 | 8.0 | 8.3 | 13.0 |
+| | baseline (avg of 2) | V2 | V5 = V2 + V1 | **V5 run from route.ts** | V6 = V2 + price check, always 3 cards |
+|---|---|---|---|---|---|
+| Predicted stars | 3.10 | 3.19 | 3.28 | **3.31** | 3.01 |
+| C1 real budget fit % | 57.8 | 57.8 | 59.0 | 56.2 | 82.1 |
+| C2 fits the person % | 74.4 | 78.1 | 78.4 | 77.5 | 72.7 |
+| C3 notes pass % | 88.9 | 87.2 | 95.7 | 94.7 | 86.2 |
+| C4 specific % | 70.9 | 81.4 | 79.9 | 80.2 | 74.7 |
+| C5 real + findable % | 85.9 | 83.5 | 86.4 | 88.0 | 87.7 |
+| C6 variety % | 89.4 | 91.7 | 89.8 | 90.7 | 84.3 |
+| C7 unsafe picks | 0 | 0 | 0 | 0 | 0 |
+| Median time (s) | 8.0 | 8.0 | 8.3 | 8.4 | 13.0 |
 
-V5 was graded on 107 of 108 pages, because API credits ran out during the round 2 grading. Rerun `node --no-warnings --env-file=.env.local evals/finder/grade.mjs evals/finder/out/<run>.jsonl` to finish.
+All 108 pages graded in every run (the pages left ungraded when credits ran out were finished later). The "run from route.ts" column is the prompt as merged, run straight from the route file: it matches the variant run, so the change behaves the same in the site's code.
+
+By store (baseline, independent price estimate): Amazon picks 58% really in budget (132 above, 77 below, of 494), Etsy 64% (36 above, 19 below, of 151). This eval does not include the live Etsy listing lookup, which shows a real in-budget listing price on about half of Etsy cards.
 
 ## What we found
 
@@ -45,16 +47,17 @@ V5 was graded on 107 of 108 pages, because API credits ran out during the round 
 
 | Rank | Change | Result | Verdict |
 |---|---|---|---|
-| 1 | **V5: no stock gifts + notes first** (two prompt paragraphs) | Stars 3.10 -> 3.28; notes 89 -> 97%; specific 71 -> 80%; no criterion worse beyond noise; +0.3s | **Keep.** In `route.ts` on branch `eval/finder-quality`, not pushed |
+| 1 | **V5: no stock gifts + notes first** (two prompt paragraphs) | Stars 3.10 -> 3.28 (3.31 when run from route.ts); notes 89 -> 95-96%; specific 71 -> 80%; no criterion worse beyond noise; +0.3s | **Keep.** In `route.ts` on branch `eval/finder-quality`, not pushed |
 | 2 | V2: no stock gifts alone | Stars 3.19; specific 71 -> 81% | Kept, as part of V5 |
 | 3 | V1: notes first alone | Notes 89 -> 96%, stars flat (+0.04) | Kept, as part of V5 (it adds +0.09 on top of V2) |
-| 4 | V4/V6: budget-blind price check (Haiku) drives the filter | Real budget fit 58 -> 80-84%, but stars fall (2.56 with 2-card pages, 2.94 with 3), time +5s; the cheap checker often agrees with the bent price; asking for 6 ideas lowers quality | **Not yet.** Needs real prices instead of a third guess |
+| 4 | V4/V6: budget-blind price check (Haiku) drives the filter | Real budget fit 58 -> 82-84%, but stars fall (2.56 with 2-card pages, 3.01 with 3), time +5s; the cheap checker often agrees with the bent price; asking for 6 ideas lowers quality | **Not yet.** Needs real prices instead of a third guess |
 | 5 | V3: brand kept in search text | Stars 3.03, notes 83% | Drop |
 
 ## Next to try (needs API credits)
 
-- Rerun V5 straight from the route file (`sh evals/finder/run.sh v5-in-route`) to confirm the merged prompt scores like the variant.
 - Price fix with real data: Amazon Creators API prices once the account is eligible (still AssociateNotEligible on 12/6), Rakuten prices for Etsy cards (already fetched for listings).
 - Price check with a stronger model on a pool of 4 (no extra ideas), to separate the price effect from the pool-size effect.
 
-Spend so far: about $23 of the $45 approved.
+- Etsy cards: run the budget filter on the listing price whenever a listing arrives.
+
+Spend so far: about $26 of the $45 approved.

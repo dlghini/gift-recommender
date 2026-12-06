@@ -22,10 +22,13 @@ export function loadRoutePrompt(routePath = "app/api/recommend/route.ts") {
     `${js}\nreturn { ${names.join(", ")} };`
   )(PHOTO_TYPES, PHOTO_TYPE_KEYS, ACTIVITIES, ACTIVITY_KEYS, fitsBudget, budgetMiss);
 
-  // The model call's settings, read from the same file.
-  const model = /model:\s*"([^"]+)"/.exec(src)?.[1];
-  const maxTokens = Number(/max_tokens:\s*(\d+)/.exec(src)?.[1]);
-  const effort = /effort:\s*"([^"]+)"/.exec(src)?.[1];
+  // The finder call's settings, read from the askForIdeas call in the same file.
+  const callAt = src.indexOf("const askForIdeas");
+  if (callAt < 0) throw new Error("askForIdeas not found in route.ts");
+  const call = src.slice(callAt, src.indexOf("messages:", callAt));
+  const model = /model:\s*"([^"]+)"/.exec(call)?.[1];
+  const maxTokens = Number(/max_tokens:\s*(\d+)/.exec(call)?.[1]);
+  const effort = /effort:\s*"([^"]+)"/.exec(call)?.[1];
   if (!model || !maxTokens || !effort) throw new Error("model settings not found in route.ts");
   return { ...defs, model, maxTokens, effort };
 }

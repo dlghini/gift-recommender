@@ -130,7 +130,8 @@ try {
   const todo = rows.filter((r) => !done.has(r.id));
   console.log(`pages: ${done.size} graded, ${todo.length} to grade`);
   let i = 0, n = 0, fails = 0;
-  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+  // allSettled: when one worker stops the run, the others finish their in-flight page first.
+  const settled = await Promise.allSettled(Array.from({ length: CONCURRENCY }, async () => {
     while (i < todo.length) {
       const r = todo[i++];
       try {
@@ -146,6 +147,8 @@ try {
       }
     }
   }));
+  const failed = settled.find((s) => s.status === "rejected");
+  if (failed) throw failed.reason;
   console.log("grading done");
 } catch (e) {
   console.log(`STOPPED: ${e instanceof OutOfCredits ? "out of API credits" : e.message}. Rerun the same command to resume.`);
