@@ -7,7 +7,7 @@ import { ExternalLink, ChevronDown } from "lucide-react";
 import { DoodleIcon } from "@/components/doodle-icon";
 import { AffiliateDisclosure } from "@/components/affiliate-disclosure";
 import { cn } from "@/lib/utils";
-import { buildViatorSearchLink } from "@/lib/affiliate";
+import { buildAmazonUrl, buildViatorSearchLink } from "@/lib/affiliate";
 
 const RAKUTEN_ID = "wa9JRgUhXO8";
 const ETSY_MID = "54027";
@@ -68,7 +68,7 @@ function buildExampleUrl(gift: (typeof EXAMPLE_GIFTS)[number]): string {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery)}`;
     return `https://click.linksynergy.com/deeplink?id=${RAKUTEN_ID}&mid=${ETSY_MID}&murl=${encodeURIComponent(etsyUrl)}`;
   }
-  return `https://www.amazon.com/s?k=${encodeURIComponent(gift.searchQuery)}&tag=giftwhisper0e-20`;
+  return buildAmazonUrl("home", gift.searchQuery);
 }
 
 const TAG_EMOJI: Record<string, string> = {
