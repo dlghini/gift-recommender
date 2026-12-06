@@ -1005,7 +1005,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Gate: next 10 real ratings average 3+, else rework how picks are chosen.
 - Etsy via Rakuten Product Search (tested 12/5, nothing built): keys in `.env.local` (`RAKUTEN_*`); 40 real Etsy phrases, first in-budget result was the right kind of item on 27 of 34 shown (6 had none); search median 0.47s, p90 0.88s; 5 of 6 listing prices matched etsy.com to the cent. Terms check and a match step still to do before any build.
 
-### Phase 101: Less leather (2026-12-05) — branch `fix/etsy-leather`, not released (Phase 100, Etsy listings, is on `feature/etsy-listings`)
+### Phase 101: Less leather (2026-12-05) — branch `fix/etsy-leather`, LIVE (PR #98, squash e335158)
 - Problem: 46 of 144 Etsy picks shown to real shoppers since 11/1 were leather without being asked (32%; Amazon 1 of 413).
 - Prompt wording alone failed: mild wording left leather at about 34% of Etsy ideas; a flat ban made the model write "Leather-Free" into gift names.
 - Fix: one prompt paragraph ("Handmade does not mean leather") plus `lib/materials.ts`, which ranks leather ideas last unless the extra-details box asks for leather.
