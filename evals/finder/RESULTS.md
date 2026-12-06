@@ -47,7 +47,7 @@ By store (baseline, independent price estimate): Amazon picks 58% really in budg
 
 | Rank | Change | Result | Verdict |
 |---|---|---|---|
-| 1 | **V5: no stock gifts + notes first** (two prompt paragraphs) | Stars 3.10 -> 3.28 (3.31 when run from route.ts); notes 89 -> 95-96%; specific 71 -> 80%; no criterion worse beyond noise; +0.3s | **Keep.** In `route.ts` on branch `eval/finder-quality`, not pushed |
+| 1 | **V5: no stock gifts + notes first** (two prompt paragraphs) | Stars 3.10 -> 3.28 (3.31 when run from route.ts); notes 89 -> 95-96%; specific 71 -> 80%; no criterion worse beyond noise; +0.3s | **Kept. LIVE 12/6 (PR #102)** |
 | 2 | V2: no stock gifts alone | Stars 3.19; specific 71 -> 81% | Kept, as part of V5 |
 | 3 | V1: notes first alone | Notes 89 -> 96%, stars flat (+0.04) | Kept, as part of V5 (it adds +0.09 on top of V2) |
 | 4 | V4/V6: budget-blind price check (Haiku) drives the filter | Real budget fit 58 -> 82-84%, but stars fall (2.56 with 2-card pages, 3.01 with 3), time +5s; the cheap checker often agrees with the bent price; asking for 6 ideas lowers quality | **Not yet.** Needs real prices instead of a third guess |
@@ -60,4 +60,32 @@ By store (baseline, independent price estimate): Amazon picks 58% really in budg
 
 - Etsy cards: run the budget filter on the listing price whenever a listing arrives.
 
-Spend so far: about $26 of the $45 approved.
+## Hand check of the grader (12/6)
+
+Daniel graded 10 pages of the V5 run by hand. Agreement with the grader:
+
+| Question | Original grader | Reworded grader |
+|---|---|---|
+| Notes used, nothing against them (6 pages with notes) | 6 of 6 | 6 of 6 |
+| Variety | 8 of 10 | 8 of 10 |
+| Specific (per pick) | 23 of 30 | 23 of 30 |
+| Stars within 1 | 7 of 10 (avg 3.1 vs Daniel 4.0) | 8 of 10 (avg 3.4 vs 4.0) |
+
+The original grader marked picks "not specific" for made-up brands and wrong prices. The reword says to judge the idea only, and caps findability problems at one star. Specific stayed at 23 of 30, but the misses changed.
+
+Daniel answered the "specific" question as "is this a good pick?". Read that way, the grader never calls a pick bad when Daniel called it good, but it calls 5 of his 6 rejected picks "okay" (fit 1) rather than bad (fit 0). It also gives full marks (fit 2) to only 18 of the 30 picks, where Daniel liked 24. So it is softer on clearly bad picks and harsher on great ones, and its scores bunch toward the middle. Use them to compare versions, not as an absolute measure.
+
+The grader sits between Daniel (avg 4.0 on these pages) and real shoppers (avg 1.8 on the site so far), so it is not too harsh.
+
+The V5 win holds under the reworded grader (both baselines and V5 regraded, out/g2/):
+
+| | Baseline avg | V5 (route.ts) |
+|---|---|---|
+| Predicted stars | 3.25 | 3.42 |
+| Notes pass | 90.5% | 94.7% |
+| Specific | 75.4% | 84.3% |
+| Real budget fit | 57.8% | 56.2% |
+
+From here on, the reworded grader is the one to use. Old runs graded with the original wording are not comparable to new ones without a regrade (about $1.70 a run).
+
+Spend so far: about $31 of the $45 approved.
