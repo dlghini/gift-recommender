@@ -1,0 +1,34 @@
+{
+  "gifts": [
+    {
+      "name": "Cast iron skillet set",
+      "price": "$60",
+      "rationale": "A pan they will use every week and pass down one day.",
+      "tags": ["Cooking", "Practical"],
+      "affiliateUrl": "",
+      "type": "product",
+      "store": "amazon",
+      "searchQuery": "cast iron skillet set"
+    },
+    {
+      "name": "Hand-stamped measuring spoons",
+      "price": "$48",
+      "rationale": "A small handmade piece for the kitchen drawer.",
+      "tags": ["Cooking", "Handmade"],
+      "affiliateUrl": "",
+      "type": "product",
+      "store": "etsy",
+      "searchQuery": "hand stamped measuring spoons"
+    },
+    {
+      "name": "Pasta making class",
+      "price": "From $75",
+      "rationale": "An evening out that ends with dinner they made themselves.",
+      "tags": ["Cooking", "Experience"],
+      "affiliateUrl": "https://www.viator.com/tours/Austin/Pasta-Class/d5129-TEST?pid=P00304135&mcid=42383&medium=link",
+      "type": "experience",
+      "store": "viator",
+      "searchQuery": "pasta making class"
+    }
+  ]
+}

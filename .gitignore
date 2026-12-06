@@ -44,5 +44,11 @@ next-env.d.ts
 # 10K study raw output
 /scripts/study/out/
 
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
 # finder eval raw output
 /evals/finder/out/
