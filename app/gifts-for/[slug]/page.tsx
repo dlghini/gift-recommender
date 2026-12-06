@@ -30,7 +30,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) return {};
-  return routeMeta(`/gifts-for/${guide.slug}`, guide.title, guide.description);
+  const meta = routeMeta(`/gifts-for/${guide.slug}`, guide.title, guide.description);
+  return {
+    ...meta,
+    alternates: { ...meta.alternates, types: { "text/markdown": `/gifts-for/${guide.slug}.md` } },
+  };
 }
 
 function anchorId(heading: string): string {

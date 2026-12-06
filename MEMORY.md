@@ -1097,3 +1097,9 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Daniel verified the max-only (`-2750`) and min-only (`22500-`) forms work (12/6).
 - Homepage headline fix (Daniel asked 12/6): `bad<br />gift` is now `bad <br />gift`, no visual change, but text extractors no longer read "badgift". It was the only glued `<br>` in app/components/lib.
 - Risk: a very specific query can return nothing inside the range. Watch Amazon clicks per finder search and any complaints for two weeks; remove the filter if finder Amazon clicks fall clearly below the 11/21-12/5 level.
+
+### Phase 105: llms.txt and Markdown guide copies (2026-12-06)
+- Daniel okayed it after the research said evidence of benefit is weak (no downside). `/llms.txt` (app/llms.txt/route.ts, built from guide data) lists the site, tools and every guide's `.md` copy. `/gifts-for/<slug>.md` is a rewrite in next.config.ts to `app/md/gifts-for/[slug]/route.ts`, text from `lib/gift-guides/markdown.ts`.
+- `.md` copies send `Link: rel=canonical` to the HTML guide and `X-Robots-Tag: noindex` (avoids duplicate-content risk); no affiliate links inside, store named in text, disclosure line at the end. Guide pages carry `<link rel="alternate" type="text/markdown">`.
+- llms.txt does not name the city (not public on the site). Keep it free of "AI" wording.
+- Judge: revisit at the 1/5 AI-answers read; drop at the 3/5 GEO gate if nothing changed.
