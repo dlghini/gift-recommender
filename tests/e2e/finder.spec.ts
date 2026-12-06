@@ -1,0 +1,175 @@
+import { test, expect, type Page } from "@playwright/test";
+import fixture from "./fixtures/recommend.json";
+
+// Walks the gift finder from the first question to the results and checks the
+// store links. Nothing here costs money or touches real data:
+// - /api/recommend is answered from a fixture inside the browser, so the paid
+//   gift search never runs and the server never sees the request;
+// - /api/run-event is answered in the browser too, so no rows reach the database;
+// - PostHog traffic (/relay) is dropped, so test runs add no analytics events;
+// - window.open is replaced, so no store link is ever opened. The test only
+//   reads the address each button would have opened.
+
+const FREE_TEXT = "Loves cooking for friends on Sundays";
+
+type Opened = { url: string };
+
+async function stubNetworkAndPopups(page: Page) {
+  const recommendBodies: Record<string, unknown>[] = [];
+
+  await page.route("**/api/recommend", async (route) => {
+    recommendBodies.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) });
+  });
+  const runEvents: string[] = [];
+  await page.route("**/api/run-event", (route) => {
+    runEvents.push(route.request().postData() ?? "");
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  // Dropped, but counted: a request here shows PostHog started on the page.
+  const relayRequests: string[] = [];
+  await page.route("**/relay/**", (route) => {
+    relayRequests.push(route.request().url());
+    return route.abort();
+  });
+
+  // Any other API call from the finder would be a real request to the server
+  // (and from there to paid services or the production database). Fail on it.
+  const unexpected: string[] = [];
+  page.on("request", (req) => {
+    const path = new URL(req.url()).pathname;
+    if (path.startsWith("/api/") && !["/api/recommend", "/api/run-event"].includes(path)) {
+      unexpected.push(`${req.method()} ${path}`);
+    }
+  });
+
+  await page.addInitScript(() => {
+    // runEvent() sends with navigator.sendBeacon, which page.route is not
+    // guaranteed to catch. Sent as fetch instead, it always hits the stub above
+    // and never reaches the server (local runs share the production database).
+    navigator.sendBeacon = (url: string | URL, data?: BodyInit | null) => {
+      void fetch(url, { method: "POST", body: data ?? null, keepalive: true });
+      return true;
+    };
+    const w = window as unknown as { __opened: Opened[] };
+    w.__opened = [];
+    window.open = ((url?: string | URL) => {
+      w.__opened.push({ url: String(url) });
+      return null;
+    }) as typeof window.open;
+  });
+
+  return { recommendBodies, unexpected, relayRequests, runEvents };
+}
+
+async function lastOpened(page: Page): Promise<URL> {
+  const opened = await page.evaluate(() => (window as unknown as { __opened: Opened[] }).__opened);
+  expect(opened.length, "a store button should call window.open").toBeGreaterThan(0);
+  return new URL(opened[opened.length - 1].url);
+}
+
+test("gift finder reaches results with correct store links", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  const { recommendBodies, unexpected, relayRequests, runEvents } = await stubNetworkAndPopups(page);
+
+  await page.goto("/wizard?internal=1");
+
+  // Step 1: who
+  await expect(page.getByRole("heading", { name: "Who are you buying for?" })).toBeVisible();
+  const next = page.getByRole("button", { name: "Next →" });
+  await expect(next).toBeDisabled();
+  await page.getByRole("button", { name: "Friend", exact: true }).click();
+  await page.getByRole("button", { name: "31–60", exact: true }).click();
+  await next.click();
+
+  // Step 2: occasion
+  await expect(page.getByRole("heading", { name: "What's the occasion?" })).toBeVisible();
+  await page.getByRole("button", { name: "Birthday" }).click();
+  await next.click();
+
+  // Step 3: interests, free text, gift type
+  await expect(page.getByRole("heading", { name: "What are they into?" })).toBeVisible();
+  await page.getByRole("button", { name: "Cooking", exact: true }).click();
+  await page.getByPlaceholder("Anything else we should know? (optional)").fill(FREE_TEXT);
+  await page.getByRole("button", { name: "Both", exact: true }).click();
+  await next.click();
+
+  // Step 4: budget
+  await expect(page.getByRole("heading", { name: "What's your budget?" })).toBeVisible();
+  await page.getByRole("button", { name: "$50 – $100" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+
+  // Results
+  await expect(page.getByRole("heading", { name: "3 gifts they'll love" })).toBeVisible();
+  for (const gift of fixture.gifts) {
+    await expect(page.getByRole("heading", { name: gift.name, level: 2 })).toBeVisible();
+  }
+
+  // What the finder sent to the search
+  expect(recommendBodies).toHaveLength(1);
+  expect(recommendBodies[0]).toMatchObject({
+    relationship: "Friend",
+    ageRange: "31–60",
+    occasion: "Birthday",
+    interests: ["Cooking"],
+    freetext: FREE_TEXT,
+    budget: "50-100",
+    giftPreference: "both",
+    isInternal: true,
+  });
+
+  // Amazon: finder tracking ID and the $50-$100 price filter (45.00 to 110.00 in cents)
+  const buyButtons = page.getByRole("button", { name: "Buy now" });
+  await expect(buyButtons).toHaveCount(2);
+  await buyButtons.nth(0).click();
+  const amazon = await lastOpened(page);
+  expect(amazon.hostname).toBe("www.amazon.com");
+  expect(amazon.searchParams.get("tag")).toBe("gwfinder-20");
+  expect(amazon.searchParams.get("k")).toBe("cast iron skillet set");
+  expect(amazon.search).toContain("rh=p_36%3A4500-11000");
+
+  // Etsy: Rakuten deep link wrapping an Etsy search
+  await buyButtons.nth(1).click();
+  const etsy = await lastOpened(page);
+  expect(etsy.hostname).toBe("click.linksynergy.com");
+  expect(etsy.searchParams.get("id")).toBe("wa9JRgUhXO8");
+  expect(etsy.searchParams.get("mid")).toBe("54027");
+  expect(etsy.searchParams.get("murl")).toBe("https://www.etsy.com/search?q=hand%20stamped%20measuring%20spoons");
+
+  // Viator: the checked listing's own address, with its tracking parameters
+  await page.getByRole("button", { name: "Book now" }).click();
+  const viator = await lastOpened(page);
+  expect(viator.hostname).toBe("www.viator.com");
+  expect(viator.searchParams.get("pid")).toBe("P00304135");
+  expect(viator.searchParams.get("mcid")).toBe("42383");
+
+  expect(unexpected, "finder made API calls the test does not stub").toEqual([]);
+  expect(pageErrors, "uncaught errors on the page").toEqual([]);
+  expect(relayRequests.length, "PostHog should start and try to send events").toBeGreaterThan(0);
+  await expect
+    .poll(() => runEvents.some((body) => body.includes("buy_clicked")), { message: "run events should hit the stub" })
+    .toBe(true);
+});
+
+test("Amazon price filter is open-ended for the $250+ budget", async ({ page }) => {
+  // The $250+ band has no upper bound, so the filter is open-ended ("22500-").
+  await stubNetworkAndPopups(page);
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Parent", exact: true }).click();
+  await page.getByRole("button", { name: "60+", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Holiday" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByPlaceholder("Anything else we should know? (optional)").fill("Retired, gardens every morning");
+  await page.getByRole("button", { name: "Physical gifts" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "$250+" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+
+  await expect(page.getByRole("heading", { name: "3 gifts they'll love" })).toBeVisible();
+  await page.getByRole("button", { name: "Buy now" }).first().click();
+  const amazon = await lastOpened(page);
+  expect(amazon.searchParams.get("tag")).toBe("gwfinder-20");
+  expect(amazon.search).toContain("rh=p_36%3A22500-");
+});
