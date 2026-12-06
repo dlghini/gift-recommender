@@ -1078,3 +1078,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 46 unique visitors, 61 pageviews, 49 sessions, 71% bounce rate, 3m22s avg session. ~All traffic is "Direct" source (45/46) — no real acquisition channel yet. Traffic peaked launch week (Jun 7–13, 12 visitors), mostly quiet since. Geography: US 31, Germany 4, France 3, Poland 3, India 2, UK/Mexico/Netherlands 1 each (treat with caution — small sample, no bot filtering applied). No conversion goals configured in PostHog yet.
 
 **Gotcha for future sessions:** the landing/wizard route split (commit `cf55e60`, 2026-08-25 5:08pm) means `/wizard` didn't exist before that — `app/page.tsx` *was* the entire wizard flow on one route for the ~3 months prior. Don't compare historical `/` traffic against `/wizard` traffic as a conversion funnel; they measure different eras of the app. (A first pass at this analysis made exactly this mistake.)
+
+### Phase 103: Amazon tracking IDs per surface (2026-12-06) — branch `feature/amazon-tracking-ids`, NOT pushed
+- Why: Amazon credits low-volume orders as "indirect / Other" with no product name, so there was no way to tell which part of the site earned an order. Tracking IDs split the earnings report by surface.
+- Daniel created `gwfinder-20` and `gwguides-20` in Associates (Manage Tracking IDs, under Account). Store ID `giftwhisper0e-20` unchanged.
+- `lib/affiliate.ts`: `AMAZON_TAGS` {home: giftwhisper0e-20, finder: gwfinder-20, guide: gwguides-20}, `buildAmazonUrl(surface, query)`; `buildAffiliateUrl` (guides) uses "guide". Finder (`wizard-client.tsx`) uses "finder". Home example cards (`home-client.tsx`) keep the main ID on purpose: Amazon's site check looks for it on the landing page (the account was suspended once when its bot could not find the tag).
+- A new ID must exist in Associates before it is used here, or its sales are lost. Emails carry no affiliate IDs.
+- Checked locally: home links 3x `giftwhisper0e-20`; guide pages (secret-santa, 90s, boyfriend) all `gwguides-20`; finder builder gives `gwfinder-20`.
+- Still no product names in reports; the Creators API still returns AssociateNotEligible (retested 12/6, token 200). Retest ~12/10. Claude cannot open affiliate-program.amazon.com in Chrome or the built-in browser (both refuse); Daniel sends screenshots.
+- Read orders by tracking ID from the Amazon report starting with the 12/9 click gate pull.

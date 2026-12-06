@@ -20,7 +20,7 @@ import { pickRelationshipEmoji } from "@/components/relationship-emoji";
 import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
 import { GiftArt } from "@/components/gift-art";
-import { buildViatorSearchLink } from "@/lib/affiliate";
+import { buildAmazonUrl, buildViatorSearchLink } from "@/lib/affiliate";
 import { RESUME_KEY } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import { searchErrorMessage } from "@/lib/search-error";
@@ -98,7 +98,7 @@ function buildBuyUrl(gift: GiftResult): string {
     const etsyUrl = `https://www.etsy.com/search?q=${encodeURIComponent(gift.searchQuery || gift.name)}`;
     return `https://click.linksynergy.com/deeplink?id=${RAKUTEN_ID}&mid=${ETSY_MID}&murl=${encodeURIComponent(etsyUrl)}`;
   }
-  return `https://www.amazon.com/s?k=${encodeURIComponent(gift.searchQuery || gift.name)}&tag=giftwhisper0e-20`;
+  return buildAmazonUrl("finder", gift.searchQuery || gift.name);
 }
 
 const RELATIONSHIPS = ["Partner", "Friend", "Parent", "Sibling", "Child", "Colleague"];
