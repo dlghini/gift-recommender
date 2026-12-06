@@ -1094,5 +1094,6 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - `lib/budget.ts` `amazonPriceRange(budget)`: the band in cents with the same 10% slack as `fitsBudget`: under-25 `-2750`, 25-50 `2250-5500`, 50-100 `4500-11000`, 100-250 `9000-27500`, 250+ `22500-`, unknown budget empty (link unchanged).
 - `lib/affiliate.ts` `buildAmazonUrl(surface, query, budget)` appends `&rh=p_36%3A<range>`; finder (`wizard-client.tsx` `buildBuyUrl(gift, form.budget)`, three call sites) passes the budget. Guides, home cards and emails have no budget, so no filter.
 - Checked in a flagged local search at $50-$100: all three Buy now links carried `tag=gwfinder-20&rh=p_36%3A4500-11000`.
-- NOT yet verified by Daniel: the max-only form (`-2750`) and min-only form (`22500-`). Test links (no tag): `https://www.amazon.com/s?k=coffee+mug&rh=p_36%3A-2750` and `https://www.amazon.com/s?k=coffee+maker&rh=p_36%3A22500-`.
+- Daniel verified the max-only (`-2750`) and min-only (`22500-`) forms work (12/6).
+- Homepage headline fix (Daniel asked 12/6): `bad<br />gift` is now `bad <br />gift`, no visual change, but text extractors no longer read "badgift". It was the only glued `<br>` in app/components/lib.
 - Risk: a very specific query can return nothing inside the range. Watch Amazon clicks per finder search and any complaints for two weeks; remove the filter if finder Amazon clicks fall clearly below the 11/21-12/5 level.
