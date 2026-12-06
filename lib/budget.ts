@@ -40,6 +40,19 @@ export function budgetMiss(budget: string, price: string): number {
   return Math.max(budgetFloor(budget) - Math.min(...found), Math.max(...found) - band[1] * (1 + SLACK), 0);
 }
 
+/**
+ * Amazon's price filter for a search link, in cents: "4500-11000" for $50-$100
+ * with the same slack as above, "-2750" for under $25, "22500-" for $250+.
+ * Empty when the budget is unknown, so the link is unchanged.
+ */
+export function amazonPriceRange(budget: string): string {
+  const band = BUDGET_BANDS[budget];
+  if (!band) return "";
+  const low = Math.round(budgetFloor(budget) * 100);
+  const high = Number.isFinite(band[1]) ? Math.round(band[1] * (1 + SLACK) * 100) : 0;
+  return `${low || ""}-${high || ""}`;
+}
+
 /** Product prices are estimates and say so wherever they are shown. */
 export function aboutPrice(price: string): string {
   return /^\$/.test(price) ? `About ${price}` : price;

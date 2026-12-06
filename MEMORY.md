@@ -1088,3 +1088,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Still no product names in reports; the Creators API still returns AssociateNotEligible (retested 12/6, token 200). Retest ~12/10. Claude cannot open affiliate-program.amazon.com in Chrome or the built-in browser (both refuse); Daniel sends screenshots.
 - Read orders by tracking ID from the Amazon report starting with the 12/9 click gate pull.
 - Live check 12/6: home 3x giftwhisper0e-20, secret-santa 12x / 90s 8x / boyfriend 5x gwguides-20. Finder tag not checked live (needs a search); same builder function.
+
+### Phase 104: Amazon price filter on finder links (2026-12-06) — branch `feature/amazon-price-filter`, NOT pushed
+- Idea from GiftWhisper.ai's links (competitor teardown). Daniel confirmed by hand that `rh=p_36:5000-10000` limits Amazon results to $50-$100.
+- `lib/budget.ts` `amazonPriceRange(budget)`: the band in cents with the same 10% slack as `fitsBudget`: under-25 `-2750`, 25-50 `2250-5500`, 50-100 `4500-11000`, 100-250 `9000-27500`, 250+ `22500-`, unknown budget empty (link unchanged).
+- `lib/affiliate.ts` `buildAmazonUrl(surface, query, budget)` appends `&rh=p_36%3A<range>`; finder (`wizard-client.tsx` `buildBuyUrl(gift, form.budget)`, three call sites) passes the budget. Guides, home cards and emails have no budget, so no filter.
+- Checked in a flagged local search at $50-$100: all three Buy now links carried `tag=gwfinder-20&rh=p_36%3A4500-11000`.
+- NOT yet verified by Daniel: the max-only form (`-2750`) and min-only form (`22500-`). Test links (no tag): `https://www.amazon.com/s?k=coffee+mug&rh=p_36%3A-2750` and `https://www.amazon.com/s?k=coffee+maker&rh=p_36%3A22500-`.
+- Risk: a very specific query can return nothing inside the range. Watch Amazon clicks per finder search and any complaints for two weeks; remove the filter if finder Amazon clicks fall clearly below the 11/21-12/5 level.
