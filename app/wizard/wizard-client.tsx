@@ -28,7 +28,8 @@ import { searchErrorMessage } from "@/lib/search-error";
 // The payload goes into the address bar, so it travels to shared links and
 // analytics tools. What someone typed about a person stays out of it.
 function encodeSharePayload(form: FormState, gifts: GiftResult[]): string {
-  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts })));
+  const picks = gifts.map((gift) => ({ ...gift, listing: undefined }));
+  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts: picks })));
 }
 
 function decodeSharePayload(encoded: string): { form: FormState; gifts: GiftResult[] } | null {
@@ -72,6 +73,8 @@ interface GiftResult {
   searchQuery: string;
   imageQuery?: string;
   imageUrl?: string;
+  // One real Etsy listing for the idea, shown on the live results page only.
+  listing?: { title: string; priceLabel: string; url: string; imageUrl: string };
   photoType?: string;
   runId?: string;
   // Set on experiences backed by a checked listing: what it is and where.
@@ -499,6 +502,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       setStep("results");
       posthog?.capture("recommendations_shown", { attempt: nextAttempt, gifts: results.map((g) => g.name) });
       runEvent(runId, "results_shown", { attempt: nextAttempt, count: results.length });
+      if (data.etsyListings === "pending") void addEtsyListings(runId, nextAttempt, results.map((g) => g.id));
     } catch (e) {
       const raw = e instanceof Error ? e.message : String(e);
       setApiError(searchErrorMessage(status, serverError));
@@ -510,6 +514,19 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
         setStep(4);
       }
       posthog?.capture("recommendations_error", { error: raw, status, ...form });
+    }
+  };
+
+  // Etsy listings arrive just after the results. Only the cards from that search take one.
+  const addEtsyListings = async (runId: string, forAttempt: number, ids: string[]) => {
+    try {
+      const res = await fetch(`/api/etsy-listings?runId=${runId}&attempt=${forAttempt}`);
+      const { listings } = (await res.json()) as { listings: Record<string, NonNullable<GiftResult["listing"]>> };
+      setGifts((prev) =>
+        prev.map((g) => (ids.includes(g.id) && g.store === "etsy" && listings[g.name] ? { ...g, listing: listings[g.name] } : g))
+      );
+    } catch {
+      // The cards already work without a listing.
     }
   };
 
@@ -677,12 +694,13 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("buy_clicked", {
       gift: gift.name,
       store: gift.store,
-      price: gift.price,
+      price: gift.listing?.priceLabel ?? gift.price,
+      ...(gift.listing && { etsy_listing: true }),
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
       ...form,
     });
     runEvent(gift.runId ?? runIdRef.current, "buy_clicked", { gift: gift.name, store: gift.store });
-    window.open(buildBuyUrl(gift), "_blank", "noopener,noreferrer");
+    window.open(gift.listing?.url ?? buildBuyUrl(gift), "_blank", "noopener,noreferrer");
   };
 
   if (loadingLovedOne) {
@@ -773,7 +791,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
               >
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
-                    <GiftArt imageUrl={gift.imageUrl} photoType={gift.photoType} experience={gift.type === "experience"} size="lg" />
+                    <GiftArt imageUrl={gift.listing?.imageUrl ?? gift.imageUrl} photoType={gift.photoType} experience={gift.type === "experience"} size="lg" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -783,7 +801,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                             </span>
                           )}
                           <h2 className="font-heading text-lg text-stone-900 leading-tight">{gift.name}</h2>
-                          <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.price}</p>
+                          <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.listing?.priceLabel ?? gift.price}</p>
+                          {gift.listing && (
+                            <p className="text-xs text-stone-500 mt-1 line-clamp-2 break-words">
+                              On Etsy: {gift.listing.title}
+                            </p>
+                          )}
                           {gift.type === "experience" && gift.rating && (
                             <p className="text-xs text-stone-500 mt-1">
                               {gift.searchCity} · {gift.rating.toFixed(1)} out of 5 from {gift.reviews?.toLocaleString("en-US")} Viator reviews
@@ -816,7 +839,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           onClick={() => handleBuyClick(gift)}
                         >
                           <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                          {gift.type === "experience" ? "Book now" : "Buy now"}
+                          {gift.type === "experience" ? "Book now" : gift.listing ? "See it on Etsy" : "Buy now"}
                         </Button>
                         <button
                           type="button"
@@ -843,6 +866,17 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           <ThumbsDown className="h-4 w-4" />
                         </button>
                       </div>
+                      {gift.listing && (
+                        <a
+                          href={buildBuyUrl(gift)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={() => posthog?.capture("etsy_search_clicked", { gift: gift.name })}
+                          className="mt-2 inline-block text-xs text-stone-500 underline underline-offset-2 hover:text-stone-700"
+                        >
+                          See more like this on Etsy
+                        </a>
+                      )}
                     </div>
                   </div>
                 </CardContent>
