@@ -1005,6 +1005,15 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Gate: next 10 real ratings average 3+, else rework how picks are chosen.
 - Etsy via Rakuten Product Search (tested 12/5, nothing built): keys in `.env.local` (`RAKUTEN_*`); 40 real Etsy phrases, first in-budget result was the right kind of item on 27 of 34 shown (6 had none); search median 0.47s, p90 0.88s; 5 of 6 listing prices matched etsy.com to the cent. Terms check and a match step still to do before any build.
 
+### Phase 101: Less leather (2026-12-05) — branch `fix/etsy-leather`, not released (Phase 100, Etsy listings, is on `feature/etsy-listings`)
+- Problem: 46 of 144 Etsy picks shown to real shoppers since 11/1 were leather without being asked (32%; Amazon 1 of 413).
+- Prompt wording alone failed: mild wording left leather at about 34% of Etsy ideas; a flat ban made the model write "Leather-Free" into gift names.
+- Fix: one prompt paragraph ("Handmade does not mean leather") plus `lib/materials.ts`, which ranks leather ideas last unless the extra-details box asks for leather.
+- Fresh test runs, shown picks (60 real inputs and 40 personas): leather share of Etsy picks 43%/48% before, 11%/4% after. Etsy picks shown 54/26 before, 43/23 after (some slots go to Amazon). Searches asking for leather still got it. Time about +0.2s median at most.
+- Gate: two weeks after release, unasked leather at or under 10% of shown Etsy picks on real searches.
+- Found while testing: junk "placeholder" ideas (fixed in Phase 102).
+- Merged with Phase 100: the Etsy lookup list uses the same ranking, and a non-leather idea is never matched to a leather listing.
+
 ### Phase 100: Real Etsy listings on result cards, TEST BUILD (2026-12-05) — branch `feature/etsy-listings`, NOT pushed, OFF unless `ETSY_LISTINGS=on`
 - `lib/etsy/` (`rakuten.ts` token + Product Search, `match.ts` claude-haiku-5-5 picks a matching title or none, `listing.ts`, `pending.ts` hand-off by runId+attempt, memory map when no Redis), `app/api/etsy-listings/route.ts` (takes only runId+attempt). `/api/recommend` starts lookups, answers without waiting; the wizard then adds photo, "On Etsy, about $X: title", a "See it on Etsy" button to Rakuten's unmodified `linkurl`, and a "See more like this on Etsy" search link. Saved, emailed, shared and listed picks keep the search link and approved photo.
 - Measured 12/5: waiting inside the search failed the 1s bar (lookup+match median 1.4s, p90 3.1-3.4s), so listings load after results (results time unchanged; listing arrived 2.0-3.8s later). 80 real Etsy phrases: 40 got a listing (24/40 tuning set, 16/40 unseen set); 39 of 40 shown graded the right kind of item by Claude.
@@ -1013,10 +1022,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - To release: Daniel adds `RAKUTEN_CLIENT_ID`, `RAKUTEN_CLIENT_SECRET`, `RAKUTEN_ACCOUNT_ID`, `ETSY_LISTINGS=on` to Vercel Production, then push and merge on Daniel's go-ahead. Switch off by removing `ETSY_LISTINGS` and redeploying.
 - Leather: since 11/1, 46 of 144 real Etsy picks (32%) were leather when nobody asked (Amazon 1 of 413). Not changed.
 
-### Phase 102: No more placeholder gift cards (2026-12-05) — branch `fix/placeholder-cards` (Phase 101, less leather, is on `fix/etsy-leather`, not released)
+### Phase 102: No more placeholder gift cards (2026-12-05) — branch `fix/placeholder-cards` (Phase 101, less leather, is on `fix/etsy-leather`, not released) — LIVE (PR #97, squash 8bba833)
 - Phase 100 (Etsy listings) is LIVE: PR #96, squash 0835fff. Checked with three flagged live searches: listings arrived 1.4-3.9s after results.
 - Bug: the model sometimes gives up mid-list and writes filler ("placeholder", "$0", "#"). 4 such ideas among 1,773 saved ones were shown to real shoppers on 11/29 and 11/30.
 - `isUnfinished` in `lib/gift-format.ts` drops them. If under 3 ideas or under 2 products remain, the route asks the model once more (adds about 8s, rare). Nothing usable twice returns the normal search error. The `recommend_generated` run event records `unfinished` and `retried`.
+- Live check after release: three flagged searches answered normally, Etsy listings still arriving.
+- Gate for Phase 100: on 12/19, Etsy clicks per Etsy card no lower than before 12/5, else remove ETSY_LISTINGS and redeploy.
 - Checked: flags exactly those 4 saved ideas and 4 filler ideas from test runs, nothing else; forced cases on the local copy behaved (retry, no retry, error).
 
 ## Prioritized Roadmap

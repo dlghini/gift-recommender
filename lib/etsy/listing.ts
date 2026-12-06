@@ -1,4 +1,5 @@
 import { fitsBudget } from "@/lib/budget";
+import { mentionsLeather } from "@/lib/materials";
 import { chooseListing } from "./match";
 import { rakutenConfigured, searchEtsy, type EtsyListing } from "./rakuten";
 
@@ -20,8 +21,10 @@ export async function findEtsyListing(idea: { name: string; searchQuery: string 
   const started = Date.now();
   const done = (result: ListingLookup["result"], listing?: EtsyListing) => ({ result, listing, ms: Date.now() - started });
   try {
+    // An idea that isn't leather must not turn into leather through its listing.
+    const leatherIdea = mentionsLeather(`${idea.name} ${idea.searchQuery}`);
     const fitting = (await searchEtsy(idea.searchQuery))
-      .filter((l) => fitsBudget(budget, `$${l.price}`))
+      .filter((l) => fitsBudget(budget, `$${l.price}`) && (leatherIdea || !mentionsLeather(l.title)))
       .slice(0, CHOICES);
     if (fitting.length === 0) return done("none");
     const choice = await chooseListing(idea, fitting.map((l) => l.title));

@@ -8,6 +8,7 @@ import { PHOTO_TYPES, PHOTO_TYPE_KEYS, approvedPhoto, type PhotoType } from "@/l
 import { cleanGift, isUnfinished } from "@/lib/gift-format";
 import { etsyListingsEnabled, findEtsyListing, type ListingLookup } from "@/lib/etsy/listing";
 import { expectListings, leaveListings, type RunListings } from "@/lib/etsy/pending";
+import { leatherLast } from "@/lib/materials";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivityKey, type ActivityKey } from "@/lib/experiences/activities";
 import { resolveCity, stateHint, type Destination } from "@/lib/experiences/destinations";
@@ -56,6 +57,8 @@ For each gift provide:
     * If "name" is more of a product type, or the item is niche, or you are not fully sure it exists under that exact name, use a broad category query instead ("linen throw blanket", not "stonewashed Belgian flax lumbar throw"; "over-ear gaming headset", not an invented model).
     * Drop filler words: "great", "unique", "perfect", "best", "gift for", "high quality".
     * By store — amazon: category + key attributes ("cast iron tea kettle", "weighted blanket 15 lb", "beginner watercolor set"). etsy: material or technique + object + personalization/style ("personalized cutting board", "hand poured soy candle set", "custom star map print"). viator: the activity name.
+
+Handmade does not mean leather. Suggest a leather item only when the recipient's details point to leather in particular, and do not fall back on a personalized journal, bookmark or passport holder as the safe handmade pick. Let this person's own interests decide what the thing is and what it is made of.
 
 Make the gifts feel personal and considered. Only suggest an experience the recipient's age makes appropriate: nothing centred on alcohol for anyone under 18.`;
 
@@ -294,7 +297,7 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
     const lookups = new Map<number, Promise<ListingLookup>>();
     if (runId && etsyListingsEnabled()) {
       const likely = pickProducts(
-        pool.map((_, i) => i).filter((i) => !isExperience(pool[i])),
+        leatherLast(pool.map((_, i) => i).filter((i) => !isExperience(pool[i])), pool, freetext ?? ""),
         (i) => pool[i].price,
         budget,
         SHOWN_COUNT,
@@ -327,7 +330,7 @@ ${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the followin
       })
       .slice(0, mix.maxExperiences);
     const products = pickProducts(
-      ranks.filter((i) => !isExperience(pool[i])),
+      leatherLast(ranks.filter((i) => !isExperience(pool[i])), pool, freetext ?? ""),
       (i) => pool[i].price,
       budget,
       SHOWN_COUNT - verified.length,
