@@ -366,6 +366,17 @@ export async function POST(request: Request) {
     const lookUpAmazon = (i: number) => {
       if (!amazonLookups.has(i)) amazonLookups.set(i, withDeadline(findAmazonProduct(pool[i], budget, amazonDeadline), amazonDeadline));
     };
+    // The product shown in place of an Amazon pick that turns out to cost more than
+    // the budget: the next idea that would have made the page. One per search, and
+    // looked up now, alongside the others, so a swap rarely adds any wait.
+    const backupFor = (shown: number[]) =>
+      pickProducts(
+        leatherLast(pool.map((_, i) => i).filter((i) => !isExperience(pool[i])), pool, freetext ?? ""),
+        (i) => pool[i].price,
+        budget,
+        shown.length + 1,
+        0
+      ).find((i) => !shown.includes(i));
     if (amazonOn) {
       const likely = pickProducts(
         leatherLast(pool.map((_, i) => i).filter((i) => !isExperience(pool[i])), pool, freetext ?? ""),
@@ -374,7 +385,8 @@ export async function POST(request: Request) {
         SHOWN_COUNT,
         MIN_SHOWN
       );
-      for (const i of likely) if (pool[i].store === "amazon") lookUpAmazon(i);
+      const backup = backupFor(likely);
+      for (const i of [...likely, ...(backup === undefined ? [] : [backup])]) if (pool[i].store === "amazon") lookUpAmazon(i);
     }
     const checks = new Map<number, VerifyResult>();
     if (destination) {
@@ -407,7 +419,7 @@ export async function POST(request: Request) {
       SHOWN_COUNT - verified.length,
       Math.max(0, MIN_SHOWN - verified.length)
     );
-    const picked = [...verified, ...products].sort((a, b) => a - b);
+    let picked = [...verified, ...products].sort((a, b) => a - b);
 
     // Every shown Amazon product waits for its lookup, up to the shared deadline.
     const amazonResults = new Map<number, ProductLookup>();
@@ -416,6 +428,21 @@ export async function POST(request: Request) {
       await Promise.all(
         picked.filter((i) => amazonLookups.has(i)).map(async (i) => amazonResults.set(i, await amazonLookups.get(i)!))
       );
+      // The real product costs more than the budget: show the backup instead, if it
+      // isn't also over. Only one swap per search.
+      const over = picked.find((i) => amazonResults.get(i)?.result === "over");
+      const backup = over === undefined ? undefined : backupFor(products);
+      if (over !== undefined && backup !== undefined) {
+        if (pool[backup].store === "amazon") {
+          lookUpAmazon(backup);
+          amazonResults.set(backup, await amazonLookups.get(backup)!);
+        }
+        // Swap only for something better: a matched product, or an idea from another store.
+        const backupResult = amazonResults.get(backup)?.result;
+        if (pool[backup].store !== "amazon" || backupResult === "found") {
+          picked = picked.map((i) => (i === over ? backup : i)).sort((a, b) => a - b);
+        }
+      }
     }
 
     const gifts = picked.map((i) => {
