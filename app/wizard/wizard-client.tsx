@@ -73,8 +73,9 @@ interface GiftResult {
   searchQuery: string;
   imageQuery?: string;
   imageUrl?: string;
-  // One real Etsy listing for the idea, shown on the live results page only.
-  listing?: { title: string; priceLabel: string; url: string; imageUrl: string };
+  // One real Etsy listing or Amazon product for the idea, shown on the live results
+  // page only. Amazon's are never saved anywhere (its price data may only be kept an hour).
+  listing?: { title: string; priceLabel: string; url: string; imageUrl: string; store?: "amazon" | "etsy"; asin?: string; asOf?: string };
   photoType?: string;
   runId?: string;
   // Set on experiences backed by a checked listing: what it is and where.
@@ -582,7 +583,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       const isAlreadySaved = prev.some((g) => g.id === gift.id);
       const next = isAlreadySaved
         ? prev.filter((g) => g.id !== gift.id)
-        : [...prev, gift];
+        : [...prev, gift.listing?.store === "amazon" ? { ...gift, listing: undefined } : gift];
       localStorage.setItem("giftspark_saved", JSON.stringify(next));
       posthog?.capture(isAlreadySaved ? "gift_unsaved" : "gift_saved", { gift: gift.name, store: gift.store });
       runEvent(gift.runId ?? runIdRef.current, isAlreadySaved ? "gift_unsaved" : "gift_saved", { gift: gift.name });
@@ -635,7 +636,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             name: gift.name,
             price: gift.price,
             rationale: gift.rationale,
-            url: buildBuyUrl(gift, form.budget),
+            // A matched Amazon product is kept as a plain product link (ASINs may be stored);
+            // its price and photo are not.
+            url: gift.listing?.store === "amazon" && gift.listing.asin
+              ? `https://www.amazon.com/dp/${encodeURIComponent(gift.listing.asin)}?tag=gwfinder-20`
+              : buildBuyUrl(gift, form.budget),
             imageUrl: gift.imageUrl ?? null,
           }),
         }).catch(() => {});
@@ -694,8 +699,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("buy_clicked", {
       gift: gift.name,
       store: gift.store,
-      price: gift.listing?.priceLabel ?? gift.price,
-      ...(gift.listing && { etsy_listing: true }),
+      // Amazon's price may not be kept past a day, so analytics gets the finder's own estimate.
+      price: gift.listing && gift.listing.store !== "amazon" ? gift.listing.priceLabel : gift.price,
+      ...(gift.listing && (gift.listing.store === "amazon" ? { amazon_product: true, asin: gift.listing.asin } : { etsy_listing: true })),
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
       ...form,
     });
@@ -734,6 +740,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("pick_rated", { gift: gift.name, rating });
     runEvent(gift.runId ?? runIdRef.current, "pick_rated", { gift: gift.name, rating });
   };
+
+  // The oldest Amazon price on the page, shown with Amazon's required notice.
+  const amazonTimes = gifts.flatMap((g) => (g.listing?.store === "amazon" && g.listing.asOf ? [Date.parse(g.listing.asOf)] : []));
+  const amazonAsOf = amazonTimes.length
+    ? new Date(Math.min(...amazonTimes)).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+    : null;
 
   if (step === "results") {
     return (
@@ -804,7 +816,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           <p className={cn("font-semibold text-sm mt-0.5", gift.type === "experience" ? "text-indigo-600" : "text-amber-600")}>{gift.listing?.priceLabel ?? gift.price}</p>
                           {gift.listing && (
                             <p className="text-xs text-stone-500 mt-1 line-clamp-2 break-words">
-                              On Etsy: {gift.listing.title}
+                              {gift.listing.store === "amazon" ? "On Amazon" : "On Etsy"}: {gift.listing.title}
                             </p>
                           )}
                           {gift.type === "experience" && gift.rating && (
@@ -839,7 +851,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           onClick={() => handleBuyClick(gift)}
                         >
                           <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                          {gift.type === "experience" ? "Book now" : gift.listing ? "See it on Etsy" : "Buy now"}
+                          {gift.type === "experience" ? "Book now" : gift.listing ? (gift.listing.store === "amazon" ? "See it on Amazon" : "See it on Etsy") : "Buy now"}
                         </Button>
                         <button
                           type="button"
@@ -866,7 +878,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                           <ThumbsDown className="h-4 w-4" />
                         </button>
                       </div>
-                      {gift.listing && (
+                      {gift.listing && gift.listing.store !== "amazon" && (
                         <a
                           href={buildBuyUrl(gift, form.budget)}
                           target="_blank"
@@ -885,6 +897,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
 
           <AffiliateDisclosure className="mt-4" />
+          {amazonAsOf && (
+            <p className="mt-2 text-xs text-stone-400">
+              Amazon prices as of {amazonAsOf}. Product prices and availability are accurate as of the date/time indicated and are subject to change. Certain content that appears on this site comes from Amazon. This content is provided &quot;as is&quot; and is subject to change or removal at any time.
+            </p>
+          )}
 
           {gifts.find((g) => g.runId)?.runId && (
             <ResultsRating key={gifts.find((g) => g.runId)?.runId} runId={gifts.find((g) => g.runId)!.runId!} attempt={attempt} />

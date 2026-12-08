@@ -69,7 +69,7 @@ export function usableImage(url: string | null | undefined): string | undefined 
   if (url.startsWith(FOLDER)) return url;
   try {
     const host = new URL(url).hostname;
-    return host.endsWith(".tripadvisor.com") || host === "i.etsystatic.com" ? url : undefined;
+    return host.endsWith(".tripadvisor.com") || host === "i.etsystatic.com" || host === "m.media-amazon.com" ? url : undefined;
   } catch {
     return undefined;
   }

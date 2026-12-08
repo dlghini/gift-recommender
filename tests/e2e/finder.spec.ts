@@ -14,12 +14,12 @@ const FREE_TEXT = "Loves cooking for friends on Sundays";
 
 type Opened = { url: string };
 
-async function stubNetworkAndPopups(page: Page) {
+async function stubNetworkAndPopups(page: Page, results: unknown = fixture) {
   const recommendBodies: Record<string, unknown>[] = [];
 
   await page.route("**/api/recommend", async (route) => {
     recommendBodies.push(route.request().postDataJSON());
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(results) });
   });
   const runEvents: string[] = [];
   await page.route("**/api/run-event", (route) => {
@@ -172,4 +172,62 @@ test("Amazon price filter is open-ended for the $250+ budget", async ({ page }) 
   const amazon = await lastOpened(page);
   expect(amazon.searchParams.get("tag")).toBe("gwfinder-20");
   expect(amazon.search).toContain("rh=p_36%3A22500-");
+});
+
+test("a matched Amazon product shows its price, links to the product and is never kept", async ({ page }) => {
+  const asOf = new Date().toISOString();
+  const productUrl = "https://www.amazon.com/dp/B000TEST01?tag=gwfinder-20&linkCode=ogi";
+  const results = {
+    ...fixture,
+    gifts: fixture.gifts.map((g, i) =>
+      i === 0
+        ? {
+            ...g,
+            listing: {
+              store: "amazon",
+              asin: "B000TEST01",
+              title: "Test Cast Iron Skillet, 12 inch",
+              priceLabel: "$64.99",
+              url: productUrl,
+              imageUrl: "https://m.media-amazon.com/images/I/test.jpg",
+              asOf,
+            },
+          }
+        : g
+    ),
+  };
+  const pageErrors: string[] = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  await page.route("https://m.media-amazon.com/**", (route) => route.fulfill({ status: 404, body: "" }));
+  await stubNetworkAndPopups(page, results);
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Friend", exact: true }).click();
+  await page.getByRole("button", { name: "31–60", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Birthday" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Cooking", exact: true }).click();
+  await page.getByRole("button", { name: "Both", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "$50 – $100" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+
+  await expect(page.getByRole("heading", { name: "3 gifts they'll love" })).toBeVisible();
+  await expect(page.getByText("On Amazon: Test Cast Iron Skillet, 12 inch")).toBeVisible();
+  await expect(page.getByText("$64.99")).toBeVisible();
+  await expect(page.getByText(/Amazon prices as of .*Certain content that appears on this site comes from Amazon/)).toBeVisible();
+
+  // The button opens Amazon's own product link, unchanged.
+  await page.getByRole("button", { name: "See it on Amazon" }).click();
+  expect((await lastOpened(page)).toString()).toBe(productUrl);
+
+  // Nothing from Amazon is kept: not in the address bar (share link) and not in saved hearts.
+  const payload = new URL(page.url()).searchParams.get("r") ?? "";
+  expect(decodeURIComponent(Buffer.from(payload, "base64").toString("latin1"))).not.toContain("B000TEST01");
+  await page.getByRole("button", { name: /save/i }).first().click();
+  const saved = await page.evaluate(() => localStorage.getItem("giftspark_saved") ?? "");
+  expect(saved).toContain(fixture.gifts[0].name);
+  expect(saved).not.toContain("m.media-amazon.com");
+  expect(saved).not.toContain("$64.99");
+  expect(pageErrors).toEqual([]);
 });

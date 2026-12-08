@@ -7,6 +7,18 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "prod-amazon-on",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["AMAZON_PRODUCTS=on", "npx", "next", "start", "-p", "3201"],
+      "port": 3201
+    },
+    {
+      "name": "prod-amazon-off",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["AMAZON_PRODUCTS=off", "npx", "next", "start", "-p", "3202"],
+      "port": 3202
     }
   ]
 }
