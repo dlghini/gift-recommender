@@ -75,7 +75,20 @@ export async function findAmazonProduct(
     const choice = await chooseProduct(idea, ordered.map((i) => i.title), deadline - Date.now());
     if (choice === null) return done({ result: "none", cached: found.cached });
     const item = ordered[choice];
-    if (!affordable(item)) return done({ result: "over", item, inBudget: false, cached: found.cached });
+    if (!affordable(item)) {
+      // No result was affordable, so a kind of item (not a brand) may only have
+      // looked expensive. One capped search settles it before calling it over.
+      if (maxPrice !== null && !priced.some(affordable)) {
+        const capped = await searchAmazon(idea.searchQuery || idea.name, maxPrice, deadline);
+        const options = "error" in capped ? [] : capped.items.filter((i) => i.price >= lowest && affordable(i));
+        const cheaper = [...options.filter(fits), ...options.filter((i) => !fits(i))].slice(0, CHOICES);
+        if (cheaper.length > 0) {
+          const pick = await chooseProduct(idea, cheaper.map((i) => i.title), deadline - Date.now()).catch(() => null);
+          if (pick !== null) return done({ result: "found", item: cheaper[pick], inBudget: fits(cheaper[pick]), cached: false });
+        }
+      }
+      return done({ result: "over", item, inBudget: false, cached: found.cached });
+    }
     return done({ result: "found", item, inBudget: fits(item), cached: found.cached });
   } catch (error) {
     const name = error instanceof Error ? error.name : "";

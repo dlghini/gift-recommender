@@ -437,7 +437,9 @@ export async function POST(request: Request) {
           lookUpAmazon(backup);
           amazonResults.set(backup, await amazonLookups.get(backup)!);
         }
-        if (amazonResults.get(backup)?.result !== "over") {
+        // Swap only for something better: a matched product, or an idea from another store.
+        const backupResult = amazonResults.get(backup)?.result;
+        if (pool[backup].store !== "amazon" || backupResult === "found") {
           picked = picked.map((i) => (i === over ? backup : i)).sort((a, b) => a - b);
         }
       }
