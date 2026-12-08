@@ -9,6 +9,7 @@ import { cleanGift, isUnfinished } from "@/lib/gift-format";
 import { etsyListingsEnabled, findEtsyListing, type ListingLookup } from "@/lib/etsy/listing";
 import { expectListings, leaveListings, type RunListings } from "@/lib/etsy/pending";
 import { leatherLast } from "@/lib/materials";
+import { amazonProductsEnabled, findAmazonProduct, toListing, type ProductLookup } from "@/lib/amazon/product";
 import { logRunEvent, isValidRunId } from "@/lib/run-events";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivityKey, type ActivityKey } from "@/lib/experiences/activities";
 import { resolveCity, stateHint, type Destination } from "@/lib/experiences/destinations";
@@ -26,6 +27,11 @@ const ratelimit = redis
   : null;
 
 const client = new Anthropic();
+
+// Amazon product lookups get this long in total, counted from when they start.
+// Past it, a card keeps its search link: a slow or refused lookup never holds up
+// the page or breaks it.
+const AMAZON_LOOKUP_MS = 3000;
 
 // --- eval:begin --- Everything from here to eval:end is also loaded by the offline
 // quality eval (evals/finder/, scripts/study/run.mjs), so the eval can't drift from the site.
@@ -187,6 +193,28 @@ const tooThin = (ideas: Candidate[]) =>
   ideas.length < SHOWN_COUNT || ideas.filter((g) => g.type === "product" && g.store !== "viator").length < MIN_SHOWN;
 // --- eval:end ---
 
+// A lookup that is still running at the deadline counts as an error; the card keeps its search link.
+function withDeadline(lookup: Promise<ProductLookup>, deadline: number): Promise<ProductLookup> {
+  const started = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<ProductLookup>((resolve) => {
+    timer = setTimeout(
+      () => resolve({ result: "error", error: "deadline", ms: Date.now() - started }),
+      Math.max(deadline - started, 0) + 250
+    );
+  });
+  return Promise.race([lookup, late]).finally(() => clearTimeout(timer));
+}
+
+// What may be kept about a lookup: the ASIN (Amazon allows storing it) and how it went. No titles or prices.
+const amazonLog = (l: ProductLookup) => ({
+  result: l.result,
+  ms: l.ms,
+  ...(l.item && { asin: l.item.asin, inBudget: l.inBudget }),
+  ...(l.cached !== undefined && { cached: l.cached }),
+  ...(l.error && { error: l.error }),
+});
+
 // Where experiences can be looked up, or why they can't, in words for the shopper.
 function experiencePlace(city: string, giftPreference: string): { destination: Destination } | { notice: string } | null {
   if (!experiencesEnabled()) return { notice: "Experiences aren't available right now, so here are gifts." };
@@ -331,6 +359,23 @@ export async function POST(request: Request) {
       );
       for (const i of likely) if (pool[i].store === "etsy") lookups.set(i, findEtsyListing(pool[i], budget));
     }
+    // Amazon lookups also start now, for the Amazon products likely to be shown.
+    const amazonOn = amazonProductsEnabled();
+    const amazonDeadline = Date.now() + AMAZON_LOOKUP_MS;
+    const amazonLookups = new Map<number, Promise<ProductLookup>>();
+    const lookUpAmazon = (i: number) => {
+      if (!amazonLookups.has(i)) amazonLookups.set(i, withDeadline(findAmazonProduct(pool[i], budget, amazonDeadline), amazonDeadline));
+    };
+    if (amazonOn) {
+      const likely = pickProducts(
+        leatherLast(pool.map((_, i) => i).filter((i) => !isExperience(pool[i])), pool, freetext ?? ""),
+        (i) => pool[i].price,
+        budget,
+        SHOWN_COUNT,
+        MIN_SHOWN
+      );
+      for (const i of likely) if (pool[i].store === "amazon") lookUpAmazon(i);
+    }
     const checks = new Map<number, VerifyResult>();
     if (destination) {
       const seen = new Set(usedActivities);
@@ -364,6 +409,15 @@ export async function POST(request: Request) {
     );
     const picked = [...verified, ...products].sort((a, b) => a - b);
 
+    // Every shown Amazon product waits for its lookup, up to the shared deadline.
+    const amazonResults = new Map<number, ProductLookup>();
+    if (amazonOn) {
+      for (const i of picked) if (pool[i].store === "amazon" && !checks.has(i)) lookUpAmazon(i);
+      await Promise.all(
+        picked.filter((i) => amazonLookups.has(i)).map(async (i) => amazonResults.set(i, await amazonLookups.get(i)!))
+      );
+    }
+
     const gifts = picked.map((i) => {
       const gift = pool[i];
       const check = checks.get(i);
@@ -383,6 +437,13 @@ export async function POST(request: Request) {
         };
       }
       return { ...gift, price: aboutPrice(gift.price), imageUrl: approvedPhoto(gift.photoType, gift.name) };
+    });
+    // The real product goes on the live page only. It is kept out of everything
+    // saved (session log, emails, share links): Amazon's price data may only be
+    // kept an hour and its images not at all. Only the ASIN is logged.
+    const shownGifts = gifts.map((gift, n) => {
+      const found = amazonResults.get(picked[n]);
+      return found?.item ? { ...gift, listing: toListing(found.item) } : gift;
     });
 
     let notice: string | undefined;
@@ -404,6 +465,7 @@ export async function POST(request: Request) {
       shown: picked.includes(i),
       position: i,
       ...(destination && isExperience(gift) && { check: { city: destination.label, result: checks.get(i)?.status ?? "skipped" } }),
+      ...(amazonResults.has(i) && { amazon: amazonLog(amazonResults.get(i)!) }),
     }));
 
     // Log session to database. This was previously awaited before responding,
@@ -437,6 +499,7 @@ export async function POST(request: Request) {
               city: destination.label,
               experiences: [...checks].map(([i, c]) => ({ activity: pool[i].activity, result: c.status })),
             }),
+            ...(amazonResults.size > 0 && { amazon: [...amazonResults.values()].map(amazonLog) }),
           });
         }
       } catch (dbError) {
@@ -475,7 +538,7 @@ export async function POST(request: Request) {
       });
     }
 
-    return Response.json({ gifts, notice, ...(listingsComing && { etsyListings: "pending" }) });
+    return Response.json({ gifts: shownGifts, notice, ...(listingsComing && { etsyListings: "pending" }) });
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[/api/recommend]", msg);
