@@ -42,12 +42,16 @@ let held: { token: string; until: number } | null = null;
 let asking: Promise<string> | null = null;
 
 // Lookups for one search run together, so they share a single token request.
-function accessToken(deadline: number): Promise<string> {
-  asking ??= currentToken(deadline).finally(() => (asking = null));
+// The request gets its own time limit, not the first caller's deadline, because
+// other searches may be waiting on it with more time left.
+const TOKEN_TIMEOUT_MS = 2500;
+
+function accessToken(): Promise<string> {
+  asking ??= currentToken().finally(() => (asking = null));
   return asking;
 }
 
-async function currentToken(deadline: number): Promise<string> {
+async function currentToken(): Promise<string> {
   if (held && held.until > Date.now()) return held.token;
   const shared = await redis?.get<{ token: string; until: number }>(TOKEN_KEY).catch(() => null);
   if (shared && shared.until > Date.now()) {
@@ -63,7 +67,7 @@ async function currentToken(deadline: number): Promise<string> {
       client_secret: process.env.AMAZON_PAAPI_SECRET,
       scope: "creatorsapi::default",
     }),
-    signal: AbortSignal.timeout(Math.max(deadline - Date.now(), 1)),
+    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
     cache: "no-store",
   });
   // The body is never logged: it holds the token.
@@ -125,7 +129,8 @@ export async function searchAmazon(query: string, maxPrice: number | null, deadl
   if (hit) return { items: hit, cached: true };
 
   try {
-    const token = await accessToken(deadline);
+    let token = await accessToken();
+    let renewed = false;
     for (let tries = 0; tries < 2; tries++) {
       if (!(await turn(deadline))) return { error: "rate" };
       const res = await fetch(SEARCH_URL, {
@@ -147,9 +152,15 @@ export async function searchAmazon(query: string, maxPrice: number | null, deadl
         await sleep(1000);
         continue;
       }
+      // Token expired or revoked early: get a new one and try once more.
       if (res.status === 401) {
         held = null;
         await redis?.del(TOKEN_KEY).catch(() => {});
+        if (!renewed && tries === 0 && Date.now() + 500 < deadline) {
+          renewed = true;
+          token = await accessToken();
+          continue;
+        }
       }
       if (!res.ok) return { error: `http ${res.status}` };
       const data = (await res.json()) as { searchResult?: { items?: RawItem[] } };

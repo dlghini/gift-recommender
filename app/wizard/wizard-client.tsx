@@ -636,7 +636,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             name: gift.name,
             price: gift.price,
             rationale: gift.rationale,
-            url: buildBuyUrl(gift, form.budget),
+            // A matched Amazon product is kept as a plain product link (ASINs may be stored);
+            // its price and photo are not.
+            url: gift.listing?.store === "amazon" && gift.listing.asin
+              ? `https://www.amazon.com/dp/${encodeURIComponent(gift.listing.asin)}?tag=gwfinder-20`
+              : buildBuyUrl(gift, form.budget),
             imageUrl: gift.imageUrl ?? null,
           }),
         }).catch(() => {});
@@ -695,7 +699,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     posthog?.capture("buy_clicked", {
       gift: gift.name,
       store: gift.store,
-      price: gift.listing?.priceLabel ?? gift.price,
+      // Amazon's price may not be kept past a day, so analytics gets the finder's own estimate.
+      price: gift.listing && gift.listing.store !== "amazon" ? gift.listing.priceLabel : gift.price,
       ...(gift.listing && (gift.listing.store === "amazon" ? { amazon_product: true, asin: gift.listing.asin } : { etsy_listing: true })),
       ...(gift.activity && gift.store === "viator" && { activity: gift.activity }),
       ...form,
