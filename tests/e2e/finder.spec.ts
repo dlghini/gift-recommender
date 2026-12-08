@@ -215,7 +215,10 @@ test("a matched Amazon product shows its price, links to the product and is neve
   await expect(page.getByRole("heading", { name: "3 gifts they'll love" })).toBeVisible();
   await expect(page.getByText("On Amazon: Test Cast Iron Skillet, 12 inch")).toBeVisible();
   await expect(page.getByText("$64.99")).toBeVisible();
-  await expect(page.getByText(/Amazon prices as of .*Certain content that appears on this site comes from Amazon/)).toBeVisible();
+  await expect(page.getByText(/Certain content that appears on this site comes from Amazon/)).toBeVisible();
+  await expect(page.getByText(/Amazon prices as of/)).toHaveCount(0);
+  await page.getByText("Amazon price details").click();
+  await expect(page.getByText(/at the time of purchase will apply to the purchase of this product/)).toBeVisible();
 
   // The button opens Amazon's own product link, unchanged.
   await page.getByRole("button", { name: "See it on Amazon" }).click();

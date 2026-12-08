@@ -741,11 +741,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     runEvent(gift.runId ?? runIdRef.current, "pick_rated", { gift: gift.name, rating });
   };
 
-  // The oldest Amazon price on the page, shown with Amazon's required notice.
-  const amazonTimes = gifts.flatMap((g) => (g.listing?.store === "amazon" && g.listing.asOf ? [Date.parse(g.listing.asOf)] : []));
-  const amazonAsOf = amazonTimes.length
-    ? new Date(Math.min(...amazonTimes)).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
-    : null;
+  // Amazon's license (IP License 2(i), 2(k)) needs two notices wherever its titles and
+  // prices show. No time stamp: prices are refreshed at least hourly (1-hour cache).
+  const hasAmazon = gifts.some((g) => g.listing?.store === "amazon");
 
   if (step === "results") {
     return (
@@ -897,10 +895,21 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
 
           <AffiliateDisclosure className="mt-4" />
-          {amazonAsOf && (
-            <p className="mt-2 text-xs text-stone-400">
-              Amazon prices as of {amazonAsOf}. Product prices and availability are accurate as of the date/time indicated and are subject to change. Certain content that appears on this site comes from Amazon. This content is provided &quot;as is&quot; and is subject to change or removal at any time.
-            </p>
+          {hasAmazon && (
+            <div className="mt-2 text-xs text-stone-400">
+              <p>
+                Certain content that appears on this site comes from Amazon. This content is provided &quot;as is&quot; and is
+                subject to change or removal at any time.
+              </p>
+              <details className="mt-1">
+                <summary className="cursor-pointer underline underline-offset-2">Amazon price details</summary>
+                <p className="mt-1">
+                  Product prices and availability are accurate as of the date/time indicated and are subject to change. Any
+                  price and availability information displayed on Amazon.com at the time of purchase will apply to the
+                  purchase of this product.
+                </p>
+              </details>
+            </div>
           )}
 
           {gifts.find((g) => g.runId)?.runId && (
