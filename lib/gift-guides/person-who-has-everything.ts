@@ -6,7 +6,7 @@ export const personWhoHasEverything: GiftGuide = {
   h1: "Gifts for the Person Who Has Everything",
   title: "Gifts for the Person Who Has Everything",
   description:
-    "Gift ideas for someone who needs nothing: experiences, consumables that get used up, deeply personal keepsakes, and gifts that give to someone else.",
+    "Gift ideas for someone who needs nothing: experiences, consumables that get used up, and personal keepsakes tied to one memory or place.",
   intro: [
     "Someone who “has everything” has run out of shelf space, not out of things they would enjoy. The trick is to stop shopping for objects. Give an experience they will talk about, something good enough to use up, a keepsake tied to a specific memory, or a gift that helps someone else in their name.",
     "Consumables are underrated here. A person with a full house will still finish a box of great olive oil, a rare bottle, or a tin of single-origin coffee, and there is nothing left to store afterwards. Personal beats expensive: a photo book from one particular year lands harder than another gadget.",
@@ -34,13 +34,13 @@ export const personWhoHasEverything: GiftGuide = {
       ],
     },
     {
-      heading: "Personal, and giving onward",
+      heading: "Personal keepsakes",
       picks: [
         { name: "A photo book from one specific year or trip", price: "$30–$80", why: "Well-designed and printed, about one occasion. Beats a gadget every time.", tags: ["Personalized", "Keepsake"], store: "etsy", searchQuery: "custom photo book hardcover" },
         { name: "A custom star map or coordinates print", price: "$25–$60", why: "The sky on a date that matters to them, or the coordinates of a place they love.", tags: ["Personalized", "Keepsake", "Art"], store: "etsy", searchQuery: "custom star map print date" },
         { name: "An engraved keepsake box or pen", price: "$30–$90", why: "One well-made object with their initials, for the desk or the shelf.", tags: ["Personalized", "Keepsake", "Luxury"], store: "etsy", searchQuery: "personalized wooden keepsake box engraved" },
-        { name: "A donation in their name to a cause they back", price: "$25–$150", why: "For the person who genuinely needs nothing. Pick a cause they actually care about and pair it with a card.", tags: ["Keepsake"], store: "amazon", searchQuery: "charity gift donation card" },
-        { name: "A tree, hive, or animal sponsored in their name", price: "$30–$100", why: "A symbolic gift with a certificate. Sentimental without adding to the shelf.", tags: ["Keepsake", "Experience"], store: "amazon", searchQuery: "sponsor a tree gift certificate" },
+        { name: "An illustration of their home", price: "$40–$120", why: "A drawing or watercolor of the house they live in now, or one they grew up in. Made from a photo, and it goes on the wall.", tags: ["Personalized", "Keepsake", "Art"], store: "etsy", searchQuery: "custom house portrait illustration" },
+        { name: "A family recipe printed on a tea towel", price: "$25–$45", why: "A recipe in a parent's or grandparent's handwriting, printed on linen. It gets used, and it means something.", tags: ["Personalized", "Keepsake", "Food"], store: "etsy", searchQuery: "handwritten recipe tea towel" },
       ],
     },
   ],
@@ -52,5 +52,5 @@ export const personWhoHasEverything: GiftGuide = {
   ],
   related: ["men-who-have-everything", "women-who-have-everything", "white-elephant"],
   published: "2026-08-27",
-  updated: "2026-11-30",
+  updated: "2026-12-07",
 };
