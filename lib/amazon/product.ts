@@ -46,7 +46,7 @@ export const toListing = (item: AmazonItem): AmazonListing => ({
  * cap, so an idea whose real product costs more than the budget shows up as
  * "over" (and the page can swap it) instead of matching a cheaper look-alike.
  * Products inside the budget are offered to the match check first; a somewhat
- * cheaper exact match (down to half the budget's floor) still counts.
+ * cheaper exact match (down to 80% of the budget's floor, e.g. $200 on $250+) still counts.
  */
 export async function findAmazonProduct(
   idea: { name: string; searchQuery: string; rationale?: string },
@@ -62,7 +62,7 @@ export async function findAmazonProduct(
     const found = await searchAmazon(idea.searchQuery || idea.name, null, deadline);
     if ("error" in found) return done({ result: "error", error: found.error });
     // Far under the budget is a different gift (or an odd third-party price), not a bargain.
-    const lowest = band ? band[0] / 2 : 0;
+    const lowest = band ? band[0] * 0.8 : 0;
     const priced = found.items.filter((i) => i.price >= lowest);
     const fits = (i: AmazonItem) => fitsBudget(budget, `$${i.price}`);
     const affordable = (i: AmazonItem) => maxPrice === null || i.price <= maxPrice;
