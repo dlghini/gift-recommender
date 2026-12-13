@@ -1157,10 +1157,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Timing (10 real searches, local prod build, on vs off): +1.7s median, +2.9s worst (first version +2.0s / +4.4s). 4 over picks, 3 swapped (Steam Deck, Garmin Venu 3, Switch OLED). Matches 17 of 25 Amazon cards, down from 22 of 29; watch the match rate on real traffic (titles aren't logged, by design).
 - Local timing runs share one rate-limit key ("anonymous"); the timing script sent a test-only x-forwarded-for to get its own count.
 
-### Phase 110: Finder repeat tries (2026-12-13) — branch `feature/finder-repeat-tries`, NOT LIVE (awaiting Daniel's go-ahead)
+### Phase 110: Finder repeat tries (2026-12-13) — LIVE (PR #110, squash e090af6)
 - Why: on 12/13 one shopper pressed "Try different gifts" through 33 sets with no typed note. Every reopened page lost the already-shown list, so the same picks came back. Their browser storage was wiped each time (likely a private tab); only the page address survived.
 - Shown gift names, shown activities and the try count now travel in the results address (`?r=`), packed as one `|`-joined string: first 15 + last 30 names, 40 characters each. Worst-case address about 9.5K characters; live site accepted 11.5K. The Share button copies a link without them. The typed note still never goes in the address, so it's lost on reload (existing behavior).
 - From the third set with no typed note, the results ask "Not quite right? Tell us one thing about them." The answer joins the search as the note. A failed search keeps what was typed and no longer counts as a try.
 - Events: `detail_prompt_shown` (once per search), `added_detail` true/false on `regenerate_clicked`.
 - Test: fourth case in `tests/e2e/finder.spec.ts` (reload with storage cleared, box, failed search, note not in address).
 - Judge at 1/5 or 20 box views, whichever is later: keep if 15%+ of people shown the box use it; otherwise remove it. The reload fix stays either way.
+- Live check 12/13 (internal, parent 60+, 4 real searches): 12 different gifts across 4 sets, including after reopening the address in a clean browser; box appeared at set 3 only; a birdwatching note gave 2 of 3 birding picks; Share link carried no list; no errors.
