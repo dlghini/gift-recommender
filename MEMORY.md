@@ -1165,3 +1165,10 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Test: fourth case in `tests/e2e/finder.spec.ts` (reload with storage cleared, box, failed search, note not in address).
 - Judge at 1/5 or 20 box views, whichever is later: keep if 15%+ of people shown the box use it; otherwise remove it. The reload fix stays either way.
 - Live check 12/13 (internal, parent 60+, 4 real searches): 12 different gifts across 4 sets, including after reopening the address in a clean browser; box appeared at set 3 only; a birdwatching note gave 2 of 3 birding picks; Share link carried no list; no errors.
+
+### Phase 111: Finder keeps the typed note through sign-in and reloads (2026-12-13) — branch `fix/finder-keep-note`, NOT LIVE (awaiting Daniel's go-ahead)
+- Bug (seen on a real shopper 12/13): tapping Sign in loads the sign-in code, which rebuilds the finder from its address. The typed note and city aren't in the address, so later picks ignored them.
+- Both are now kept in sessionStorage (`RESUME_NOTE_KEY`, lib/sign-in-redirect.ts) next to the results, and restored only when the address matches the results this tab saved. A shared link never carries or picks up a note. A browser that wipes its storage still loses the note; the Phase 110 box covers that.
+- Also fixed: a "~" in a pick could put a "+" in the results address, which broke reloading it.
+- Known, not fixed: tapping Sign in partway through the questions clears the answers (answers are only saved once results show).
+- Test: fifth case in `tests/e2e/finder.spec.ts`.
