@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ClerkProvider, useClerk } from "@clerk/nextjs";
-import { signInRedirect } from "@/lib/sign-in-redirect";
+import { markFinderRebuild, signInRedirect } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
 
 // Rendering <ClerkProvider> loads Clerk's full cross-origin script
@@ -74,6 +74,7 @@ export function LazyClerkProvider({
   }, [pathname]);
 
   function requestClerk() {
+    if (!wantsClerk) markFinderRebuild();
     setPendingSignIn(true);
     setWantsClerk(true);
   }

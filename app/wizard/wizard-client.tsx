@@ -21,7 +21,7 @@ import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
 import { GiftArt } from "@/components/gift-art";
 import { buildAmazonUrl, buildViatorSearchLink } from "@/lib/affiliate";
-import { RESUME_KEY, RESUME_NOTE_KEY } from "@/lib/sign-in-redirect";
+import { RESUME_ANSWERS_KEY, RESUME_KEY, RESUME_NOTE_KEY, takeFinderRebuild } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import { searchErrorMessage } from "@/lib/search-error";
 
@@ -74,6 +74,24 @@ function readTypedNote(encoded: string): { freetext: string; city: string } {
     };
   } catch {
     return { freetext: "", city: "" };
+  }
+}
+
+// The questions answered so far, for someone who signs in before reaching results.
+type Answers = {
+  step: 1 | 2 | 3 | 4;
+  form: FormState;
+  city: string;
+  lovedOne: { name: string } | null;
+  prefilledSteps: { s1: boolean; s2: boolean; s3: boolean };
+};
+
+function readAnswers(): Answers | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(RESUME_ANSWERS_KEY) ?? "null") as Answers | null;
+    return saved && [1, 2, 3, 4].includes(saved.step) && Array.isArray(saved.form?.interests) ? saved : null;
+  } catch {
+    return null;
   }
 }
 
@@ -380,8 +398,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     applyInternalParam();
     const params = new URLSearchParams(window.location.search);
     // "resume" is the way back to your results after signing in.
+    const rebuilding = takeFinderRebuild();
     let resumed: string | null = null;
-    if (params.has("resume")) {
+    if (params.get("resume") === "1") {
       try {
         resumed = sessionStorage.getItem(RESUME_KEY);
       } catch {
@@ -405,6 +424,22 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       }
       setLoadingLovedOne(false);
       return;
+    }
+    const answers = rebuilding || params.get("resume") === "answers" ? readAnswers() : null;
+    if (answers) {
+      setForm(answers.form);
+      setRecipientCity(answers.city);
+      setLovedOne(answers.lovedOne);
+      setPrefilledSteps(answers.prefilledSteps);
+      setStep(answers.step);
+      setLoadingLovedOne(false);
+      return;
+    }
+    // A fresh start: answers left from an earlier search in this tab must not come back.
+    try {
+      sessionStorage.removeItem(RESUME_ANSWERS_KEY);
+    } catch {
+      // storage unavailable: nothing was kept
     }
     const lovedOneId = params.get("lovedOneId");
     if (lovedOneId) {
@@ -443,7 +478,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   useEffect(() => {
     if (!isSignedIn) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("r") || params.get("resume") || params.get("lovedOneId")) return;
+    if (params.get("r") || params.get("resume") === "1" || params.get("lovedOneId")) return;
     fetch("/api/loved-ones")
       .then((res) => res.json())
       .then((data) => setSavedProfiles(Array.isArray(data.lovedOnes) ? data.lovedOnes : []))
@@ -481,6 +516,25 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [step, gifts, form, seenGifts, seenActivities, attempt, recipientCity]);
+
+  // Kept while the questions are open, in case signing in interrupts them. The first
+  // render is skipped: it's still blank, and would wipe the answers being restored.
+  const answersReadyRef = useRef(false);
+  useEffect(() => {
+    if (!answersReadyRef.current) {
+      answersReadyRef.current = true;
+      return;
+    }
+    if (typeof step !== "number") return;
+    try {
+      sessionStorage.setItem(
+        RESUME_ANSWERS_KEY,
+        JSON.stringify({ step, form, city: recipientCity, lovedOne, prefilledSteps } satisfies Answers)
+      );
+    } catch {
+      // storage unavailable: signing in starts the questions over
+    }
+  }, [step, form, recipientCity, lovedOne, prefilledSteps]);
 
   const handleShare = async () => {
     await navigator.clipboard.writeText(

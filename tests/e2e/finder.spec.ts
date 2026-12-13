@@ -354,3 +354,59 @@ test("signing in or reloading keeps the typed note and city, a shared link doesn
   await expect.poll(() => recommendBodies.length).toBe(4);
   expect(recommendBodies[3]).toMatchObject({ relationship: "Friend", freetext: "", recipientCity: "" });
 });
+
+test("signing in partway through the questions keeps the answers", async ({ page }) => {
+  const { recommendBodies } = await stubNetworkAndPopups(page);
+  const question = page.getByRole("heading", { name: "What are they into?" });
+  const note = page.getByPlaceholder("Anything else we should know? (optional)");
+  const next = page.getByRole("button", { name: "Next →" });
+  const signIn = page.getByRole("button", { name: "Sign in" }).first();
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Parent", exact: true }).click();
+  await page.getByRole("button", { name: "60+", exact: true }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Holiday" }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Travel", exact: true }).click();
+  await note.fill("sailing");
+  await page.getByLabel(/Where do they live/).fill("Denver");
+
+  await page.route(/clerk\.(accounts\.dev|thegiftwhisperer\.gifts)/, (route) => route.abort());
+  await question.evaluate((el) => el.setAttribute("data-before", "1"));
+  await signIn.click();
+  await expect(page.locator("h1[data-before]")).toHaveCount(0);
+  await expect(question).toBeVisible();
+  await expect(note).toHaveValue("sailing");
+  await expect(page.getByLabel(/Where do they live/)).toHaveValue("Denver");
+  await page.unroute(/clerk\.(accounts\.dev|thegiftwhisperer\.gifts)/);
+
+  // Where a finished sign-in lands.
+  await page.goto("/wizard?resume=answers");
+  await expect(note).toHaveValue("sailing");
+  await next.click();
+  await page.getByRole("button", { name: "$25 – $50" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+  await expect(page.getByRole("heading", { name: "3 gifts they'll love" })).toBeVisible();
+  expect(recommendBodies[0]).toMatchObject({
+    relationship: "Parent",
+    ageRange: "60+",
+    occasion: "Holiday",
+    interests: ["Travel"],
+    freetext: "sailing",
+    recipientCity: "Denver",
+  });
+
+  // Opening the finder normally still starts fresh.
+  await page.goto("/wizard");
+  const first = page.getByRole("heading", { name: "Who are you buying for?" });
+  await expect(first).toBeVisible();
+  await expect(next).toBeDisabled();
+
+  // Signing in before answering anything must not bring back the earlier search.
+  await page.route(/clerk\.(accounts\.dev|thegiftwhisperer\.gifts)/, (route) => route.abort());
+  await first.evaluate((el) => el.setAttribute("data-before", "1"));
+  await signIn.click();
+  await expect(page.locator("h1[data-before]")).toHaveCount(0);
+  await expect(first).toBeVisible();
+  await expect(next).toBeDisabled();
+});
