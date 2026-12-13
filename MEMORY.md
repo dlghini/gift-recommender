@@ -1166,9 +1166,15 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Judge at 1/5 or 20 box views, whichever is later: keep if 15%+ of people shown the box use it; otherwise remove it. The reload fix stays either way.
 - Live check 12/13 (internal, parent 60+, 4 real searches): 12 different gifts across 4 sets, including after reopening the address in a clean browser; box appeared at set 3 only; a birdwatching note gave 2 of 3 birding picks; Share link carried no list; no errors.
 
-### Phase 111: Finder keeps the typed note through sign-in and reloads (2026-12-13) — branch `fix/finder-keep-note`, NOT LIVE (awaiting Daniel's go-ahead)
+### Phase 111: Finder keeps the typed note through sign-in and reloads (2026-12-13) — LIVE (PR #112, squash 7acd843; live check passed)
 - Bug (seen on a real shopper 12/13): tapping Sign in loads the sign-in code, which rebuilds the finder from its address. The typed note and city aren't in the address, so later picks ignored them.
 - Both are now kept in sessionStorage (`RESUME_NOTE_KEY`, lib/sign-in-redirect.ts) next to the results, and restored only when the address matches the results this tab saved. A shared link never carries or picks up a note. A browser that wipes its storage still loses the note; the Phase 110 box covers that.
 - Also fixed: a "~" in a pick could put a "+" in the results address, which broke reloading it.
-- Known, not fixed: tapping Sign in partway through the questions clears the answers (answers are only saved once results show).
 - Test: fifth case in `tests/e2e/finder.spec.ts`.
+
+### Phase 112: Finder keeps answers when someone signs in partway (2026-12-13) — branch `fix/finder-keep-answers`, NOT LIVE (awaiting Daniel's go-ahead)
+- Bug: tapping Sign in before reaching results rebuilt the finder at step 1 with every answer gone.
+- Answers, step, city and prefill state are kept in sessionStorage (`RESUME_ANSWERS_KEY`) while the questions are open. They're restored only when the sign-in code rebuilds the page (`markFinderRebuild` / `takeFinderRebuild`, lib/sign-in-redirect.ts) or when a finished sign-in lands on `/wizard?resume=answers`. Opening the finder normally starts fresh and clears them.
+- Signing in while the first search is loading returns to the budget step with answers kept; that one search is dropped.
+- Not tested: a real finished sign-up (needs a real account). The test opens the address it lands on.
+- Test: sixth case in `tests/e2e/finder.spec.ts`.
