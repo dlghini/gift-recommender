@@ -1172,7 +1172,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Also fixed: a "~" in a pick could put a "+" in the results address, which broke reloading it.
 - Test: fifth case in `tests/e2e/finder.spec.ts`.
 
-### Phase 112: Finder keeps answers when someone signs in partway (2026-12-13) — branch `fix/finder-keep-answers`, NOT LIVE (awaiting Daniel's go-ahead)
+### Phase 112: Finder keeps answers when someone signs in partway (2026-12-13) — LIVE (PR #113, squash 88f015a; live check passed)
 - Bug: tapping Sign in before reaching results rebuilt the finder at step 1 with every answer gone.
 - Answers, step, city and prefill state are kept in sessionStorage (`RESUME_ANSWERS_KEY`) while the questions are open. They're restored only when the sign-in code rebuilds the page (`markFinderRebuild` / `takeFinderRebuild`, lib/sign-in-redirect.ts) or when a finished sign-in lands on `/wizard?resume=answers`. Opening the finder normally starts fresh and clears them.
 - Signing in while the first search is loading returns to the budget step with answers kept; that one search is dropped.
