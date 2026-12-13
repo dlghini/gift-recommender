@@ -234,3 +234,68 @@ test("a matched Amazon product shows its price, links to the product and is neve
   expect(saved).not.toContain("$64.99");
   expect(pageErrors).toEqual([]);
 });
+
+test("a reload keeps the shown list, and repeat tries ask for a detail", async ({ page }) => {
+  const { recommendBodies, unexpected } = await stubNetworkAndPopups(page);
+  let call = 0;
+  let fail = false;
+  await page.route("**/api/recommend", async (route) => {
+    recommendBodies.push(route.request().postDataJSON());
+    if (fail) return route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+    call += 1;
+    const gifts = fixture.gifts.map((g, i) => ({ ...g, name: `Set ${call} gift ${i + 1}` }));
+    // An emoji sitting right on the cut must not break the address.
+    gifts[1].name = `${gifts[1].name} ${"x".repeat(26)}🎁 boxed`;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...fixture, gifts }) });
+  });
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Parent", exact: true }).click();
+  await page.getByRole("button", { name: "60+", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Holiday" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Travel", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "$25 – $50" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+
+  const another = page.getByRole("button", { name: "Try different gifts" });
+  const box = page.getByLabel("Not quite right? Tell us one thing about them.");
+  await expect(page.getByRole("heading", { name: "Set 1 gift 1" })).toBeVisible();
+  await another.click();
+  await expect(page.getByRole("heading", { name: "Set 2 gift 1" })).toBeVisible();
+  await expect(box).toHaveCount(0);
+
+  // A reopened private tab keeps only the address: storage is gone.
+  await page.evaluate(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    localStorage.setItem("gw_internal", "1");
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Set 2 gift 1" })).toBeVisible();
+  await another.click();
+  await expect(page.getByRole("heading", { name: "Set 3 gift 1" })).toBeVisible();
+  expect(recommendBodies.at(-1)).toMatchObject({ attempt: 3 });
+  expect(recommendBodies.at(-1)?.exclude).toEqual(expect.arrayContaining(["Set 1 gift 1", "Set 2 gift 3"]));
+
+  // Third set with no note: the box appears. A failed search keeps what was typed.
+  await box.fill("Just took up birdwatching");
+  fail = true;
+  await page.getByRole("button", { name: "Try again with this" }).click();
+  await expect(page.getByText(/We couldn't get new picks/)).toBeVisible();
+  await expect(box).toHaveValue("Just took up birdwatching");
+  fail = false;
+  await page.getByRole("button", { name: "Try again with this" }).click();
+  await expect(page.getByRole("heading", { name: "Set 4 gift 1" })).toBeVisible();
+  // The failed try isn't counted.
+  expect(recommendBodies.at(-1)).toMatchObject({ freetext: "Just took up birdwatching", attempt: 4 });
+  await expect(box).toHaveCount(0);
+
+  // The typed note never reaches the address bar.
+  const payload = new URL(page.url()).searchParams.get("r") ?? "";
+  const decoded = decodeURIComponent(Buffer.from(payload, "base64").toString("latin1"));
+  expect(decoded).toContain("Set 1 gift 1");
+  expect(decoded).not.toContain("birdwatching");
+  expect(unexpected).toEqual([]);
+});

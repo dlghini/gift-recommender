@@ -27,18 +27,41 @@ import { searchErrorMessage } from "@/lib/search-error";
 
 // The payload goes into the address bar, so it travels to shared links and
 // analytics tools. What someone typed about a person stays out of it.
-function encodeSharePayload(form: FormState, gifts: GiftResult[]): string {
+function encodeSharePayload(form: FormState, gifts: GiftResult[], progress?: SearchProgress): string {
   const picks = gifts.map((gift) => ({ ...gift, listing: undefined }));
-  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts: picks })));
+  return btoa(encodeURIComponent(JSON.stringify({ form: { ...form, freetext: "" }, gifts: picks, ...progress })));
 }
 
-function decodeSharePayload(encoded: string): { form: FormState; gifts: GiftResult[] } | null {
+function decodeSharePayload(encoded: string): ({ form: FormState; gifts: GiftResult[] } & Partial<SearchProgress>) | null {
   try {
     return JSON.parse(decodeURIComponent(atob(encoded)));
   } catch {
     return null;
   }
 }
+
+// What has already been shown, so "Try different gifts" doesn't repeat itself
+// after a reload. It sits in the address because a private tab that gets
+// reopened keeps its address and loses its storage. The Share button leaves it out.
+// Both lists are joined into one string each, which takes far less room once encoded.
+type SearchProgress = { seen: string; seenActivities: string; attempt: number };
+
+// Very long addresses get refused, so a long list loses its middle. The first names
+// stay because they're the obvious picks, the ones most likely to come back.
+const SEEN_FIRST = 15;
+const SEEN_LAST = 30;
+const SEEN_NAME_LENGTH = 40;
+
+function packNames(names: string[]): string {
+  const kept = names.length > SEEN_FIRST + SEEN_LAST ? [...names.slice(0, SEEN_FIRST), ...names.slice(-SEEN_LAST)] : names;
+  // Array.from keeps an emoji whole; half of one can't be encoded.
+  return kept.map((name) => Array.from(name.replaceAll("|", " ")).slice(0, SEEN_NAME_LENGTH).join("").trim()).join("|");
+}
+
+const unpackNames = (value: unknown): string[] => (typeof value === "string" ? value.split("|").filter(Boolean) : []);
+
+// With no typed note, the third set of picks is when we ask for a detail.
+const ASK_FOR_DETAIL_AT = 3;
 
 // Maps a reminder's occasionKey (lib/reminders.ts: "birthday" | "anniversary" | a
 // holiday key) to one of the wizard's own OCCASIONS labels below. Holiday keys
@@ -257,6 +280,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     budget: "",
     giftPreference: "both",
   });
+  // What's typed in the "tell us one thing about them" box on the results.
+  const [detail, setDetail] = useState("");
+  const detailPromptSeenRef = useRef(false);
   const [copied, setCopied] = useState(false);
   const [emailValue, setEmailValue] = useState("");
   const [emailStatus, setEmailStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -354,6 +380,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       if (decoded) {
         setForm(decoded.form);
         setGifts(decoded.gifts);
+        const seen = unpackNames(decoded.seen);
+        setSeenGifts(seen.length > 0 ? seen : decoded.gifts.map((g) => g.name));
+        setSeenActivities(unpackNames(decoded.seenActivities));
+        if (Number.isInteger(decoded.attempt)) setAttempt(decoded.attempt as number);
         setStep("results");
       }
       setLoadingLovedOne(false);
@@ -418,7 +448,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
 
   useEffect(() => {
     if (step === "results" && gifts.length > 0) {
-      const encoded = encodeSharePayload(form, gifts);
+      const encoded = encodeSharePayload(form, gifts, {
+        seen: packNames(seenGifts),
+        seenActivities: packNames(seenActivities),
+        attempt,
+      });
       window.history.replaceState(null, "", `?r=${encoded}`);
       try {
         sessionStorage.setItem(RESUME_KEY, encoded);
@@ -428,10 +462,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     } else if (step !== "results" && step !== "loading") {
       window.history.replaceState(null, "", window.location.pathname);
     }
-  }, [step, gifts, form]);
+  }, [step, gifts, form, seenGifts, seenActivities, attempt]);
 
   const handleShare = async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(
+      `${window.location.origin}${window.location.pathname}?r=${encodeSharePayload(form, gifts)}`
+    );
     setCopied(true);
     posthog?.capture("results_shared");
     runEvent(runIdRef.current, "results_shared", {});
@@ -454,7 +490,16 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             ? form.budget !== ""
             : false;
 
-  const fetchRecommendations = async (isRegenerate = false) => {
+  const askForDetail = step === "results" && attempt >= ASK_FOR_DETAIL_AT && form.freetext.trim() === "";
+  useEffect(() => {
+    if (!askForDetail || detailPromptSeenRef.current) return;
+    detailPromptSeenRef.current = true;
+    posthog?.capture("detail_prompt_shown", { attempt });
+  }, [askForDetail, attempt, posthog]);
+
+  // `addedDetail` is a note typed on the results; it joins the answers once the search works.
+  const fetchRecommendations = async (isRegenerate = false, addedDetail?: string) => {
+    const search = addedDetail ? { ...form, freetext: addedDetail } : form;
     const nextAttempt = attempt + 1;
     const exclude = [...seenGifts, ...gifts.map((g) => g.name)];
     setAttempt(nextAttempt);
@@ -468,10 +513,10 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     const isInternal = getIsInternal();
 
     if (isRegenerate) {
-      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, ...form });
-      runEvent(runId, "regenerate_clicked", { attempt: nextAttempt });
+      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, added_detail: !!addedDetail, ...search });
+      runEvent(runId, "regenerate_clicked", { attempt: nextAttempt, added_detail: !!addedDetail });
     } else {
-      posthog?.capture("wizard_completed", { ...form, has_city: recipientCity.trim() !== "" });
+      posthog?.capture("wizard_completed", { ...search, has_city: recipientCity.trim() !== "" });
     }
     let status: number | undefined;
     let serverError: unknown;
@@ -480,7 +525,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
+          ...search,
           attempt: nextAttempt,
           exclude,
           excludeActivities: seenActivities,
@@ -499,7 +544,11 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       setSeenActivities((prev) => [...prev, ...results.flatMap((g) => (g.activity && g.type === "experience" ? [g.activity] : []))]);
       setNotice(data.notice ?? null);
       setGifts(results);
-      lastSearchRef.current = form;
+      lastSearchRef.current = search;
+      if (addedDetail) {
+        setForm(search);
+        setDetail("");
+      }
       setStep("results");
       posthog?.capture("recommendations_shown", { attempt: nextAttempt, gifts: results.map((g) => g.name) });
       runEvent(runId, "results_shown", { attempt: nextAttempt, count: results.length });
@@ -507,6 +556,8 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     } catch (e) {
       const raw = e instanceof Error ? e.message : String(e);
       setApiError(searchErrorMessage(status, serverError));
+      // Nothing was shown, so it doesn't count as a try.
+      setAttempt(attempt);
       // Asking for different picks must never cost someone the ones they have.
       if (isRegenerate) {
         runIdRef.current = previousRunId;
@@ -514,7 +565,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       } else {
         setStep(4);
       }
-      posthog?.capture("recommendations_error", { error: raw, status, ...form });
+      posthog?.capture("recommendations_error", { error: raw, status, ...search });
     }
   };
 
@@ -554,7 +605,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
 
   const back = () => {
     setApiError(null);
-    if (step === "results") { setStep(4); setAttempt(0); setSeenGifts([]); setSeenActivities([]); }
+    if (step === "results") { setStep(4); setAttempt(0); setSeenGifts([]); setSeenActivities([]); setDetail(""); detailPromptSeenRef.current = false; }
     else if (typeof step === "number" && step > 1) {
       let target = step - 1;
       if (target === 3 && prefilledSteps.s3) target = 2;
@@ -788,6 +839,33 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
             <p role="status" className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-stone-700">
               {notice}
             </p>
+          )}
+          {askForDetail && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (detail.trim()) void fetchRecommendations(true, detail.trim());
+              }}
+              className={cn("mb-4 rounded-2xl border border-amber-200 bg-white px-5 py-4", NO_CAPTURE)}
+            >
+              <label htmlFor="results-detail" className="font-heading text-base text-stone-900">
+                Not quite right? Tell us one thing about them.
+              </label>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <Input
+                  id="results-detail"
+                  value={detail}
+                  onChange={(e) => setDetail(e.target.value)}
+                  maxLength={200}
+                  autoComplete="off"
+                  placeholder="For example, they just took up birdwatching"
+                  className="border-stone-200 text-base focus:border-amber-400"
+                />
+                <Button type="submit" disabled={!detail.trim()} className="shrink-0 cursor-pointer bg-amber-600 text-white hover:bg-amber-700">
+                  Try again with this
+                </Button>
+              </div>
+            </form>
           )}
 
           <div className="flex flex-col gap-4">
