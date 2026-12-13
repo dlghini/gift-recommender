@@ -21,7 +21,7 @@ import { CLERK_ENABLED } from "@/lib/clerk-enabled";
 import { INTERESTS } from "@/lib/interests";
 import { GiftArt } from "@/components/gift-art";
 import { buildAmazonUrl, buildViatorSearchLink } from "@/lib/affiliate";
-import { RESUME_KEY } from "@/lib/sign-in-redirect";
+import { RESUME_KEY, RESUME_NOTE_KEY } from "@/lib/sign-in-redirect";
 import { NO_CAPTURE } from "@/lib/analytics-privacy";
 import { searchErrorMessage } from "@/lib/search-error";
 
@@ -62,6 +62,20 @@ const unpackNames = (value: unknown): string[] => (typeof value === "string" ? v
 
 // With no typed note, the third set of picks is when we ask for a detail.
 const ASK_FOR_DETAIL_AT = 3;
+
+// The note and city typed for the results at this address, if this tab is where they
+// were typed. Anything else, like a friend's shared link, must not pick them up.
+function readTypedNote(encoded: string): { freetext: string; city: string } {
+  try {
+    const note = sessionStorage.getItem(RESUME_KEY) === encoded ? JSON.parse(sessionStorage.getItem(RESUME_NOTE_KEY) ?? "{}") : {};
+    return {
+      freetext: typeof note.freetext === "string" ? note.freetext : "",
+      city: typeof note.city === "string" ? note.city : "",
+    };
+  } catch {
+    return { freetext: "", city: "" };
+  }
+}
 
 // Maps a reminder's occasionKey (lib/reminders.ts: "birthday" | "anniversary" | a
 // holiday key) to one of the wizard's own OCCASIONS labels below. Holiday keys
@@ -374,11 +388,14 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
         // storage unavailable: start the finder fresh
       }
     }
-    const r = params.get("r") ?? resumed;
+    // A "+" in the address is read back as a space, which breaks the decoding.
+    const r = params.get("r")?.replaceAll(" ", "+") ?? resumed;
     if (r) {
       const decoded = decodeSharePayload(r);
       if (decoded) {
-        setForm(decoded.form);
+        const typed = readTypedNote(r);
+        setForm({ ...decoded.form, freetext: typed.freetext || decoded.form.freetext || "" });
+        setRecipientCity(typed.city);
         setGifts(decoded.gifts);
         const seen = unpackNames(decoded.seen);
         setSeenGifts(seen.length > 0 ? seen : decoded.gifts.map((g) => g.name));
@@ -456,13 +473,14 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
       window.history.replaceState(null, "", `?r=${encoded}`);
       try {
         sessionStorage.setItem(RESUME_KEY, encoded);
+        sessionStorage.setItem(RESUME_NOTE_KEY, JSON.stringify({ freetext: form.freetext, city: recipientCity }));
       } catch {
         // storage unavailable: signing in returns to an empty finder
       }
     } else if (step !== "results" && step !== "loading") {
       window.history.replaceState(null, "", window.location.pathname);
     }
-  }, [step, gifts, form, seenGifts, seenActivities, attempt]);
+  }, [step, gifts, form, seenGifts, seenActivities, attempt, recipientCity]);
 
   const handleShare = async () => {
     await navigator.clipboard.writeText(

@@ -299,3 +299,58 @@ test("a reload keeps the shown list, and repeat tries ask for a detail", async (
   expect(decoded).not.toContain("birdwatching");
   expect(unexpected).toEqual([]);
 });
+
+test("signing in or reloading keeps the typed note and city, a shared link doesn't", async ({ page }) => {
+  // "~" can put a "+" in the address, which must survive the round trip.
+  const gifts = fixture.gifts.map((g) => ({ ...g, rationale: `${g.rationale} Costs ~~~$40.` }));
+  const { recommendBodies } = await stubNetworkAndPopups(page, { ...fixture, gifts });
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Parent", exact: true }).click();
+  await page.getByRole("button", { name: "31–60", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Holiday" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByPlaceholder("Anything else we should know? (optional)").fill("sailing, barbecue");
+  await page.getByLabel(/Where do they live/).fill("Denver");
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "$25 – $50" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+  const results = page.getByRole("heading", { name: "3 gifts they'll love" });
+  const another = page.getByRole("button", { name: "Try different gifts" });
+  const kept = { freetext: "sailing, barbecue", recipientCity: "Denver" };
+  await expect(results).toBeVisible();
+
+  // Sign in rebuilds the finder around the sign-in code, from the address.
+  await page.route(/clerk\.(accounts\.dev|thegiftwhisperer\.gifts)/, (route) => route.abort());
+  await page.evaluate(() => document.querySelector("h1")?.setAttribute("data-before", "1"));
+  await page.getByRole("button", { name: "Sign in" }).first().click();
+  await expect(page.locator("h1[data-before]")).toHaveCount(0);
+  await expect(results).toBeVisible();
+  await another.click();
+  await expect.poll(() => recommendBodies.length).toBe(2);
+  expect(recommendBodies[1]).toMatchObject(kept);
+  await expect(results).toBeVisible();
+  await page.unroute(/clerk\.(accounts\.dev|thegiftwhisperer\.gifts)/);
+
+  expect(page.url()).toContain("+");
+  await page.reload();
+  await expect(results).toBeVisible();
+  await another.click();
+  await expect.poll(() => recommendBodies.length).toBe(3);
+  expect(recommendBodies[2]).toMatchObject(kept);
+  await expect(results).toBeVisible();
+
+  // Someone else's link opened in the same tab must not pick up this note.
+  const payload = JSON.parse(
+    decodeURIComponent(Buffer.from((new URL(page.url()).searchParams.get("r") ?? "").replaceAll(" ", "+"), "base64").toString("latin1"))
+  );
+  expect(JSON.stringify(payload)).not.toContain("barbecue");
+  expect(JSON.stringify(payload)).not.toContain("Denver");
+  const shared = { form: { ...payload.form, relationship: "Friend" }, gifts: payload.gifts };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(shared))).toString("base64");
+  await page.goto(`/wizard?r=${encoded}`);
+  await expect(results).toBeVisible();
+  await another.click();
+  await expect.poll(() => recommendBodies.length).toBe(4);
+  expect(recommendBodies[3]).toMatchObject({ relationship: "Friend", freetext: "", recipientCity: "" });
+});
