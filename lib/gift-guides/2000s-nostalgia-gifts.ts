@@ -45,7 +45,7 @@ export const nostalgiaGifts2000s: GiftGuide = {
       picks: [
         { name: "Custom mix CD", price: "$8–$20", why: "You send the song list, and an Etsy seller burns the disc and prints a cover. Check that they have something to play it on. If they don't, give it with the CD player above.", bestFor: "A partner, or the friend you traded burned CDs with.", tags: ["Music", "Personalized"], store: "etsy", searchQuery: "custom burned cd mixtape personalized", imageQuery: "compact disc" },
         { name: "2000s trivia card game", price: "$20–$35", why: "Questions about the shows, songs and celebrities they grew up on. It works best when everyone playing is around the same age.", bestFor: "Game nights and birthday parties.", tags: ["Games", "Retro"], store: "amazon", searchQuery: "2000s pop culture trivia game", imageQuery: "playing card game friends" },
-        { name: "A book about the 2000s", price: "$15–$25", why: "Y2K by Colette Shade is a set of essays on what the decade was like to grow up in, and what it left behind. For something lighter, pick a picture-heavy nostalgia book instead.", bestFor: "Readers, and anyone who likes arguing about pop culture.", tags: ["Books", "Reading"], store: "amazon", searchQuery: "y2k how the 2000s became everything", imageQuery: "reading book" },
+        { name: "A book about the 2000s", price: "$15–$25", why: "Y2K by Colette Shade is a set of essays on what the decade was like to grow up in, and what it left behind.", bestFor: "Readers, and anyone who likes arguing about pop culture.", tags: ["Books", "Reading"], store: "amazon", searchQuery: "y2k how the 2000s became everything", imageQuery: "reading book" },
       ],
     },
   ],
