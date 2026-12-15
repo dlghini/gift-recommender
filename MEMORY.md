@@ -1192,3 +1192,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - `npm audit fix`: 28 warnings to 0, lockfile only, no forced upgrades. Most came in through `shadcn`, the setup tool (4.7.0 to 4.24.1). Its stylesheet, imported in `app/globals.css`, only gained utilities we don't use.
 - Boyfriend guide checked, no change: 33 of 37 visitors came from Pinterest, where about 4% click on the husband guide, so 0 clicks is within chance.
 - Reminder card: left until 60 people have seen finder results (53 on 12/15, 0 requests). Remove it if fewer than 3 are confirmed.
+
+### Phase 115: 2000s guide picks reworked (2026-12-15) — branch `content/2000s-picks`, awaiting Daniel's review of the picks
+- Why: 57 visitors and 1 store clicker, against 57 and 11 on the 70s guide. Time on page (27s) and reading depth (82% vs 84%) match, so the picks are the likely cause, not the layout.
+- What people click on the 70s, 80s and 90s guides: consoles, reissued toys, lamps and other decor, candy, books. The 2000s guide had none of these.
+- Out (8): digital photo keychain, trucker hat, sheepskin boots, butterfly clips, body mist, karaoke mic, rhinestone kit, sleeved blanket.
+- In (8): pocket digital camera, refurbished Game Boy Advance SP, Bratz doll, lava lamp, portable CD player, custom mix CD (Etsy), 2000s trivia game, a book about the 2000s. Stock and prices checked through the finder's Amazon and Etsy search on 12/15.
+- Kept (7): iPod, flip phone, gel pens (Daniel's note, the only pick clicked), velour tracksuit, Juicy Tubes, nameplate necklace, charm bracelet. H1 and title unchanged.
+- Gate: next 60 visitors after it goes live. Keep if 5+ people click a store. At 2 or fewer, the picks weren't the cause. Put it back if the Google position falls from 8.2 to worse than 12 at the 1/5 review.
