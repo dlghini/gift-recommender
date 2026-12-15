@@ -1172,9 +1172,16 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Also fixed: a "~" in a pick could put a "+" in the results address, which broke reloading it.
 - Test: fifth case in `tests/e2e/finder.spec.ts`.
 
-### Phase 112: Finder keeps answers when someone signs in partway (2026-12-13) — branch `fix/finder-keep-answers`, NOT LIVE (awaiting Daniel's go-ahead)
+### Phase 112: Finder keeps answers when someone signs in partway (2026-12-13) — LIVE (PR #113, squash 88f015a; live check passed)
 - Bug: tapping Sign in before reaching results rebuilt the finder at step 1 with every answer gone.
 - Answers, step, city and prefill state are kept in sessionStorage (`RESUME_ANSWERS_KEY`) while the questions are open. They're restored only when the sign-in code rebuilds the page (`markFinderRebuild` / `takeFinderRebuild`, lib/sign-in-redirect.ts) or when a finished sign-in lands on `/wizard?resume=answers`. Opening the finder normally starts fresh and clears them.
 - Signing in while the first search is loading returns to the budget step with answers kept; that one search is dropped.
 - Not tested: a real finished sign-up (needs a real account). The test opens the address it lands on.
 - Test: sixth case in `tests/e2e/finder.spec.ts`.
+
+### Phase 113: Nostalgia guides lead the homepage guide list (2026-12-15) — PR #114, merged 2026-12-15 on Daniel's go-ahead
+- The homepage's quiet "Gift guides" text block (bottom of `app/home-client.tsx`) now starts with 70s, 80s, 90s, 2000s and retro. The order is set in `app/page.tsx` (`HOME_FIRST`); every other guide keeps the `GIFT_GUIDES` order, and the /gifts-for index is unchanged. If one of those slugs is ever renamed, update `HOME_FIRST` too.
+- Why: the nostalgia guides bring most Google clicks (28 days to 12/13: 90s 63, 70s 43, 2000s 39, 80s 32) at positions 7.8 to 11.8, and they sat 13th to 17th in the list.
+- Expected effect is tiny: the block is at the bottom of the page and visitors clicked it 2 times in 60 days.
+- Tried and dropped before merge: a line of nostalgia links under the hero button, and a top-left "Top gift guides" list on wide screens. Daniel wants less clutter near the button, and the likely search gain was tiny. Don't re-propose guide links in the hero.
+- Judge at the 1/5 review: positions of the four decade guides vs the 28 days to 12/13 (90s 9.3, 70s 7.8, 2000s 8.2, 80s 11.8).
