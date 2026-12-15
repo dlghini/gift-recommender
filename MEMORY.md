@@ -1179,8 +1179,9 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Not tested: a real finished sign-up (needs a real account). The test opens the address it lands on.
 - Test: sixth case in `tests/e2e/finder.spec.ts`.
 
-### Phase 113: Nostalgia guides lead the homepage guide list (2026-12-15) — branch `content/home-nostalgia-first`, NOT LIVE (awaiting Daniel's go-ahead)
+### Phase 113: Nostalgia guides near the top of the homepage and first in its guide list (2026-12-15) — branch `content/home-nostalgia-first`, NOT LIVE (awaiting Daniel's go-ahead)
 - The homepage's quiet "Gift guides" text block (bottom of `app/home-client.tsx`) now starts with 70s, 80s, 90s, 2000s and retro. The order is set in `app/page.tsx` (`HOME_FIRST`); every other guide keeps the `GIFT_GUIDES` order, and the /gifts-for index is unchanged.
 - Why: the nostalgia guides bring most Google clicks (28 days to 12/13: 90s 63, 70s 43, 2000s 39, 80s 32) at positions 7.8 to 11.8, and they sat 13th to 17th in a list led by guides ranking 37 to 72.
-- Expected effect is small: the block is at the bottom of the page and visitors clicked it 2 times in 60 days. The bigger option is a "Popular guides" row near the top, proposed for after Christmas.
+- Daniel also asked for something unobtrusive near the top: a one-line `nav` under the hero's "Free to use" note, "Nostalgia gifts: 70s · 80s · 90s · 2000s · Retro", small stone-400/500 text (`app/home-client.tsx`, short labels in `NOSTALGIA_SHORT` in `app/page.tsx`). Clicks are tracked as `cta_clicked` with location `home_nostalgia_line`.
+- Why up there: links high in the main content carry more weight than a footer-style block, which visitors clicked 2 times in 60 days. Trade-off: the anchors are short ("70s"); the bottom list still carries the full names.
 - Judge at the 1/5 review: positions of the four decade guides vs 12/13 (9.3, 7.8, 8.2, 11.8).

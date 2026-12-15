@@ -100,7 +100,10 @@ function ExampleThumb({ gift }: { gift: (typeof EXAMPLE_GIFTS)[number] }) {
   return <div className="text-4xl shrink-0">{pickEmoji(gift.tags)}</div>;
 }
 
-export default function Home({ guides }: { guides: { slug: string; label: string }[] }) {
+type GuideLink = { slug: string; label: string };
+type ShortGuideLink = { slug: string; short: string };
+
+export default function Home({ guides, nostalgia }: { guides: GuideLink[]; nostalgia: ShortGuideLink[] }) {
   const posthog = usePostHog();
   const [accountNoteOpen, setAccountNoteOpen] = useState(false);
 
@@ -159,6 +162,25 @@ export default function Home({ guides }: { guides: { slug: string; label: string
             </div>
           )}
         </div>
+
+        {/* Nostalgia guides bring most search visits; a quiet line keeps them near the top */}
+        {nostalgia.length > 0 && (
+          <nav aria-label="Nostalgia gift guides" className="mt-8 text-sm text-stone-400">
+            <span>Nostalgia gifts: </span>
+            {nostalgia.map((g, i) => (
+              <span key={g.slug}>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <a
+                  href={`/gifts-for/${g.slug}`}
+                  onClick={() => posthog?.capture("cta_clicked", { location: "home_nostalgia_line", guide: g.slug })}
+                  className="text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline transition-colors"
+                >
+                  {g.short}
+                </a>
+              </span>
+            ))}
+          </nav>
+        )}
       </div>
 
       {/* Loved Ones */}

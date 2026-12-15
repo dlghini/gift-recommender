@@ -22,6 +22,15 @@ const HOME_FIRST = [
   "retro-gifts",
 ];
 
+// Short labels for the quiet nostalgia line under the hero.
+const NOSTALGIA_SHORT: Record<string, string> = {
+  "70s-nostalgia-gifts": "70s",
+  "80s-nostalgia-gifts": "80s",
+  "90s-nostalgia-gifts": "90s",
+  "2000s-nostalgia-gifts": "2000s",
+  "retro-gifts": "Retro",
+};
+
 function homeRank(slug: string) {
   const i = HOME_FIRST.indexOf(slug);
   return i === -1 ? HOME_FIRST.length : i;
@@ -34,10 +43,14 @@ export default function Page() {
     const label = g.keyword.replace(/^gifts for (the )?/i, "");
     return { slug: g.slug, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
+  const nostalgia = HOME_FIRST.filter((slug) => guides.some((g) => g.slug === slug)).map((slug) => ({
+    slug,
+    short: NOSTALGIA_SHORT[slug] ?? slug,
+  }));
   return (
     <>
       <JsonLd data={finderSchema} />
-      <HomeClient guides={guides} />
+      <HomeClient guides={guides} nostalgia={nostalgia} />
     </>
   );
 }
