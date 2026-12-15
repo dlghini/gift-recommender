@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// The nostalgia guides bring in most Google clicks and sit just off page one,
+// The nostalgia guides bring in most Google clicks and rank around the end of page one,
 // so they lead the homepage list. The rest keep the /gifts-for index order.
 const HOME_FIRST = [
   "70s-nostalgia-gifts",
@@ -21,15 +21,6 @@ const HOME_FIRST = [
   "2000s-nostalgia-gifts",
   "retro-gifts",
 ];
-
-// Short labels for the one-line version under the hero (phones and laptops).
-const NOSTALGIA_SHORT: Record<string, string> = {
-  "70s-nostalgia-gifts": "70s gifts",
-  "80s-nostalgia-gifts": "80s gifts",
-  "90s-nostalgia-gifts": "90s gifts",
-  "2000s-nostalgia-gifts": "2000s gifts",
-  "retro-gifts": "Retro gifts",
-};
 
 function homeRank(slug: string) {
   const i = HOME_FIRST.indexOf(slug);
@@ -43,15 +34,10 @@ export default function Page() {
     const label = g.keyword.replace(/^gifts for (the )?/i, "");
     return { slug: g.slug, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
-  // Full names feed the wide-screen list; short ones the one-line version.
-  const nostalgia = HOME_FIRST.flatMap((slug) => {
-    const g = guides.find((x) => x.slug === slug);
-    return g ? [{ slug, label: g.label, short: NOSTALGIA_SHORT[slug] ?? g.label }] : [];
-  });
   return (
     <>
       <JsonLd data={finderSchema} />
-      <HomeClient guides={guides} nostalgia={nostalgia} />
+      <HomeClient guides={guides} />
     </>
   );
 }
