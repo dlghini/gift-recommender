@@ -1185,3 +1185,10 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Expected effect is tiny: the block is at the bottom of the page and visitors clicked it 2 times in 60 days.
 - Tried and dropped before merge: a line of nostalgia links under the hero button, and a top-left "Top gift guides" list on wide screens. Daniel wants less clutter near the button, and the likely search gain was tiny. Don't re-propose guide links in the hero.
 - Judge at the 1/5 review: positions of the four decade guides vs the 28 days to 12/13 (90s 9.3, 70s 7.8, 2000s 8.2, 80s 11.8).
+
+### Phase 114: Audit fixes (2026-12-15) — branch `fix/audit-dec15`
+- Loved Ones pop-up: the close button's tap area is 44x44 pixels (was 16x16, 4 of 5 rapid-tap events were on it, all phones) and the X is darker.
+- Privacy page, section 4: finder answers (note and city included) also stay in the browser tab until it is closed. Effective date 2026-12-15.
+- `npm audit fix`: 28 warnings to 0, lockfile only, no forced upgrades. Most came in through `shadcn`, the setup tool (4.7.0 to 4.24.1). Its stylesheet, imported in `app/globals.css`, only gained utilities we don't use.
+- Boyfriend guide checked, no change: 33 of 37 visitors came from Pinterest, where about 4% click on the husband guide, so 0 clicks is within chance.
+- Reminder card: left until 60 people have seen finder results (53 on 12/15, 0 requests). Remove it if fewer than 3 are confirmed.
