@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: December 5, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: December 15, 2026</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -98,6 +98,10 @@ export default function PrivacyPage() {
             <p>If you are not signed in, gifts you save are kept in your browser&apos;s local
               storage and stay on your device. Clearing your browser&apos;s site data removes
               them.</p>
+            <p className="mt-3">While you use the gift finder, your answers, including the note you
+              type and the city you enter, are also kept in that browser tab so they are still
+              there if you sign in or reload the page. They are cleared when you close the tab.
+              What we store on our side when you ask for gift ideas is described in section 1.</p>
           </section>
 
           <section>

@@ -59,9 +59,9 @@ export function LovedOnesNudge() {
           type="button"
           onClick={() => close("dismissed")}
           aria-label="Dismiss"
-          className="absolute right-2.5 top-2.5 text-stone-300 hover:text-stone-500"
+          className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-xl text-stone-500 hover:text-stone-700"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
         <div className="mb-1 flex items-center gap-1.5">
           <Heart className="h-4 w-4 text-rose-500" />
