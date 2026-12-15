@@ -1199,4 +1199,5 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Out (8): digital photo keychain, trucker hat, sheepskin boots, butterfly clips, body mist, karaoke mic, rhinestone kit, sleeved blanket.
 - In (8): pocket digital camera, refurbished Game Boy Advance SP, Bratz doll, lava lamp, portable CD player, custom mix CD (Etsy), 2000s trivia game, a book about the 2000s. Stock and prices checked through the finder's Amazon and Etsy search on 12/15.
 - Kept (7): iPod, flip phone, gel pens (Daniel's note, the only pick clicked), velour tracksuit, Juicy Tubes, nameplate necklace, charm bracelet. H1 and title unchanged.
+- Daniel's notes added the same day to the Game Boy Advance and lava lamp picks (the lava lamp one is the same note as on the retro guide).
 - Gate: next 60 visitors after it goes live. Keep if 5+ people click a store. At 2 or fewer, the picks weren't the cause. Put it back if the Google position falls from 8.2 to worse than 12 at the 1/5 review.
