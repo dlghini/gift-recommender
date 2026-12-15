@@ -12,8 +12,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+// The nostalgia guides bring in most Google clicks and sit just off page one,
+// so they lead the homepage list. The rest keep the /gifts-for index order.
+const HOME_FIRST = [
+  "70s-nostalgia-gifts",
+  "80s-nostalgia-gifts",
+  "90s-nostalgia-gifts",
+  "2000s-nostalgia-gifts",
+  "retro-gifts",
+];
+
+function homeRank(slug: string) {
+  const i = HOME_FIRST.indexOf(slug);
+  return i === -1 ? HOME_FIRST.length : i;
+}
+
 export default function Page() {
-  const guides = GIFT_GUIDES.map((g) => {
+  // Array.prototype.sort is stable, so guides outside HOME_FIRST keep their order.
+  const ordered = [...GIFT_GUIDES].sort((a, b) => homeRank(a.slug) - homeRank(b.slug));
+  const guides = ordered.map((g) => {
     const label = g.keyword.replace(/^gifts for (the )?/i, "");
     return { slug: g.slug, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
