@@ -101,15 +101,34 @@ function ExampleThumb({ gift }: { gift: (typeof EXAMPLE_GIFTS)[number] }) {
 }
 
 type GuideLink = { slug: string; label: string };
-type ShortGuideLink = { slug: string; short: string };
+type NostalgiaLink = { slug: string; label: string; short: string };
 
-export default function Home({ guides, nostalgia }: { guides: GuideLink[]; nostalgia: ShortGuideLink[] }) {
+export default function Home({ guides, nostalgia }: { guides: GuideLink[]; nostalgia: NostalgiaLink[] }) {
   const posthog = usePostHog();
   const [accountNoteOpen, setAccountNoteOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-amber-50">
-      {/* Hero */}
+      {/* Hero. The wrapper is relative so the wide-screen guide list can sit in its top-left corner. */}
+      <div className="relative">
+      {nostalgia.length > 0 && (
+        <nav aria-label="Top gift guides" className="hidden xl:block absolute left-8 top-10 w-52 text-left">
+          <p className="text-xs uppercase tracking-wide text-stone-400 mb-2">Top gift guides</p>
+          <ul className="space-y-1.5 text-sm">
+            {nostalgia.map((g) => (
+              <li key={g.slug}>
+                <a
+                  href={`/gifts-for/${g.slug}`}
+                  onClick={() => posthog?.capture("cta_clicked", { location: "home_top_guides", guide: g.slug })}
+                  className="text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline transition-colors"
+                >
+                  {g.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <div className="max-w-3xl mx-auto px-4 pt-20 pb-16 text-center">
         <div className="flex items-center gap-2 justify-center mb-8">
           <DoodleIcon name="gift" className="w-5 h-5 text-amber-600" />
@@ -163,17 +182,19 @@ export default function Home({ guides, nostalgia }: { guides: GuideLink[]; nosta
           )}
         </div>
 
-        {/* Nostalgia guides bring most search visits; a quiet line keeps them near the top */}
+        {/* Nostalgia guides bring most search visits. Below xl there is no room for the
+            top-left list, so they show as one quiet line here instead. */}
         {nostalgia.length > 0 && (
-          <nav aria-label="Nostalgia gift guides" className="mt-8 text-sm text-stone-400">
-            <span>Nostalgia gifts: </span>
+          <nav aria-label="Nostalgia gift guides" className="xl:hidden mt-8 text-sm text-stone-400">
+            <span>Nostalgia: </span>
             {nostalgia.map((g, i) => (
               <span key={g.slug}>
                 {i > 0 && <span aria-hidden="true"> · </span>}
+                {/* nowrap so a two-word label never splits across lines */}
                 <a
                   href={`/gifts-for/${g.slug}`}
                   onClick={() => posthog?.capture("cta_clicked", { location: "home_nostalgia_line", guide: g.slug })}
-                  className="text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline transition-colors"
+                  className="whitespace-nowrap text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline transition-colors"
                 >
                   {g.short}
                 </a>
@@ -181,6 +202,7 @@ export default function Home({ guides, nostalgia }: { guides: GuideLink[]; nosta
             ))}
           </nav>
         )}
+      </div>
       </div>
 
       {/* Loved Ones */}

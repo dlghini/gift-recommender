@@ -22,13 +22,13 @@ const HOME_FIRST = [
   "retro-gifts",
 ];
 
-// Short labels for the quiet nostalgia line under the hero.
+// Short labels for the one-line version under the hero (phones and laptops).
 const NOSTALGIA_SHORT: Record<string, string> = {
-  "70s-nostalgia-gifts": "70s",
-  "80s-nostalgia-gifts": "80s",
-  "90s-nostalgia-gifts": "90s",
-  "2000s-nostalgia-gifts": "2000s",
-  "retro-gifts": "Retro",
+  "70s-nostalgia-gifts": "70s gifts",
+  "80s-nostalgia-gifts": "80s gifts",
+  "90s-nostalgia-gifts": "90s gifts",
+  "2000s-nostalgia-gifts": "2000s gifts",
+  "retro-gifts": "Retro gifts",
 };
 
 function homeRank(slug: string) {
@@ -43,10 +43,11 @@ export default function Page() {
     const label = g.keyword.replace(/^gifts for (the )?/i, "");
     return { slug: g.slug, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
-  const nostalgia = HOME_FIRST.filter((slug) => guides.some((g) => g.slug === slug)).map((slug) => ({
-    slug,
-    short: NOSTALGIA_SHORT[slug] ?? slug,
-  }));
+  // Full names feed the wide-screen list; short ones the one-line version.
+  const nostalgia = HOME_FIRST.flatMap((slug) => {
+    const g = guides.find((x) => x.slug === slug);
+    return g ? [{ slug, label: g.label, short: NOSTALGIA_SHORT[slug] ?? g.label }] : [];
+  });
   return (
     <>
       <JsonLd data={finderSchema} />

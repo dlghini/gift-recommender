@@ -1182,6 +1182,9 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 ### Phase 113: Nostalgia guides near the top of the homepage and first in its guide list (2026-12-15) — branch `content/home-nostalgia-first`, NOT LIVE (awaiting Daniel's go-ahead)
 - The homepage's quiet "Gift guides" text block (bottom of `app/home-client.tsx`) now starts with 70s, 80s, 90s, 2000s and retro. The order is set in `app/page.tsx` (`HOME_FIRST`); every other guide keeps the `GIFT_GUIDES` order, and the /gifts-for index is unchanged.
 - Why: the nostalgia guides bring most Google clicks (28 days to 12/13: 90s 63, 70s 43, 2000s 39, 80s 32) at positions 7.8 to 11.8, and they sat 13th to 17th in a list led by guides ranking 37 to 72.
-- Daniel also asked for something unobtrusive near the top: a one-line `nav` under the hero's "Free to use" note, "Nostalgia gifts: 70s · 80s · 90s · 2000s · Retro", small stone-400/500 text (`app/home-client.tsx`, short labels in `NOSTALGIA_SHORT` in `app/page.tsx`). Clicks are tracked as `cta_clicked` with location `home_nostalgia_line`.
-- Why up there: links high in the main content carry more weight than a footer-style block, which visitors clicked 2 times in 60 days. Trade-off: the anchors are short ("70s"); the bottom list still carries the full names.
+- Near the top, two versions of the same five links (`app/home-client.tsx`):
+  - **Wide screens (xl, 1280px+):** a small "Top gift guides" list in the hero's top-left corner with the full names ("70s nostalgia gifts" ... "Retro gifts"), so Google gets descriptive anchors high on the page. Clicks: `cta_clicked` / `home_top_guides`.
+  - **Phones and laptops (below xl):** one quiet line under the "Free to use" note, "Nostalgia: 70s gifts · 80s gifts · 90s gifts · 2000s gifts · Retro gifts" (labels in `NOSTALGIA_SHORT`, `app/page.tsx`; each link nowrap). Clicks: `cta_clicked` / `home_nostalgia_line`. Below 1280px the side gutter is too narrow for the corner list.
+  - Both are in the HTML at every width (one hidden by CSS), so Google sees the full-name links either way.
+- Why up there: links high in the main content carry more weight than the bottom block, which visitors clicked 2 times in 60 days.
 - Judge at the 1/5 review: positions of the four decade guides vs 12/13 (9.3, 7.8, 8.2, 11.8).
