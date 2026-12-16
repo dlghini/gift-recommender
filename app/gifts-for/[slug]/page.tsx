@@ -166,6 +166,16 @@ export default async function GiftGuidePage({
                   </a>
                 </li>
               ))}
+              {guide.freeIdeas && (
+                <li>
+                  <a
+                    href={`#${anchorId(guide.freeIdeas.heading)}`}
+                    className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
+                  >
+                    {guide.freeIdeas.heading}
+                  </a>
+                </li>
+              )}
               <li>
                 <a
                   href="#common-questions"
@@ -179,7 +189,7 @@ export default async function GiftGuidePage({
         )}
 
         {guide.sections.map((section) => (
-          <section key={section.heading} id={anchorId(section.heading)} className="mt-12 scroll-mt-6">
+          <section key={section.heading} id={anchorId(section.heading)} className="mt-12 scroll-mt-20">
             <h2 className="font-heading text-2xl text-stone-900">{section.heading}</h2>
             <div className="mt-4 space-y-4">
               {section.picks.map((pick) => (
@@ -197,7 +207,21 @@ export default async function GiftGuidePage({
           .
         </AffiliateDisclosure>
 
-        <section id="common-questions" className="mt-12 scroll-mt-6">
+        {guide.freeIdeas && (
+          <section id={anchorId(guide.freeIdeas.heading)} className="mt-12 scroll-mt-20">
+            <h2 className="font-heading text-2xl text-stone-900">{guide.freeIdeas.heading}</h2>
+            <div className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+              {guide.freeIdeas.items.map((idea) => (
+                <div key={idea.name} className="p-5">
+                  <h3 className="font-heading text-base font-medium text-stone-900">{idea.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-stone-600">{idea.text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="common-questions" className="mt-12 scroll-mt-20">
           <h2 className="font-heading text-2xl text-stone-900">Common questions</h2>
           <div className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
             {guide.faq.map((f) => (
