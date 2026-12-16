@@ -478,6 +478,14 @@ export async function POST(request: Request) {
           picked = picked.map((i) => (i === over ? backup : i)).sort((a, b) => a - b);
         }
       }
+      // Two ideas can land on one product. The later card keeps its search link.
+      const onPage = new Set<string>();
+      for (const i of picked) {
+        const found = amazonResults.get(i);
+        if (!found?.item) continue;
+        if (onPage.has(found.item.asin)) amazonResults.set(i, { ...found, result: "none", item: undefined });
+        onPage.add(found.item.asin);
+      }
     }
 
     const gifts = picked.map((i) => {
