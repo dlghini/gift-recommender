@@ -1201,3 +1201,12 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Kept (7): iPod, flip phone, gel pens (Daniel's note, the only pick clicked), velour tracksuit, Juicy Tubes, nameplate necklace, charm bracelet. H1 and title unchanged.
 - Daniel's notes added the same day to the Game Boy Advance and lava lamp picks (the lava lamp one is the same note as on the retro guide).
 - Gate: next 60 visitors after it goes live. Keep if 5+ people click a store. At 2 or fewer, the picks weren't the cause. Put it back if the Google position falls from 8.2 to worse than 12 at the 1/5 review.
+
+### Phase 116: Dad guide, gifts he'll use up (2026-12-16) — PR open, not merged
+- Why: for "gifts for dad who wants nothing" (we're at 28.8, 45 impressions in 3 months) Google's AI answers lead with things he'll use up, chores and a letter. The guide had one consumable and none of the rest.
+- New first section, 5 picks: steak box, barbecue sauce and rub set, coffee sampler, jerky box, hot sauce (moved from under $30). Stock and prices checked through the Amazon search code 12/16.
+- Out (4), none ever clicked: kayak trip, leather belt, hometown map print, magnetic parts tray. Still 20 picks. Title, H1 and address unchanged.
+- New optional `freeIdeas` on a guide (letter, chore, planned day): no store links, shown after the disclosure and in the .md copy, not in the ItemList schema. Only the dad guide uses it.
+- Intro opens with a direct answer. New gift card question.
+- All guides: jumping to a section no longer hides its heading under the menu bar (`scroll-mt-20`).
+- Gate: 6 weeks after it goes live, top 20 for that search or cited in a Google AI answer. If neither, stop reworking the guide and treat links as the limit. Google's December core update runs to about 12/23, so don't read positions before about 12/30.

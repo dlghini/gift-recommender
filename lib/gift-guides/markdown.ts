@@ -32,6 +32,11 @@ export function guideMarkdown(guide: GiftGuide): string {
     }
   }
 
+  if (guide.freeIdeas) {
+    out.push(`## ${guide.freeIdeas.heading}`, "");
+    for (const idea of guide.freeIdeas.items) out.push(`### ${idea.name}`, "", idea.text, "");
+  }
+
   out.push("## Common questions", "");
   for (const f of guide.faq) out.push(`### ${f.q}`, "", toMarkdownLinks(f.a), "");
 

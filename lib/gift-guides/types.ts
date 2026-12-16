@@ -39,6 +39,8 @@ export interface GiftGuide {
   /** Intro paragraphs. */
   intro: string[];
   sections: GiftGuideSection[];
+  /** Optional ideas that cost nothing, shown after the picks with no store links. */
+  freeIdeas?: { heading: string; items: { name: string; text: string }[] };
   faq: { q: string; a: string }[];
   /** Sibling guide slugs to cross-link. */
   related: string[];
