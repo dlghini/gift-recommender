@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { aboutPrice, budgetMiss, fitsBudget } from "@/lib/budget";
 import { PHOTO_TYPES, PHOTO_TYPE_KEYS, approvedPhoto, type PhotoType } from "@/lib/gift-photos";
 import { cleanGift, isUnfinished } from "@/lib/gift-format";
+import { finishedGifts } from "@/lib/gift-stream";
 import { etsyListingsEnabled, findEtsyListing, type ListingLookup } from "@/lib/etsy/listing";
 import { expectListings, leaveListings, type RunListings } from "@/lib/etsy/pending";
 import { leatherLast } from "@/lib/materials";
@@ -28,10 +29,13 @@ const ratelimit = redis
 
 const client = new Anthropic();
 
-// Amazon product lookups get this long in total, counted from when they start.
-// Past it, a card keeps its search link: a slow or refused lookup never holds up
-// the page or breaks it.
+// Once the ideas are written, the page waits at most this long for Amazon. Past
+// it, a card keeps its search link: a slow or refused lookup never holds up the
+// page or breaks it.
 const AMAZON_LOOKUP_MS = 3000;
+// A lookup that starts while later ideas are still being written can take a bit
+// longer, since nobody is waiting on it yet.
+const AMAZON_EARLY_LOOKUP_MS = 5000;
 
 // --- eval:begin --- Everything from here to eval:end is also loaded by the offline
 // quality eval (evals/finder/, scripts/study/run.mjs), so the eval can't drift from the site.
@@ -54,10 +58,10 @@ Only suggest real products or experiences that actually exist and are widely ava
 For each gift provide:
 - name: a specific, real product name (e.g. "Kindle Paperwhite" not "e-reader"). For experiences, the name of the activity you picked.
 - price: what this usually costs new at a major US retailer, formatted as "$X" or "$X–$Y". Report the usual price honestly and never adjust it to suit the budget: choose a different gift instead. If you are not reasonably sure what a named model costs, suggest the type of item without the model. For experiences, give a realistic typical price per person for that kind of activity.
-- rationale: a warm, personalized rationale of 2 sentences explaining why it suits this specific person. For experiences, write about the activity in general: the exact class, venue or tour is chosen later, so never mention a dish, a drink, a place or any detail a particular listing might not offer. Use plain punctuation: no em dashes, use commas or periods instead
+- rationale: a warm, personalized rationale of 2 sentences explaining why it suits this specific person. Never name the brand or model in it. For experiences, write about the activity in general: the exact class, venue or tour is chosen later, so never mention a dish, a drink, a place or any detail a particular listing might not offer. Use plain punctuation: no em dashes, use commas or periods instead
 - tags: 2–4 short interest or theme tags
 - photoType: the kind of item, exactly one of: ${PHOTO_TYPE_KEYS.map((k) => `${k} (${PHOTO_TYPES[k].label})`).join(", ")}. Use "other" when none truly fits, and for experiences.
-- affiliateUrl: set to "#"
+- kind: what the item is, in 2 to 5 plain words a shopper would search, with no brand or model ("clip-on Bluetooth speaker" for a JBL Clip). For experiences, the name of the activity.
 - type: either "product" or "experience". Use "experience" for real, in-person bookable tours, classes, activities, workshops, or tastings. Use "product" for physical items.
 - store: "etsy" for handmade, personalized, custom, artisan, vintage, or unique physical items. "amazon" for mainstream branded products, electronics, books, fitness equipment, and anything mass-produced. "viator" for any "experience"-type gift.
 - activity: for experiences, exactly one of these, and only experiences from this list: ${ACTIVITY_KEYS.map((k) => `${k} (${ACTIVITIES[k].label})`).join(", ")}. For products, "none".
@@ -89,13 +93,13 @@ const GIFT_SCHEMA = {
           rationale: { type: "string" },
           tags: { type: "array", items: { type: "string" } },
           photoType: { type: "string", enum: [...PHOTO_TYPE_KEYS] },
-          affiliateUrl: { type: "string" },
+          kind: { type: "string" },
           type: { type: "string", enum: ["product", "experience"] },
           store: { type: "string", enum: ["amazon", "etsy", "viator"] },
           activity: { type: "string", enum: [...ACTIVITY_KEYS, "none"] },
           searchQuery: { type: "string" },
         },
-        required: ["name", "price", "rationale", "tags", "photoType", "affiliateUrl", "type", "store", "activity", "searchQuery"],
+        required: ["name", "price", "rationale", "tags", "photoType", "kind", "type", "store", "activity", "searchQuery"],
         additionalProperties: false,
       },
     },
@@ -147,7 +151,7 @@ type Candidate = {
   rationale: string;
   tags: string[];
   photoType: PhotoType;
-  affiliateUrl: string;
+  kind: string;
   type: "product" | "experience";
   store: "amazon" | "etsy" | "viator";
   activity: ActivityKey | "none";
@@ -211,6 +215,7 @@ const amazonLog = (l: ProductLookup) => ({
   result: l.result,
   ms: l.ms,
   ...(l.item && { asin: l.item.asin, inBudget: l.inBudget }),
+  ...(l.as && { swapped: true }),
   ...(l.cached !== undefined && { cached: l.cached }),
   ...(l.error && { error: l.error }),
 });
@@ -283,9 +288,26 @@ export async function POST(request: Request) {
     const mix = destination ? MIXES[giftPreference === "experiences" ? "experiences" : "both"] : MIXES.gifts;
     const usedActivities = new Set(Array.isArray(body.excludeActivities) ? body.excludeActivities.filter(isActivityKey) : []);
 
+    // Amazon lookups, by idea. They start as soon as an idea is written, while the
+    // model is still writing the rest, so checking prices adds little or no wait.
+    const amazonOn = amazonProductsEnabled();
+    const amazonStarted = new Map<string, Promise<ProductLookup>>();
+    const startAmazon = (gift: Candidate, deadline: number): Promise<ProductLookup> => {
+      const key = `${gift.name}|${gift.searchQuery}`;
+      const running = amazonStarted.get(key) ?? findAmazonProduct(gift, budget, deadline);
+      amazonStarted.set(key, running);
+      return running;
+    };
+    const lookUpEarly = (text: string) => {
+      const gift = cleanGift(JSON.parse(text) as Candidate);
+      if (gift.store === "amazon" && gift.type === "product" && !isUnfinished(gift) && fitsBudget(budget, gift.price)) {
+        void startAmazon(gift, Date.now() + AMAZON_EARLY_LOOKUP_MS);
+      }
+    };
+
     // One model call, split into ideas that can be shown and ones it never finished.
-    const askForIdeas = async () => {
-      const response = await client.messages.create({
+    const askForIdeas = async (early: boolean) => {
+      const stream = client.messages.stream({
         model: "claude-sonnet-5",
         // Sized for the largest pool in MIXES with headroom for verbose rationales.
         // Kept tight because output tokens are the main driver of this endpoint's latency.
@@ -319,6 +341,19 @@ export async function POST(request: Request) {
           },
         ],
       });
+      if (early) {
+        let handled = 0;
+        stream.on("text", (delta, soFar) => {
+          if (!delta.includes("}")) return;
+          try {
+            const done = finishedGifts(soFar);
+            for (; handled < done.length; handled++) lookUpEarly(done[handled]);
+          } catch {
+            // Only a head start: the lookup runs after the answer is complete instead.
+          }
+        });
+      }
+      const response = await stream.finalMessage();
 
       const textBlock = response.content.find((b) => b.type === "text");
       if (!textBlock || textBlock.type !== "text") throw new Error("No response from AI");
@@ -330,12 +365,13 @@ export async function POST(request: Request) {
     };
 
     // Ask once more only when too little is left to make a page.
-    let answer = await askForIdeas();
+    // When experiences come first, the products are only backups, so they wait.
+    let answer = await askForIdeas(amazonOn && mix.maxExperiences < SHOWN_COUNT);
     let unfinished = answer.unfinished;
     const retried = tooThin(answer.usable);
     if (retried) {
       try {
-        const again = await askForIdeas();
+        const again = await askForIdeas(false);
         unfinished += again.unfinished;
         if (!tooThin(again.usable) || again.usable.length > answer.usable.length) answer = again;
       } catch (retryError) {
@@ -359,12 +395,11 @@ export async function POST(request: Request) {
       );
       for (const i of likely) if (pool[i].store === "etsy") lookups.set(i, findEtsyListing(pool[i], budget));
     }
-    // Amazon lookups also start now, for the Amazon products likely to be shown.
-    const amazonOn = amazonProductsEnabled();
+    // Any Amazon product likely to be shown that has no lookup running yet gets one now.
     const amazonDeadline = Date.now() + AMAZON_LOOKUP_MS;
     const amazonLookups = new Map<number, Promise<ProductLookup>>();
     const lookUpAmazon = (i: number) => {
-      if (!amazonLookups.has(i)) amazonLookups.set(i, withDeadline(findAmazonProduct(pool[i], budget, amazonDeadline), amazonDeadline));
+      if (!amazonLookups.has(i)) amazonLookups.set(i, withDeadline(startAmazon(pool[i], amazonDeadline), amazonDeadline));
     };
     // The product shown in place of an Amazon pick that turns out to cost more than
     // the budget: the next idea that would have made the page. One per search, and
@@ -463,7 +498,12 @@ export async function POST(request: Request) {
           reviews,
         };
       }
-      return { ...gift, price: aboutPrice(gift.price), imageUrl: approvedPhoto(gift.photoType, gift.name) };
+      // Over budget as named, so the card is for an affordable one of the same kind.
+      const swap = amazonResults.get(i)?.as;
+      if (swap) {
+        return { ...gift, name: swap, searchQuery: gift.kind, price: aboutPrice(gift.price), affiliateUrl: "#", imageUrl: approvedPhoto(gift.photoType, swap) };
+      }
+      return { ...gift, price: aboutPrice(gift.price), affiliateUrl: "#", imageUrl: approvedPhoto(gift.photoType, gift.name) };
     });
     // The real product goes on the live page only. It is kept out of everything
     // saved (session log, emails, share links): Amazon's price data may only be

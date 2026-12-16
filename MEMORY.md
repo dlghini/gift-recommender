@@ -1210,3 +1210,11 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Intro opens with a direct answer. New gift card question.
 - All guides: jumping to a section no longer hides its heading under the menu bar (`scroll-mt-20`).
 - Gate: 6 weeks after it goes live, top 20 for that search or cited in a Google AI answer. If neither, stop reworking the guide and treat links as the limit. Google's December core update runs to about 12/23, so don't read positions before about 12/30.
+
+### Phase 117: Finder replaces over-budget gifts, and answers sooner (2026-12-16) — branch `feature/finder-budget-swap`, NOT pushed
+- Why: 14 of 73 real searches since 12/9 showed a gift over the budget (5 of 19 shoppers), usually by about 38%. Daniel's rule: no slower results.
+- `lib/gift-stream.ts` + route: the model's answer is streamed, and each Amazon lookup starts as soon as its idea is written instead of after the last one. The final wait is still capped at 3s (`AMAZON_LOOKUP_MS`); early lookups get 5s because nobody is waiting yet. Experience-first searches don't start early.
+- New model field `kind` (plain item type, no brand), in place of the unused `affiliateUrl`, which the route now sets itself. Reasons must not name the brand.
+- `lib/amazon/product.ts`: when the named product is over budget, one capped search for its `kind` finds an affordable one, and the card takes the plain name ("Fitness tracker" for a Fitbit Inspire 3). Skipped if the reason names the brand. The one backup idea is still there if nothing fits. Logged as `swapped: true`.
+- Local test, old and new builds side by side, 34 real searches each: median about 10.6s to 8.5s, new one faster in 32 of 34. Over budget: 2 searches before, 0 after. 12 swaps. Matched Amazon cards: 69 of 85 before, 77 of 92 after.
+- Trade-off: some swaps land on little-known brands (a $28.99 fitness tracker for a Fitbit).
