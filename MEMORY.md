@@ -1202,7 +1202,7 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Daniel's notes added the same day to the Game Boy Advance and lava lamp picks (the lava lamp one is the same note as on the retro guide).
 - Gate: next 60 visitors after it goes live. Keep if 5+ people click a store. At 2 or fewer, the picks weren't the cause. Put it back if the Google position falls from 8.2 to worse than 12 at the 1/5 review.
 
-### Phase 116: Dad guide, gifts he'll use up (2026-12-16) — PR open, not merged
+### Phase 116: Dad guide, gifts he'll use up (2026-12-16) — approved by Daniel and merged 2026-12-16
 - Why: for "gifts for dad who wants nothing" (we're at 28.8, 45 impressions in 3 months) Google's AI answers lead with things he'll use up, chores and a letter. The guide had one consumable and none of the rest.
 - New first section, 5 picks: steak box, barbecue sauce and rub set, coffee sampler, jerky box, hot sauce (moved from under $30). Stock and prices checked through the Amazon search code 12/16.
 - Out (4), none ever clicked: kayak trip, leather belt, hometown map print, magnetic parts tray. Still 20 picks. Title, H1 and address unchanged.
