@@ -5,6 +5,8 @@ const redis =
 
 const PIXABAY_CACHE_TTL_SECONDS = 60 * 60 * 24; // Pixabay's API terms require caching responses for 24h
 
+const pixabayCacheKey = (query: string) => `giftwhisperer:pixabay:${query.toLowerCase()}`;
+
 // Pixabay's free-tier terms require every response to be cached for 24h. This doubles as a real
 // capacity win: popular gift searches (common products recur across different users' sessions) get
 // served from cache instead of burning a fresh API call against the 100req/60s limit. A miss (no
@@ -12,7 +14,7 @@ const PIXABAY_CACHE_TTL_SECONDS = 60 * 60 * 24; // Pixabay's API terms require c
 // image_type=photo excludes illustrations/vectors from results — Pixabay's default search mixes
 // those in with real photos, which we don't want for a "real gift photo" card.
 async function searchPixabay(query: string, apiKey: string): Promise<string | undefined> {
-  const cacheKey = `giftwhisperer:pixabay:${query.toLowerCase()}`;
+  const cacheKey = pixabayCacheKey(query);
   if (redis) {
     try {
       const cached = await redis.get<string>(cacheKey);
@@ -62,4 +64,25 @@ export async function fetchPixabayImage(query: string, tags: string[] = []): Pro
     url = await searchPixabay(tag, apiKey);
   }
   return url;
+}
+
+/**
+ * The answers fetchPixabayImage would give for many searches, from the cache alone and in
+ * one read. null means no photo exists; undefined means it has to be looked up.
+ */
+export async function cachedPixabayImages(
+  lookups: { query: string; tags: string[] }[]
+): Promise<(string | null | undefined)[]> {
+  const keys = [...new Set(lookups.flatMap(({ query, tags }) => [query, ...tags].map(pixabayCacheKey)))];
+  if (!redis || keys.length === 0) return lookups.map(() => undefined);
+  const values = await redis.mget<(string | null)[]>(...keys);
+  const cached = new Map(keys.map((key, i) => [key, values[i]]));
+  return lookups.map(({ query, tags }) => {
+    for (const term of [query, ...tags]) {
+      const url = cached.get(pixabayCacheKey(term));
+      if (url === null || url === undefined) return undefined;
+      if (url) return url;
+    }
+    return null;
+  });
 }

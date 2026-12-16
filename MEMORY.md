@@ -1211,12 +1211,20 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - All guides: jumping to a section no longer hides its heading under the menu bar (`scroll-mt-20`).
 - Gate: 6 weeks after it goes live, top 20 for that search or cited in a Google AI answer. If neither, stop reworking the guide and treat links as the limit. Google's December core update runs to about 12/23, so don't read positions before about 12/30.
 
-### Phase 117: Finder replaces over-budget gifts, and answers sooner (2026-12-16) — branch `feature/finder-budget-swap`, NOT pushed
+### Phase 117: Finder replaces over-budget gifts, and answers sooner (2026-12-16) — LIVE (PR #119, squash e487b16)
 - Why: 14 of 73 real searches since 12/9 showed a gift over the budget (5 of 19 shoppers), usually by about 38%. Daniel's rule: no slower results.
 - `lib/gift-stream.ts` + route: the model's answer is streamed, and each Amazon lookup starts as soon as its idea is written instead of after the last one. The final wait is still capped at 3s (`AMAZON_LOOKUP_MS`); early lookups get 5s because nobody is waiting yet. Experience-first searches don't start early.
 - New model field `kind` (plain item type, no brand), in place of the unused `affiliateUrl`, which the route now sets itself. Reasons must not name the brand.
 - `lib/amazon/product.ts`: when the named product is over budget, one capped search for its `kind` finds an affordable one, and the card takes the plain name ("Fitness tracker" for a Fitbit Inspire 3). If the reason names the brand, no rename: a plain idea gets the old capped search instead. The one backup idea is still there if nothing fits. Logged as `swapped: true`.
 - Local test, old and new builds side by side, 34 real searches each: median about 10.6s to 8.5s, new one faster in 32 of 34. Over budget: 2 searches before, 0 after. 12 swaps. Matched Amazon cards: 69 of 85 before, 77 of 92 after.
 - After the review fixes (brand check on every name word, no product twice on a page), 20 more searches on the new build: median 8.5s, 1 over budget (a $63.98 baking set on $25-$50).
+- Live check after the merge: test searches on the site (internal) returned 200. No matched price was over budget, but some Amazon picks had no match, so their prices weren't checked. Without a usable city: 7.9-9.7s; with a city (experience lookups): 15.1s and 15.4s, not compared with the old version.
 - Trade-off: some swaps land on little-known brands (a $28.99 fitness tracker for a Fitbit, a $46.99 2.7-inch e-reader for a Kindle).
 - Proposed gate: the next 10 ratings already being counted (average 3+), plus `swapped` cards clicked at least as often as other Amazon cards.
+
+### Phase 118: Less server time per visit (2026-12-16) — branch `fix/vercel-cpu`, NOT pushed
+- Why: Vercel emailed at 90% of the free plan's 4h Fluid Active CPU (3h36m, rolling 30 days; the site is paused at 100%). Cause: 44% was Clerk's middleware running on every request; the biggest function was `/api/resolve-image`, called once per card on every guide view.
+- `proxy.ts`: the sign-in check runs always on `/loved-ones`, `/lists`, `/api/loved-ones`, `/api/lists`, `/api/email-prefs`, and anywhere else only when the `__client_uat` cookie says this browser has signed in. **A new route that calls `auth()` must be added to the matcher.** Signed-in browsers get the same handling as before (reminder emails open `/wizard?lovedOneId=...` with an expired session).
+- `/api/guide-images?guide=<slug>`: all cached photos for a guide in one read. Cards missing from it, or a wait over 1.5s, fall back to `/api/resolve-image` per card.
+- Tested locally: anonymous requests skip the check on 11 pages and routes; account pages and a signed-in cookie still run it; forged Clerk headers get 401; same photo as the old lookup for 55 of 55 picks; 1 request instead of 15 when cached. A real signed-in session was not tested.
+- Gate: daily CPU on Vercel's usage page under 4 min (was 8 to 10) by 12/19, or upgrade to Pro.
