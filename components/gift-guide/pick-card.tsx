@@ -5,6 +5,7 @@ import { usePostHog } from "posthog-js/react";
 import { cn } from "@/lib/utils";
 import { buildAffiliateUrl } from "@/lib/affiliate";
 import { pickEmoji } from "@/lib/gift-emoji";
+import { photoSearch } from "@/lib/gift-guides/photo-search";
 import type { GiftPick } from "@/lib/gift-guides/types";
 
 const STORE_LABEL: Record<GiftPick["store"], string> = {
@@ -14,30 +15,59 @@ const STORE_LABEL: Record<GiftPick["store"], string> = {
   memolio: "Memolio",
 };
 
-// These pages are static, so there's no image URL baked in. Resolve one on mount
-// from the same (cached) Pixabay search the wizard uses, and fall back to an emoji
-// while it loads or if nothing comes back.
-function PickImage({ pick }: { pick: GiftPick }) {
+// One request per guide, shared by all its cards, instead of one per card. Photos that
+// aren't in the cache yet are left out, and each card then looks up its own.
+// They do the same if the shared request is slow, so it can't hold up the whole page.
+const GUIDE_PHOTOS_WAIT_MS = 1500;
+const guidePhotos = new Map<string, Promise<Record<string, string | null>>>();
+
+function loadGuidePhotos(slug: string) {
+  let photos = guidePhotos.get(slug);
+  if (!photos) {
+    const answer = fetch(`/api/guide-images?guide=${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data: { images?: Record<string, string | null> }) => data.images ?? {})
+      .catch(() => ({}));
+    const giveUp = new Promise<Record<string, string | null>>((resolve) =>
+      setTimeout(() => resolve({}), GUIDE_PHOTOS_WAIT_MS)
+    );
+    photos = Promise.race([answer, giveUp])
+      // Photo links expire, so a later visit to the guide asks again.
+      .finally(() => guidePhotos.delete(slug));
+    guidePhotos.set(slug, photos);
+  }
+  return photos;
+}
+
+async function findPhoto(pick: GiftPick, slug: string): Promise<string | null> {
+  const photo = (await loadGuidePhotos(slug))[pick.name];
+  if (photo !== undefined) return photo;
+  const { query, tags } = photoSearch(pick);
+  const params = new URLSearchParams({ q: query, tags: tags.join(",") });
+  const res = await fetch(`/api/resolve-image?${params}`);
+  return ((await res.json()) as { imageUrl: string | null }).imageUrl;
+}
+
+// There's no image URL baked into the page. Resolve one on mount from the same (cached)
+// Pixabay search the wizard uses, and fall back to an emoji while it loads or if nothing
+// comes back.
+function PickImage({ pick, slug }: { pick: GiftPick; slug: string }) {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const params = new URLSearchParams({
-      q: pick.imageQuery || pick.searchQuery || pick.name,
-      tags: pick.tags.join(","),
-    });
-    fetch(`/api/resolve-image?${params}`)
-      .then((r) => r.json())
-      .then((data: { imageUrl: string | null }) => {
-        if (active && data.imageUrl) setSrc(data.imageUrl);
-        else if (active) setFailed(true);
+    findPhoto(pick, slug)
+      .then((url) => {
+        if (!active) return;
+        if (url) setSrc(url);
+        else setFailed(true);
       })
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
-  }, [pick.imageQuery, pick.searchQuery, pick.name, pick.tags]);
+  }, [pick, slug]);
 
   if (src && !failed) {
     return (
@@ -70,7 +100,7 @@ export function PickCard({ pick, slug }: { pick: GiftPick; slug: string }) {
 
   return (
     <div className="flex gap-4 rounded-xl border border-stone-200 bg-white p-4">
-      <PickImage pick={pick} />
+      <PickImage pick={pick} slug={slug} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h3 className="font-heading text-base font-medium text-stone-900">{pick.name}</h3>
