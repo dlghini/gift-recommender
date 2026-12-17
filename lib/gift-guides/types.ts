@@ -21,6 +21,11 @@ export interface GiftPick {
   searchQuery: string;
   /** Photo search for the card thumbnail, when searchQuery would pick a worse one. */
   imageQuery?: string;
+  /**
+   * Pixabay ID of the photo checked for this pick. Searches change what they return
+   * first from day to day, so without this a good photo can turn into a wrong one.
+   */
+  imageId?: number;
 }
 
 export interface GiftGuideSection {

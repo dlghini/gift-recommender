@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis";
+import { pixabayIdFrom } from "@/lib/pixabay-id";
 
 const redis =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? Redis.fromEnv() : null;
@@ -24,10 +25,13 @@ async function searchPixabay(query: string, apiKey: string): Promise<string | un
     }
   }
 
+  const photoId = pixabayIdFrom(query);
+  const lookup = photoId ? `id=${photoId}` : `q=${encodeURIComponent(query)}`;
   let url: string | undefined;
+  let lookupFailed = false;
   try {
     const res = await fetch(
-      `https://pixabay.com/api/?key=${apiKey}&q=${encodeURIComponent(query)}&image_type=photo&safesearch=true&per_page=3`,
+      `https://pixabay.com/api/?key=${apiKey}&${lookup}&image_type=photo&safesearch=true&per_page=3`,
       // Cap the wait: this runs on the /api/recommend critical path, so a slow or
       // hanging Pixabay response must not stall the whole recommendation.
       { cache: "no-store", signal: AbortSignal.timeout(4500) }
@@ -35,12 +39,17 @@ async function searchPixabay(query: string, apiKey: string): Promise<string | un
     if (res.ok) {
       const data = (await res.json()) as { hits?: { webformatURL?: string }[] };
       url = data.hits?.[0]?.webformatURL;
+    } else if (res.status !== 400) {
+      lookupFailed = true; // 400 is Pixabay's answer for a photo that no longer exists
     }
   } catch (err) {
+    lookupFailed = true;
     console.error("[pixabay search]", err);
   }
 
-  if (redis) {
+  // A chosen photo is worth asking for again after a hiccup. Saving the miss would show
+  // its fallback search for the rest of the day.
+  if (redis && !(photoId && lookupFailed)) {
     redis.set(cacheKey, url ?? "", { ex: PIXABAY_CACHE_TTL_SECONDS }).catch((err) =>
       console.error("[pixabay cache write]", err)
     );
