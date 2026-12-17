@@ -1222,9 +1222,14 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Trade-off: some swaps land on little-known brands (a $28.99 fitness tracker for a Fitbit, a $46.99 2.7-inch e-reader for a Kindle).
 - Proposed gate: the next 10 ratings already being counted (average 3+), plus `swapped` cards clicked at least as often as other Amazon cards.
 
-### Phase 118: Less server time per visit (2026-12-16) — branch `fix/vercel-cpu`, NOT pushed
+### Phase 118: Less server time per visit (2026-12-16) — LIVE (PR #120, squash bcf074f)
 - Why: Vercel emailed at 90% of the free plan's 4h Fluid Active CPU (3h36m, rolling 30 days; the site is paused at 100%). Cause: 44% was Clerk's middleware running on every request; the biggest function was `/api/resolve-image`, called once per card on every guide view.
 - `proxy.ts`: the sign-in check runs always on `/loved-ones`, `/lists`, `/api/loved-ones`, `/api/lists`, `/api/email-prefs`, and anywhere else only when the `__client_uat` cookie says this browser has signed in. **A new route that calls `auth()` must be added to the matcher.** Signed-in browsers get the same handling as before (reminder emails open `/wizard?lovedOneId=...` with an expired session).
 - `/api/guide-images?guide=<slug>`: all cached photos for a guide in one read. Cards missing from it, or a wait over 1.5s, fall back to `/api/resolve-image` per card.
 - Tested locally: anonymous requests skip the check on 11 pages and routes; account pages and a signed-in cookie still run it; forged Clerk headers get 401; same photo as the old lookup for 55 of 55 picks; 1 request instead of 15 when cached. A real signed-in session was not tested.
+- Live check: 13 anonymous requests skip the check, account pages and a signed-in cookie run it, one guide visit fills its photo cache (0 to 15 saved). The cache lasts 24h, so the first view of a guide each day still makes one request per card.
 - Gate: daily CPU on Vercel's usage page under 4 min (was 8 to 10) by 12/19, or upgrade to Pro.
+
+### Phase 119: Saved people light up the right relationship button (2026-12-16) — branch `fix/saved-person-relationship`, NOT pushed
+- Loved Ones profiles save "Father", "Sister" and so on, but the finder's buttons say "Parent", "Sibling", so nothing looked selected under "We've filled in what their profile tells us". `relationshipButton` in `app/wizard/wizard-client.tsx` now picks the button to light up. The search still gets the saved word, and clicking the lit button keeps it.
+- "Other" has no matching button, so it still lights nothing.

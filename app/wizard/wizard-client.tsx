@@ -158,6 +158,19 @@ function buildBuyUrl(gift: GiftResult, budget = ""): string {
 }
 
 const RELATIONSHIPS = ["Partner", "Friend", "Parent", "Sibling", "Child", "Colleague"];
+// Saved profiles use closer words than the finder's buttons. The search keeps the saved
+// word ("Father" says more than "Parent"); this only decides which button lights up.
+const RELATIONSHIP_BUTTON: Record<string, string> = {
+  Husband: "Partner",
+  Wife: "Partner",
+  Boyfriend: "Partner",
+  Girlfriend: "Partner",
+  Mother: "Parent",
+  Father: "Parent",
+  Brother: "Sibling",
+  Sister: "Sibling",
+};
+const relationshipButton = (relationship: string) => RELATIONSHIP_BUTTON[relationship] ?? relationship;
 const AGE_RANGES = ["Under 10", "10–17", "18–30", "31–60", "60+"];
 const OCCASIONS: { label: string; icon: DoodleName }[] = [
   { label: "Birthday", icon: "cake" },
@@ -1268,9 +1281,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                 )}
                 <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Relationship</p>
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {RELATIONSHIPS.map((r) => (
-                    <button key={r} onClick={() => setForm((f) => ({ ...f, relationship: r }))} className={pillClass(form.relationship === r)}>{r}</button>
-                  ))}
+                  {RELATIONSHIPS.map((r) => {
+                    const selected = relationshipButton(form.relationship) === r;
+                    return (
+                      <button key={r} onClick={() => !selected && setForm((f) => ({ ...f, relationship: r }))} className={pillClass(selected)}>{r}</button>
+                    );
+                  })}
                 </div>
                 <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Age range</p>
                 <div className="flex flex-wrap gap-2">
