@@ -18,7 +18,7 @@ export const menWhoHaveEverything: GiftGuide = {
       picks: [
         { name: "Supercar or off-road driving experience", price: "From $150 per person", why: "A track day or a rally session. High on his list, almost never something he books for himself.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "supercar driving experience" },
         { name: "Whiskey tasting or distillery tour", price: "From $40 per person", why: "A guided tasting or a behind-the-scenes tour at a distillery or brewery.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "whiskey tasting distillery tour" },
-        { name: "Hands-on cooking class", price: "From $60 per person", why: "Pasta, sushi, barbecue, or knife skills, in a cuisine he actually cooks.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "hands on cooking class" },
+        { name: "Hands-on cooking class", price: "From $60 per person", why: "Pasta, sushi, barbecue, or knife skills, in a cuisine he actually cooks.", tags: ["Experience", "Cooking"], store: "viator", searchQuery: "hands on cooking class", imageQuery: "sushi making" },
         { name: "Helicopter or scenic flight", price: "From $99 per person", why: "A short flight over a city or a coastline. Memorable, and nothing to dust.", note: "This one was on the pricier side but definitely a once-in-a-lifetime experience.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "helicopter tour" },
         { name: "Stadium tour or event tickets", price: "From $30 per person", why: "An access tour of a ground he follows, or seats at a match.", tags: ["Experience"], store: "viator", searchQuery: "stadium tour" },
       ],
