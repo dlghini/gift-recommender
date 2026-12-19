@@ -23,6 +23,7 @@ import { housewarming } from "./housewarming";
 import { boyfriend } from "./boyfriend";
 import { whiteElephant } from "./white-elephant";
 import { secretSanta } from "./secret-santa";
+import { valentinesGiftsForHim } from "./valentines-gifts-for-him";
 
 // Order here is the order they appear on the /gifts-for index.
 export const GIFT_GUIDES: GiftGuide[] = [
@@ -50,6 +51,7 @@ export const GIFT_GUIDES: GiftGuide[] = [
   boyfriend,
   whiteElephant,
   secretSanta,
+  valentinesGiftsForHim,
 ];
 
 const BY_SLUG = new Map(GIFT_GUIDES.map((g) => [g.slug, g]));
