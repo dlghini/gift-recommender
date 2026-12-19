@@ -1245,9 +1245,14 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Cause: cards used the first Pixabay result for a store search, and that first result changes from day to day. Every pick now has an `imageId`, looked up as `id:123` (`lib/pixabay-id.ts`, `lib/gift-guides/photo-search.ts`). If the photo is taken down, the card goes back to the old search.
 - A new pick needs an `imageId` too: look at the photo first, then copy its Pixabay ID.
 
-### Phase 121: Valentine's Gifts for Him guide (2026-12-19) — branch `feature/valentines-gifts-for-him`, NOT live, awaiting Daniel's go-ahead
+### Phase 121: Valentine's Gifts for Him guide (2026-12-19) — LIVE (PR #123, squash 3b0cd53)
 - `/gifts-for/valentines-gifts-for-him`: 15 picks in 4 sections (staying in, going out, wear or use, only from you), 12 start under $50. Keep the same address every year and update it each December.
 - Built for Pinterest first: the husband guide gets the most Pinterest visitors, and three Valentine's pins (12/26 to 12/28) point at guides that don't mention Valentine's. Redo those pins once this is live. No search volume was checked (Ahrefs is cancelled).
 - Amazon, Etsy and Viator searches tested through the site's own lookup code on 12/19; prices set from the results. A chocolate-making class was dropped because Viator had almost none (0 in Austin, wrong classes in Chicago); ghost tours returned 20 results in all 8 cities tried. Dinner cruises only exist in cities on the water, and the pick says so.
 - Daniel's own note is on the touch lamps. Husband, boyfriend and men guides list this one under "More gift guides".
 - Gate: 60 visitors and 6 store clicks by 2027-02-14. If it misses, keep the page but make no "for her" version. Next idea is a year-round girlfriend guide in January.
+
+### Phase 122: Two Secret Santa answers from real searches (2026-12-19)
+- Search Console, 3 months, query regex `^(?:\S+\s+){6,}\S+$` (searches of 7+ words): 113 searches, 279 impressions, 4 clicks. More than half of the impressions and 3 of the 4 clicks are for Secret Santa searches.
+- `/gifts-for/secret-santa` now answers what to put on your own list and what to get a friend. The "wants nothing" searches already had answers in the dad, men, husband and other guides, so nothing changed there.
+- The 2026 season is nearly over, so judge this in December 2027. Rerun the filter at the 2027-01-05 review.
