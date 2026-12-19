@@ -50,7 +50,7 @@ export const boyfriend: GiftGuide = {
     { q: "What is a good gift for a new boyfriend?", a: "Keep it light. A shared experience, a useful everyday item, or a small personal gift is enough. Skip anything very sentimental or expensive in the first few months, because it can feel like pressure." },
     { q: "What is a good last-minute gift for a boyfriend?", a: "Gift an experience that does not need shipping, like a tasting or a class, and print a note for the day. If you want something physical, the Carhartt beanie, tumbler, and MagSafe charger are all easy to find and fast to ship." },
   ],
-  related: ["husband-who-has-everything", "men-who-have-everything", "dad-who-has-everything"],
+  related: ["husband-who-has-everything", "valentines-gifts-for-him", "men-who-have-everything", "dad-who-has-everything"],
   published: "2026-11-11",
   updated: "2026-11-30",
 };
