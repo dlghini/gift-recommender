@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
-  RELATIONSHIPS,
+  relationshipOptions,
   PARTNER_RELATIONSHIPS,
   pickRelationshipEmoji,
 } from "@/components/relationship-emoji";
@@ -380,7 +380,7 @@ export function LovedOneDetail({ id }: { id: string }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {RELATIONSHIPS.map((r) => (
+                  {relationshipOptions(lovedOne.relationship).map((r) => (
                     <SelectItem key={r} value={r}>
                       {pickRelationshipEmoji(r)} {r}
                     </SelectItem>

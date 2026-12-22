@@ -197,7 +197,7 @@ function buildUserMessage(input: SearchInput, mix: { count: number; maxExperienc
   const { relationship, ageRange, occasion, interests, freetext, budget, exclude } = input;
   const budgetLabel = BUDGET_LABELS[budget] ?? budget;
   return `Recommend ${mix.count} gift ideas, ranked best fit first, for:
-- Recipient: ${relationship}, age range ${ageRange}
+- Recipient: ${relationship === "Other" ? "someone whose relationship to the shopper isn't given" : relationship}, age range ${ageRange}
 - Occasion: ${occasion}
 - Interests: ${interests.join(", ")}
 - Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}

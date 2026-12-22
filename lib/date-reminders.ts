@@ -32,8 +32,12 @@ const RELATIONSHIPS: Record<string, { you: string; finder: string }> = {
   Brother: { you: "your brother", finder: "Sibling" },
   Sister: { you: "your sister", finder: "Sibling" },
   Child: { you: "your child", finder: "Child" },
+  Son: { you: "your son", finder: "Child" },
+  Daughter: { you: "your daughter", finder: "Child" },
+  Grandparent: { you: "your grandparent", finder: "Grandparent" },
+  Grandchild: { you: "your grandchild", finder: "Grandchild" },
   Colleague: { you: "your colleague", finder: "Colleague" },
-  Other: { you: "someone special", finder: "Friend" },
+  Other: { you: "someone special", finder: "Other" },
 };
 
 export interface MonthDay {
@@ -302,7 +306,7 @@ export async function moveRemindersToLovedOnes(sql: Sql, clerkUserId: string, em
       birthday_month, birthday_day, anniversary_month, anniversary_day, interests
     )
     SELECT ${clerkUserId},
-      CASE relationship WHEN 'Mother' THEN 'Mom' WHEN 'Father' THEN 'Dad' ELSE relationship END,
+      CASE relationship WHEN 'Mother' THEN 'Mom' WHEN 'Father' THEN 'Dad' WHEN 'Other' THEN 'Someone special' ELSE relationship END,
       CASE WHEN relationship IN ('Parent', 'Sibling', 'Colleague') THEN 'Other' ELSE relationship END,
       birthday_month, birthday_day, anniversary_month, anniversary_day, interests
     FROM moved

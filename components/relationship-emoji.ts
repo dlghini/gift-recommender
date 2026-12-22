@@ -8,10 +8,18 @@ export const RELATIONSHIPS = [
   "Father",
   "Brother",
   "Sister",
-  "Child",
+  "Son",
+  "Daughter",
+  "Grandparent",
+  "Grandchild",
   "Friend",
   "Other",
 ] as const;
+
+/** The choices for a profile, keeping a word it was saved with that is no longer offered ("Child"). */
+export function relationshipOptions(current: string): string[] {
+  return !current || (RELATIONSHIPS as readonly string[]).includes(current) ? [...RELATIONSHIPS] : [current, ...RELATIONSHIPS];
+}
 
 export type Relationship = (typeof RELATIONSHIPS)[number];
 
@@ -28,7 +36,11 @@ const RELATIONSHIP_EMOJI: Record<string, string> = {
   Father: "👨",
   Brother: "🧑",
   Sister: "👧",
+  Son: "👦",
+  Daughter: "👧",
   Child: "🧒",
+  Grandparent: "🧓",
+  Grandchild: "🧒",
   Friend: "🙂",
   Other: "⭐",
 };

@@ -157,7 +157,7 @@ function buildBuyUrl(gift: GiftResult, budget = ""): string {
   return buildAmazonUrl("finder", gift.searchQuery || gift.name, budget);
 }
 
-const RELATIONSHIPS = ["Partner", "Friend", "Parent", "Sibling", "Child", "Colleague"];
+const RELATIONSHIPS = ["Partner", "Friend", "Parent", "Sibling", "Child", "Grandparent", "Grandchild", "Colleague", "Other"];
 // Saved profiles use closer words than the finder's buttons. The search keeps the saved
 // word ("Father" says more than "Parent"); this only decides which button lights up.
 const RELATIONSHIP_BUTTON: Record<string, string> = {
@@ -169,6 +169,8 @@ const RELATIONSHIP_BUTTON: Record<string, string> = {
   Father: "Parent",
   Brother: "Sibling",
   Sister: "Sibling",
+  Son: "Child",
+  Daughter: "Child",
 };
 const relationshipButton = (relationship: string) => RELATIONSHIP_BUTTON[relationship] ?? relationship;
 const AGE_RANGES = ["Under 10", "10–17", "18–30", "31–60", "60+"];
@@ -583,7 +585,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
   }, [askForDetail, attempt, posthog]);
 
   // `addedDetail` is a note typed on the results; it joins the answers once the search works.
-  const fetchRecommendations = async (isRegenerate = false, addedDetail?: string) => {
+  const fetchRecommendations = async (isRegenerate = false, addedDetail?: string, button?: "top" | "bottom") => {
     const search = addedDetail ? { ...form, freetext: addedDetail } : form;
     const nextAttempt = attempt + 1;
     const exclude = [...seenGifts, ...gifts.map((g) => g.name)];
@@ -598,7 +600,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     const isInternal = getIsInternal();
 
     if (isRegenerate) {
-      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, added_detail: !!addedDetail, ...search });
+      posthog?.capture("regenerate_clicked", { attempt: nextAttempt, added_detail: !!addedDetail, button, ...search });
       runEvent(runId, "regenerate_clicked", { attempt: nextAttempt, added_detail: !!addedDetail });
     } else {
       posthog?.capture("wizard_completed", { ...search, has_city: recipientCity.trim() !== "" });
@@ -901,7 +903,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                 {copied ? "Copied!" : "Share"}
               </button>
               <button
-                onClick={() => fetchRecommendations(true)}
+                onClick={() => fetchRecommendations(true, undefined, "top")}
                 className="flex items-center gap-1.5 text-sm font-medium text-amber-600 hover:text-amber-700 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Try different gifts
@@ -1074,6 +1076,15 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
               </details>
             </div>
           )}
+
+          {/* The one at the top is out of sight by the time the last gift has been read. */}
+          <Button
+            variant="outline"
+            onClick={() => fetchRecommendations(true, undefined, "bottom")}
+            className="mt-5 h-11 w-full cursor-pointer border-amber-300 bg-white text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+          >
+            <RefreshCw className="w-4 h-4" /> Try different gifts
+          </Button>
 
           {gifts.find((g) => g.runId)?.runId && (
             <ResultsRating key={gifts.find((g) => g.runId)?.runId} runId={gifts.find((g) => g.runId)!.runId!} attempt={attempt} />

@@ -1257,7 +1257,13 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - `/gifts-for/secret-santa` now answers what to put on your own list and what to get a friend. The "wants nothing" searches already had answers in the dad, men, husband and other guides, so nothing changed there.
 - The 2026 season is nearly over, so judge this in December 2027. Rerun the filter at the 2027-01-05 review.
 
-### Phase 123: Finder covers more than one typed interest (2026-12-22)
+### Phase 123: Finder covers more than one typed interest (2026-12-22) — LIVE (PR #125, squash f83cf7d)
 - A shopper typed "Pets, Chickens", got nine chicken gifts in three tries and rated them 3 of 5 ("Too much chicken not enough dogs and cats").
-- When the search is for gifts only and the typed note is a plain list (commas, semicolons or new lines, short parts, no limit words), `buildUserMessage` in `app/api/recommend/route.ts` asks for gift 1 and gift 2 to serve different interests. Every other search sends exactly what it did before.
+- When the search is for gifts only and the typed note is a plain list (commas, semicolons or new lines, short parts, no words about limits, health or life situations), `buildUserMessage` in `app/api/recommend/route.ts` asks for gift 1 and gift 2 to serve different interests. Every other search sends exactly what it did before.
 - Tested: pages covering two or more interests went from 33 of 39 to 38 of 39, and the built version got 24 of 26 in its own run. Predicted ratings and speed are level. Sending the rule with every note was dropped: it offered a Kindle to someone who owns one (`evals/finder/RESULTS.md`).
+
+### Phase 124: Daniel's phone notes (2026-12-22)
+- Profiles offer Son and Daughter instead of Child, plus Grandparent and Grandchild. A profile already saved as "Child" keeps it, and its own menu still lists it (`relationshipOptions` in `components/relationship-emoji.ts`).
+- The finder's first question adds Grandparent, Grandchild and Other. Son and Daughter light up Child. "Other" reaches the model as "someone whose relationship to the shopper isn't given". Reminder emails know the new words, and "Other" now links back to Other instead of Friend.
+- A second "Try different gifts" button sits under the results. `regenerate_clicked` in PostHog has `button` = `top` or `bottom` (missing when the detail box was used).
+- iPhones zoom in on text fields under 16px and stay zoomed when the site moves to the next page, which cut off the finder's header in Daniel's photos. `app/globals.css` now makes every text field 16px on touch screens, including Clerk's sign-in form. Traced in the code and checked in a phone-size browser, not on a real iPhone.
