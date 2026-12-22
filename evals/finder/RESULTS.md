@@ -101,6 +101,6 @@ A shopper typed "Pets, Chickens" and got nine chicken gifts in three tries. `top
 | V8: fixed rank order, system prompt | 42 of 48 | V9 is better |
 | V9: same rule, in the request | 44 of 48 | Drop: treats limits as interests (owns a Kindle -> Kindle; sober -> bitters) |
 | V10: V9 plus "limits are not interests" | 43 of 48 | Drop: an e-reader for the Kindle owner in 2 of 6 tries, today 0 of 6 |
-| V11: V9's rule, only when the note is a plain comma list | 38 of 39 (today 33 of 39) | Proposed |
+| V11: V9's rule, only when the note is a plain comma list | 38 of 39 (today 33 of 39) | Built into route.ts |
 
-V11 was scored from the V9 and baseline runs, keeping the searches where the rule would be sent; it has not been run by itself. On those 19 searches predicted stars go 3.45 -> 3.57 (difference 0.13 +/- 0.20, so no proven change), time is level at 8.1 s, no unsafe picks. All other searches keep today's prompt. The comma check was tightened after seeing "Dungeons and Dragons" match.
+V11 was scored from the V9 and baseline runs, keeping the searches where the rule would be sent; the built version then got 24 of 26 in its own run (both misses were "mountain biking, reads the Bible"). On those 19 searches predicted stars go 3.45 -> 3.57 (difference 0.13 +/- 0.20, so no proven change), time is level at 8.1 s, no unsafe picks. All other searches keep today's prompt. The comma check was tightened after seeing "Dungeons and Dragons" match.

@@ -179,6 +179,18 @@ type SearchInput = {
   exclude: string[];
 };
 
+// A typed note that is just a list of interests ("Pets, Chickens"). Notes with a limit
+// ("vegan", "already has a Kindle") don't count: sent with those, the rule below pulled
+// picks toward the limit. "and" alone isn't a list: "Dungeons and Dragons" is one interest.
+const NOT_A_LIST = /\b(no|not|non|never|nothing|none|without|already|has|have|had|own|owns|hates?|dislikes?|avoid|avoids|allergic|allergy|sensitive|sober|vegan|vegetarian|anti|less|free|stop|stopped|quit|used|wants?|needs?|is|isn|don|doesn|can|cannot|won|just|my|he|she|they|we|i)\b/i;
+function isInterestList(note: string): boolean {
+  if (NOT_A_LIST.test(note)) return false;
+  const parts = note.split(/[,;\n]/).map((s) => s.trim().replace(/^and\s+/i, "")).filter(Boolean);
+  return parts.length >= 2 && parts.every((s) => s.split(/\s+/).length <= 4);
+}
+// Without this, the most specific interest took every pick (evals/finder/RESULTS.md, V11).
+const COVER_LIST_RULE = "If the additional context names two or more separate interests, gift 1 must serve one of them and gift 2 must serve a different one. When one is broad and another is narrow, a gift for the narrow one does not count for the broad one: choose something outside the narrow one.";
+
 // The user message for one model call.
 function buildUserMessage(input: SearchInput, mix: { count: number; instruction: string }): string {
   const { relationship, ageRange, occasion, interests, freetext, budget, exclude } = input;
@@ -189,7 +201,7 @@ function buildUserMessage(input: SearchInput, mix: { count: number; instruction:
 - Interests: ${interests.join(", ")}
 - Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
 
-${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}`;
+${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}${isInterestList(freetext ?? "") ? `\n\n${COVER_LIST_RULE}` : ""}`;
 }
 
 // Too little left to make a page: fewer than SHOWN_COUNT ideas or under MIN_SHOWN products.
