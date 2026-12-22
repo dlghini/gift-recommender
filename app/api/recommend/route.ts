@@ -189,10 +189,11 @@ function isInterestList(note: string): boolean {
   return parts.length >= 2 && parts.every((s) => s.split(/\s+/).length <= 4);
 }
 // Without this, the most specific interest took every pick (evals/finder/RESULTS.md, V11).
+// Only tested on searches for gifts, so searches that can show experiences don't get it.
 const COVER_LIST_RULE = "If the additional context names two or more separate interests, gift 1 must serve one of them and gift 2 must serve a different one. When one is broad and another is narrow, a gift for the narrow one does not count for the broad one: choose something outside the narrow one.";
 
 // The user message for one model call.
-function buildUserMessage(input: SearchInput, mix: { count: number; instruction: string }): string {
+function buildUserMessage(input: SearchInput, mix: { count: number; maxExperiences: number; instruction: string }): string {
   const { relationship, ageRange, occasion, interests, freetext, budget, exclude } = input;
   const budgetLabel = BUDGET_LABELS[budget] ?? budget;
   return `Recommend ${mix.count} gift ideas, ranked best fit first, for:
@@ -201,7 +202,7 @@ function buildUserMessage(input: SearchInput, mix: { count: number; instruction:
 - Interests: ${interests.join(", ")}
 - Budget: ${budgetLabel}. ${BUDGET_RULES[budget] ?? ""} If the best idea usually costs more or less than that, choose something else.${freetext ? `\n- Additional context: ${freetext}` : ""}
 
-${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}${isInterestList(freetext ?? "") ? `\n\n${COVER_LIST_RULE}` : ""}`;
+${mix.instruction}${exclude.length > 0 ? `\n\nDo NOT suggest any of the following gifts — they have already been shown to the user:\n${exclude.map((n) => `- ${n}`).join("\n")}\n\nExplore more creative, unexpected options instead.` : ""}${mix.maxExperiences === 0 && isInterestList(freetext ?? "") ? `\n\n${COVER_LIST_RULE}` : ""}`;
 }
 
 // Too little left to make a page: fewer than SHOWN_COUNT ideas or under MIN_SHOWN products.
