@@ -1256,3 +1256,9 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Search Console, 3 months, query regex `^(?:\S+\s+){6,}\S+$` (searches of 7+ words): 113 searches, 279 impressions, 4 clicks. More than half of the impressions and 3 of the 4 clicks are for Secret Santa searches.
 - `/gifts-for/secret-santa` now answers what to put on your own list and what to get a friend. The "wants nothing" searches already had answers in the dad, men, husband and other guides, so nothing changed there.
 - The 2026 season is nearly over, so judge this in December 2027. Rerun the filter at the 2027-01-05 review.
+
+### Phase 124: Daniel's phone notes (2026-12-22)
+- Profiles offer Son and Daughter instead of Child, plus Grandparent and Grandchild. A profile already saved as "Child" keeps it, and its own menu still lists it (`relationshipOptions` in `components/relationship-emoji.ts`).
+- The finder's first question adds Grandparent, Grandchild and Other. Son and Daughter light up Child. "Other" reaches the model as "someone whose relationship to the shopper isn't given". Reminder emails know the new words, and "Other" now links back to Other instead of Friend.
+- A second "Try different gifts" button sits under the results. `regenerate_clicked` in PostHog has `button` = `top` or `bottom` (missing when the detail box was used).
+- iPhones zoom in on text fields under 16px and stay zoomed when the site moves to the next page, which cut off the finder's header in Daniel's photos. `app/globals.css` now makes every text field 16px on touch screens, including Clerk's sign-in form. Traced in the code and checked in a phone-size browser, not on a real iPhone.

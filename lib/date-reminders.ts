@@ -32,8 +32,12 @@ const RELATIONSHIPS: Record<string, { you: string; finder: string }> = {
   Brother: { you: "your brother", finder: "Sibling" },
   Sister: { you: "your sister", finder: "Sibling" },
   Child: { you: "your child", finder: "Child" },
+  Son: { you: "your son", finder: "Child" },
+  Daughter: { you: "your daughter", finder: "Child" },
+  Grandparent: { you: "your grandparent", finder: "Grandparent" },
+  Grandchild: { you: "your grandchild", finder: "Grandchild" },
   Colleague: { you: "your colleague", finder: "Colleague" },
-  Other: { you: "someone special", finder: "Friend" },
+  Other: { you: "someone special", finder: "Other" },
 };
 
 export interface MonthDay {
