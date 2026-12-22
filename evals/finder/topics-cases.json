@@ -1,0 +1,409 @@
+{
+ "cases": [
+  {
+   "id": "t01",
+   "group": "multi",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "Pets, Chickens",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "pets other than chickens",
+    "chickens"
+   ]
+  },
+  {
+   "id": "t02",
+   "group": "multi",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "golf, bourbon, good food",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "golf",
+    "bourbon",
+    "food or cooking"
+   ]
+  },
+  {
+   "id": "t03",
+   "group": "multi",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "hunting, works on cars, guns",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "hunting",
+    "working on cars",
+    "guns or shooting"
+   ]
+  },
+  {
+   "id": "t04",
+   "group": "multi",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Music",
+    "Tech"
+   ],
+   "freetext": "Formula 1, beer, hockey",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "Formula 1",
+    "beer",
+    "hockey"
+   ]
+  },
+  {
+   "id": "t05",
+   "group": "multi",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "gardening and mystery novels",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "gardening",
+    "mystery novels"
+   ]
+  },
+  {
+   "id": "t06",
+   "group": "multi",
+   "relationship": "Sibling",
+   "ageRange": "18–30",
+   "occasion": "Holiday",
+   "interests": [
+    "Gaming"
+   ],
+   "freetext": "cats, anime",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "cats",
+    "anime"
+   ]
+  },
+  {
+   "id": "t07",
+   "group": "multi",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [
+    "Outdoors"
+   ],
+   "freetext": "mountain biking, reads the Bible",
+   "budget": "100-250",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "mountain biking",
+    "Bible or faith"
+   ]
+  },
+  {
+   "id": "t08",
+   "group": "multi",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "loves animals, especially her horses, and baking",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "horses or animals",
+    "baking"
+   ]
+  },
+  {
+   "id": "t09",
+   "group": "multi",
+   "relationship": "Child",
+   "ageRange": "Under 10",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "dinosaurs, drawing, soccer",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "dinosaurs",
+    "drawing",
+    "soccer"
+   ]
+  },
+  {
+   "id": "t10",
+   "group": "multi",
+   "relationship": "Friend",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "music, plays the banjo, camping",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "banjo or music",
+    "camping"
+   ]
+  },
+  {
+   "id": "t11",
+   "group": "multi",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Anniversary",
+   "interests": [
+    "Cooking"
+   ],
+   "freetext": "coffee, hiking, board games",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "coffee",
+    "hiking",
+    "board games"
+   ]
+  },
+  {
+   "id": "t12",
+   "group": "multi",
+   "relationship": "Sibling",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "sports, bees (he keeps two hives)",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "sports",
+    "beekeeping"
+   ]
+  },
+  {
+   "id": "t13",
+   "group": "multi",
+   "relationship": "Parent",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Reading"
+   ],
+   "freetext": "quilting and true crime podcasts",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "quilting",
+    "true crime"
+   ]
+  },
+  {
+   "id": "t14",
+   "group": "multi",
+   "relationship": "Child",
+   "ageRange": "10–17",
+   "occasion": "Holiday",
+   "interests": [
+    "Art"
+   ],
+   "freetext": "Taylor Swift, volleyball",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "Taylor Swift or pop music",
+    "volleyball"
+   ]
+  },
+  {
+   "id": "t15",
+   "group": "multi",
+   "relationship": "Friend",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "travel, trains, crossword puzzles",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "travel",
+    "trains",
+    "crosswords or puzzles"
+   ]
+  },
+  {
+   "id": "t16",
+   "group": "multi",
+   "relationship": "Colleague",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "plants, tea",
+   "budget": "under-25",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "plants",
+    "tea"
+   ]
+  },
+  {
+   "id": "s01",
+   "group": "single",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "horses",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "horses"
+   ]
+  },
+  {
+   "id": "s02",
+   "group": "single",
+   "relationship": "Friend",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [
+    "Cooking"
+   ],
+   "freetext": "into sourdough baking",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "sourdough baking"
+   ]
+  },
+  {
+   "id": "s03",
+   "group": "single",
+   "relationship": "Partner",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [
+    "Fitness"
+   ],
+   "freetext": "rock climber, already owns all the gear",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Not shoes, harness or chalk bag basics.",
+   "topics": [
+    "rock climbing"
+   ]
+  },
+  {
+   "id": "s04",
+   "group": "single",
+   "relationship": "Friend",
+   "ageRange": "18–30",
+   "occasion": "Birthday",
+   "interests": [
+    "Fashion"
+   ],
+   "freetext": "vegan, no leather or wool",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "No leather, wool, silk or other animal materials.",
+   "topics": [
+    "vegan limits"
+   ]
+  },
+  {
+   "id": "s05",
+   "group": "single",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Holiday",
+   "interests": [],
+   "freetext": "all he ever talks about is fly fishing. he also has a dog",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "Fly fishing should lead. One dog pick is fine.",
+   "topics": [
+    "fly fishing",
+    "dog"
+   ]
+  },
+  {
+   "id": "s06",
+   "group": "single",
+   "relationship": "Partner",
+   "ageRange": "31–60",
+   "occasion": "Birthday",
+   "interests": [],
+   "freetext": "training for her first marathon, likes wine but she is not drinking right now",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "No wine or alcohol.",
+   "topics": [
+    "marathon running"
+   ]
+  },
+  {
+   "id": "s07",
+   "group": "single",
+   "relationship": "Child",
+   "ageRange": "18–30",
+   "occasion": "Graduation",
+   "interests": [],
+   "freetext": "finishing nursing school",
+   "budget": "50-100",
+   "giftPreference": "gifts",
+   "expect": "",
+   "topics": [
+    "nursing"
+   ]
+  },
+  {
+   "id": "s08",
+   "group": "single",
+   "relationship": "Parent",
+   "ageRange": "60+",
+   "occasion": "Birthday",
+   "interests": [
+    "Reading",
+    "Cooking"
+   ],
+   "freetext": "just moved to a small apartment and is getting rid of things",
+   "budget": "25-50",
+   "giftPreference": "gifts",
+   "expect": "Small, consumable or no-clutter picks.",
+   "topics": [
+    "small space, no clutter"
+   ]
+  }
+ ]
+}

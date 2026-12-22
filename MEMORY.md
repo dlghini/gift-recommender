@@ -1256,3 +1256,8 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - Search Console, 3 months, query regex `^(?:\S+\s+){6,}\S+$` (searches of 7+ words): 113 searches, 279 impressions, 4 clicks. More than half of the impressions and 3 of the 4 clicks are for Secret Santa searches.
 - `/gifts-for/secret-santa` now answers what to put on your own list and what to get a friend. The "wants nothing" searches already had answers in the dad, men, husband and other guides, so nothing changed there.
 - The 2026 season is nearly over, so judge this in December 2027. Rerun the filter at the 2027-01-05 review.
+
+### Phase 123: Finder covers more than one typed interest (2026-12-22)
+- A shopper typed "Pets, Chickens", got nine chicken gifts in three tries and rated them 3 of 5 ("Too much chicken not enough dogs and cats").
+- When the search is for gifts only and the typed note is a plain list (commas, semicolons or new lines, short parts, no limit words), `buildUserMessage` in `app/api/recommend/route.ts` asks for gift 1 and gift 2 to serve different interests. Every other search sends exactly what it did before.
+- Tested: pages covering two or more interests went from 33 of 39 to 38 of 39, and the built version got 24 of 26 in its own run. Predicted ratings and speed are level. Sending the rule with every note was dropped: it offered a Kindle to someone who owns one (`evals/finder/RESULTS.md`).
