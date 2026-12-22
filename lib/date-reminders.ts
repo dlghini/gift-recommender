@@ -306,7 +306,7 @@ export async function moveRemindersToLovedOnes(sql: Sql, clerkUserId: string, em
       birthday_month, birthday_day, anniversary_month, anniversary_day, interests
     )
     SELECT ${clerkUserId},
-      CASE relationship WHEN 'Mother' THEN 'Mom' WHEN 'Father' THEN 'Dad' ELSE relationship END,
+      CASE relationship WHEN 'Mother' THEN 'Mom' WHEN 'Father' THEN 'Dad' WHEN 'Other' THEN 'Someone special' ELSE relationship END,
       CASE WHEN relationship IN ('Parent', 'Sibling', 'Colleague') THEN 'Other' ELSE relationship END,
       birthday_month, birthday_day, anniversary_month, anniversary_day, interests
     FROM moved
