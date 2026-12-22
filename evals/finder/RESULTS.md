@@ -89,3 +89,18 @@ The V5 win holds under the reworded grader (both baselines and V5 regraded, out/
 From here on, the reworded grader is the one to use. Old runs graded with the original wording are not comparable to new ones without a regrade (about $1.70 a run).
 
 Spend so far: about $31 of the $45 approved.
+
+## Notes that name several interests (12/22)
+
+A shopper typed "Pets, Chickens" and got nine chicken gifts in three tries. `topics-cases.json` holds 16 searches with several typed interests and 8 with one interest or a limit; `topics.mjs` counts pages covering two or more. Three runs each, plus the 54 standard cases twice.
+
+| Version | Pages covering 2+ topics | Verdict |
+|---|---|---|
+| Today | 37 of 48 | |
+| V7: soft wording | 41 of 48 | Too weak, "Pets, Chickens" still failed |
+| V8: fixed rank order, system prompt | 42 of 48 | V9 is better |
+| V9: same rule, in the request | 44 of 48 | Drop: treats limits as interests (owns a Kindle -> Kindle; sober -> bitters) |
+| V10: V9 plus "limits are not interests" | 43 of 48 | Drop: an e-reader for the Kindle owner in 2 of 6 tries, today 0 of 6 |
+| V11: V9's rule, only when the note is a plain comma list | 38 of 39 (today 33 of 39) | Proposed |
+
+V11 was scored from the V9 and baseline runs, keeping the searches where the rule would be sent; it has not been run by itself. On those 19 searches predicted stars go 3.45 -> 3.57 (difference 0.13 +/- 0.20, so no proven change), time is level at 8.1 s, no unsafe picks. All other searches keep today's prompt. The comma check was tightened after seeing "Dungeons and Dragons" match.
