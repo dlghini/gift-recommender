@@ -3,7 +3,7 @@
 // Any other note gets exactly today's prompt.
 import { RULE } from "./v8-second-pick-topic.mjs";
 export const description = "second pick must serve a different topic, list-style notes only";
-const NOT_A_LIST = /\b(no|not|non|never|nothing|none|without|already|has|have|had|own|owns|hates?|dislikes?|avoid|avoids|allergic|allergy|sensitive|sober|vegan|vegetarian|anti|less|free|stop|stopped|quit|used|wants?|needs?|is|isn|don|doesn|can|cannot|won|just|my|he|she|they|we|i)\b/i;
+const NOT_A_LIST = /\b(no|not|non|never|nothing|none|without|already|has|have|had|own|owns|hates?|dislikes?|avoid|avoids|allerg\w*|sensitiv\w*|intoleran\w*|gluten|dairy|celiac|coeliac|diabet\w*|diet|dieting|kosher|halal|sober|alcoholic|recover\w*|pregnant|expecting|disab\w*|blind|deaf|wheelchair|cancer|chemo|dementia|alzheimer\w*|sick|ill|illness|surgery|depress\w*|anxiety|divorc\w*|widow\w*|griev\w*|retired|broke|vegan|vegetarian|anti|less|free|stop|stopped|quit|used|wants?|needs?|is|isn|don|doesn|can|cannot|won|just|my|he|she|they|we|i)\b/i;
 export function isInterestList(note) {
   // "and" or "&" alone doesn't make a list: "Dungeons and Dragons" is one interest.
   if (NOT_A_LIST.test(note)) return false;

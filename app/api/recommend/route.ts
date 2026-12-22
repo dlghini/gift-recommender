@@ -182,7 +182,7 @@ type SearchInput = {
 // A typed note that is just a list of interests ("Pets, Chickens"). Notes with a limit
 // ("vegan", "already has a Kindle") don't count: sent with those, the rule below pulled
 // picks toward the limit. "and" alone isn't a list: "Dungeons and Dragons" is one interest.
-const NOT_A_LIST = /\b(no|not|non|never|nothing|none|without|already|has|have|had|own|owns|hates?|dislikes?|avoid|avoids|allergic|allergy|sensitive|sober|vegan|vegetarian|anti|less|free|stop|stopped|quit|used|wants?|needs?|is|isn|don|doesn|can|cannot|won|just|my|he|she|they|we|i)\b/i;
+const NOT_A_LIST = /\b(no|not|non|never|nothing|none|without|already|has|have|had|own|owns|hates?|dislikes?|avoid|avoids|allerg\w*|sensitiv\w*|intoleran\w*|gluten|dairy|celiac|coeliac|diabet\w*|diet|dieting|kosher|halal|sober|alcoholic|recover\w*|pregnant|expecting|disab\w*|blind|deaf|wheelchair|cancer|chemo|dementia|alzheimer\w*|sick|ill|illness|surgery|depress\w*|anxiety|divorc\w*|widow\w*|griev\w*|retired|broke|vegan|vegetarian|anti|less|free|stop|stopped|quit|used|wants?|needs?|is|isn|don|doesn|can|cannot|won|just|my|he|she|they|we|i)\b/i;
 function isInterestList(note: string): boolean {
   if (NOT_A_LIST.test(note)) return false;
   const parts = note.split(/[,;\n]/).map((s) => s.trim().replace(/^and\s+/i, "")).filter(Boolean);
