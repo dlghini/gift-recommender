@@ -794,8 +794,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
     }
   };
 
-  const handleSendEmail = async () => {
+  const handleSendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!emailValue || emailStatus === "sending") return;
+    // A new search can start before this finishes. The box then belongs to the new picks.
+    const sentRunId = runIdRef.current;
+    const stillShown = () => runIdRef.current === sentRunId;
     setEmailStatus("sending");
     setEmailError(null);
     try {
@@ -805,18 +809,20 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
         // The server sends the picks it saved for this run, not what is in the page.
         body: JSON.stringify({
           email: emailValue,
-          runId: gifts.find((g) => g.runId)?.runId ?? runIdRef.current,
+          runId: gifts.find((g) => g.runId)?.runId ?? sentRunId,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
-      setEmailStatus("sent");
+      if (stillShown()) setEmailStatus("sent");
       posthog?.capture("results_emailed", { gifts: gifts.map((g) => g.name) });
-      runEvent(runIdRef.current, "results_emailed", {});
+      runEvent(sentRunId, "results_emailed", {});
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
-      setEmailError(msg);
-      setEmailStatus("error");
+      if (stillShown()) {
+        setEmailError(msg);
+        setEmailStatus("error");
+      }
       posthog?.capture("results_email_error", { error: msg });
     }
   };
@@ -1088,12 +1094,12 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
           <Card className="bg-white border-0 shadow-sm mt-6">
             <CardContent className="p-5">
               {emailStatus === "sent" ? (
-                <div className="flex items-center gap-2 text-sm text-green-700">
+                <div role="status" className="flex items-center gap-2 text-sm text-green-700">
                   <Check className="w-4 h-4" />
                   Sent! Check your inbox for these picks.
                 </div>
               ) : (
-                <>
+                <form onSubmit={handleSendEmail}>
                   <div className="flex items-center gap-2 mb-2">
                     <Mail className="w-4 h-4 text-amber-500" />
                     <span className="text-sm font-semibold text-stone-700">Send these to your inbox</span>
@@ -1101,6 +1107,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                   <div className="flex gap-2">
                     <Input
                       type="email"
+                      required
                       aria-label="Your email"
                       placeholder="you@example.com"
                       value={emailValue}
@@ -1108,7 +1115,7 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                       className="border-stone-200 focus:border-amber-400"
                     />
                     <Button
-                      onClick={handleSendEmail}
+                      type="submit"
                       disabled={!emailValue || emailStatus === "sending"}
                       className="bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0"
                     >
@@ -1116,9 +1123,9 @@ function WizardPageContent({ isSignedIn }: { isSignedIn: boolean }) {
                     </Button>
                   </div>
                   {emailStatus === "error" && (
-                    <p className="text-xs text-red-600 mt-2">{emailError}</p>
+                    <p role="alert" className="text-xs text-red-600 mt-2">{emailError}</p>
                   )}
-                </>
+                </form>
               )}
             </CardContent>
           </Card>

@@ -432,11 +432,30 @@ test("signed-out shoppers can email their picks, and again after trying differen
 
   await expect(page.getByText("Want a reminder before the next gift date?")).toHaveCount(0);
   await page.getByLabel("Your email").fill("test@example.com");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await page.getByLabel("Your email").press("Enter");
   await expect(page.getByText("Sent! Check your inbox for these picks.")).toBeVisible();
   expect(emailed).toHaveLength(1);
   expect(Object.keys(emailed[0] as object).sort()).toEqual(["email", "runId"]);
 
   await page.getByRole("button", { name: "Try different gifts" }).last().click();
-  await expect(page.getByRole("button", { name: "Send", exact: true })).toBeVisible();
+  const send = page.getByRole("button", { name: "Send", exact: true });
+  await expect(send).toBeVisible();
+
+  // A send that finishes after the next search starts says nothing about the new picks.
+  let finishSend = () => {};
+  const held = new Promise<void>((resolve) => (finishSend = resolve));
+  await page.unroute("**/api/send-results");
+  await page.route("**/api/send-results", async (route) => {
+    await held;
+    await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+  });
+  await send.click();
+  await expect(page.getByRole("button", { name: "Sending…" })).toBeVisible();
+  await page.getByRole("button", { name: "Try different gifts" }).last().click();
+  await expect(send).toBeVisible();
+  const answered = page.waitForResponse("**/api/send-results");
+  finishSend();
+  await answered;
+  await page.waitForTimeout(300);
+  await expect(send).toBeVisible();
 });
