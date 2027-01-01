@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/guide-photos.mjs --check",
     "build": "next build",
     "postbuild": "node scripts/remove-source-maps.mjs",
     "start": "next start",

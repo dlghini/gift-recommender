@@ -17,7 +17,7 @@ export const womenWhoHaveEverything: GiftGuide = {
       heading: "Experiences over objects",
       picks: [
         { name: "Spa day or hot stone massage", price: "From $80 per person", why: "A real, booked appointment beats a gift card she has to schedule herself.", note: "This one has never gone over badly for me.", tags: ["Experience", "Wellness"], store: "viator", searchQuery: "spa day massage experience", imageId: 1327811 },
-        { name: "Wine or cocktail tasting class", price: "From $50 per person", why: "A guided tasting somewhere she wouldn't book for herself, ideally with you along.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "wine tasting", imageQuery: "wine tasting class", imageId: 1761613 },
+        { name: "Wine or cocktail tasting class", price: "From $50 per person", why: "A guided tasting somewhere she wouldn't book for herself, ideally with you along.", tags: ["Experience", "Drinks"], store: "viator", searchQuery: "wine tasting", imageId: 1761613 },
         { name: "Flower arranging or ceramics workshop", price: "From $60 per person", why: "A hands-on class in something she keeps saying she'd like to try.", tags: ["Experience"], store: "viator", searchQuery: "flower arranging workshop", imageId: 2736308 },
         { name: "Tickets to a show, ballet, or concert", price: "$40–$200", why: "An evening out, ideally with dinner attached, beats another object.", tags: ["Experience"], store: "viator", searchQuery: "theatre and show tickets", imageId: 2974645 },
         { name: "A sunset cruise", price: "From $40 per person", why: "An evening on the water that takes no planning on her end. Book it for two.", tags: ["Experience", "Travel"], store: "viator", searchQuery: "sunset cruise", imageId: 8569636 },
