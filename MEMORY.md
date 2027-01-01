@@ -1268,9 +1268,10 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - A second "Try different gifts" button sits under the results. `regenerate_clicked` in PostHog has `button` = `top` or `bottom` (missing when the detail box was used).
 - iPhones zoom in on text fields under 16px and stay zoomed when the site moves to the next page, which cut off the finder's header in Daniel's photos. `app/globals.css` now makes every text field 16px on touch screens, including Clerk's sign-in form. Traced in the code and checked in a phone-size browser, not on a real iPhone.
 
-### Phase 125: January audit fixes (2027-01-01) — branch `fix/january-audit`
+### Phase 125: January audit fixes (2027-01-01) — LIVE (PR #127, squash 0d80749)
 - Reminder card removed from finder results. It failed its gate: 70 people saw results, 1 asked, 0 confirmed (needed 3 after 60). Everyone now gets the plain "Send these to your inbox" box that signed-in shoppers already had, and it resets after "Try different gifts".
 - Kept on purpose: `/api/reminders`, the sending half of `lib/date-reminders.ts` and the two tables. One request from 2026-12-21 is still waiting for a confirm click; the daily run deletes it after 30 days. If no row is left in `date_reminders` after 2027-01-20, all of that can go, with its privacy page sentences. Loved Ones reminders are unchanged.
 - Guide photos are our own copies now: `public/guide-photos/<imageId>.webp`, 192px. They loaded from Pixabay, which limits requests and doesn't allow permanent links to its copies. `/api/guide-images`, `/api/resolve-image` and `lib/pixabay.ts` are gone, so guide views make no photo requests to our server.
 - **After adding or changing an `imageId`:** look at the photo, then run `node --env-file=.env.local scripts/guide-photos.mjs`. `npm run build` fails if a photo is missing. `imageId` is now required on every pick and `imageQuery` is gone. Sources: `docs/guide-photo-sources.md`. `PIXABAY_API_KEY` is only needed on the machine that runs the script.
 - Disclosure page covers every Amazon button by its real wording ("Buy now", "See it on Amazon", "Find it on Amazon") and now names Memolio. Privacy page: reminders without an account are described in the past tense.
+- Follow-up same day: the wine guide decanter photo had plastic spiders on it, so it is now photo 6541713.
