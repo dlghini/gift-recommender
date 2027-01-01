@@ -3,7 +3,6 @@
 Photos on the gift guide cards, from Pixabay (Pixabay Content License), resized. Written by `scripts/guide-photos.mjs`.
 
 - `5847.webp`: https://pixabay.com/photos/cup-drink-coffee-coffee-pot-5847/
-- `16976.webp`: https://pixabay.com/photos/animal-arachnophobia-black-bloody-16976/
 - `18399.webp`: https://pixabay.com/photos/footwear-clog-shoes-craft-isolated-18399/
 - `52934.webp`: https://pixabay.com/photos/barrels-kegs-casks-wine-containers-52934/
 - `71101.webp`: https://pixabay.com/photos/new-york-city-farewell-tour-space-71101/
@@ -267,6 +266,7 @@ Photos on the gift guide cards, from Pixabay (Pixabay Content License), resized.
 - `6517476.webp`: https://pixabay.com/photos/covid-testing-corona-test-covid-19-6517476/
 - `6520443.webp`: https://pixabay.com/photos/plants-soil-pots-tools-gardening-6520443/
 - `6527860.webp`: https://pixabay.com/photos/ballpoint-pen-stationery-write-6527860/
+- `6541713.webp`: https://pixabay.com/photos/glass-wine-pitcher-carafe-6541713/
 - `6560988.webp`: https://pixabay.com/photos/shaving-brush-razor-vintage-mirror-6560988/
 - `6565720.webp`: https://pixabay.com/photos/meat-beef-dry-beef-jerky-snack-6565720/
 - `6603499.webp`: https://pixabay.com/photos/coffee-beans-coffee-6603499/

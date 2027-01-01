@@ -20,7 +20,7 @@ export const wineLovers: GiftGuide = {
         { name: "Universal wine glasses (Gabriel-Glas or Zalto)", price: "$30–$60 each", why: "One glass shape that works for red, white, and sparkling. Thin, light, and the enthusiast default.", bestFor: "Anyone still drinking from heavy, thick-rimmed glasses.", tags: ["Wine", "Home", "Luxury"], store: "amazon", searchQuery: "gabriel-glas universal wine glass", imageId: 1543170 },
         { name: "Wine aroma training kit", price: "$80–$200", why: "Vials of the classic wine aromas for training the nose. A real enthusiast gift. Le Nez du Vin is the reference set.", bestFor: "The friend who already talks about tasting notes.", tags: ["Wine", "Luxury"], store: "amazon", searchQuery: "wine aroma kit le nez du vin", imageId: 4090038 },
         { name: "Countertop wine cooler", price: "$100–$250", why: "Holds a few bottles at serving temperature when there is no cellar. Quiet, small, and it frees up fridge space.", bestFor: "A growing collection stacked on the kitchen counter.", tags: ["Wine", "Home", "Practical"], store: "amazon", searchQuery: "countertop wine cooler thermoelectric", imageId: 3515140 },
-        { name: "Decanter with aerator", price: "$25–$55", why: "Opens up a young red, and looks good on a shelf the rest of the time.", bestFor: "Red drinkers who open bottles young.", tags: ["Wine", "Home"], store: "amazon", searchQuery: "wine decanter aerator set", imageId: 16976 },
+        { name: "Decanter with aerator", price: "$25–$55", why: "Opens up a young red, and looks good on a shelf the rest of the time.", bestFor: "Red drinkers who open bottles young.", tags: ["Wine", "Home"], store: "amazon", searchQuery: "wine decanter aerator set", imageId: 6541713 },
       ],
     },
     {
