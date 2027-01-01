@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
+      // Named by photo ID, so a different photo always has a different address.
+      {
+        source: "/guide-photos/:file*.webp",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
   // PostHog reverse proxy: routes analytics traffic through our own domain

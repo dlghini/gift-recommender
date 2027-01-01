@@ -19,13 +19,11 @@ export interface GiftPick {
   store: Store;
   /** 2–5 word query that reliably surfaces this on the store. */
   searchQuery: string;
-  /** Photo search for the card thumbnail, when searchQuery would pick a worse one. */
-  imageQuery?: string;
   /**
-   * Pixabay ID of the photo checked for this pick. Searches change what they return
-   * first from day to day, so without this a good photo can turn into a wrong one.
+   * Pixabay ID of the card photo. Look at the photo before choosing it, then run
+   * scripts/guide-photos.mjs to save our copy. The build fails without one.
    */
-  imageId?: number;
+  imageId: number;
 }
 
 export interface GiftGuideSection {

@@ -25,7 +25,7 @@ export default function DisclosurePage() {
           <ShieldCheck className="w-6 h-6 text-amber-500" />
           <h1 className="font-heading text-4xl text-stone-900">Affiliate Disclosure</h1>
         </div>
-        <p className="text-stone-400 text-sm mb-10">Last updated: August 27, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Last updated: January 1, 2027</p>
 
         <div className="space-y-6 text-stone-600 text-sm leading-relaxed">
 
@@ -43,8 +43,9 @@ export default function DisclosurePage() {
               advertising fees by advertising and linking to Amazon.com.
             </p>
             <p className="mt-3">
-              When you click a &quot;Buy now&quot; button that links to Amazon, you will be directed
-              to Amazon.com with an affiliate tracking link. If you purchase the product, or
+              Any button or link on this site that opens Amazon is an affiliate link. That includes
+              &quot;Buy now&quot;, &quot;See it on Amazon&quot; and &quot;Find it on Amazon&quot;.
+              It takes you to Amazon.com with our tracking code. If you purchase the product, or
               anything else during that session, we may receive a small commission. The price
               you pay is exactly the same whether or not you use our link.
             </p>
@@ -68,6 +69,15 @@ export default function DisclosurePage() {
               earn a commission at no extra cost to you. Experience pricing shown on the site is
               pulled from Viator where available and is a starting &ldquo;from&rdquo; price, not a
               quote.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-heading text-xl text-stone-800 mb-3">Memolio</h2>
+            <p>
+              One of our gift guides links to Memolio, which makes illustrated books about a family
+              member. We are in its creator program. If you order after clicking through, we may
+              earn a commission at no extra cost to you.
             </p>
           </section>
 

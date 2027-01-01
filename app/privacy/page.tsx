@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="font-heading text-4xl text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-400 text-sm mb-10">Effective date: December 15, 2026</p>
+        <p className="text-stone-400 text-sm mb-10">Effective date: January 1, 2027</p>
 
         <div className="prose-stone space-y-8 text-stone-600 text-sm leading-relaxed">
 
@@ -42,11 +42,11 @@ export default function PrivacyPage() {
               relationship, birthdays or anniversaries, interests, free-text notes, your
               reminder preferences, and any gifts you save or log against a person, including
               your feedback on how a gift landed.</p>
-            <p className="mt-3"><strong>If you ask us to email your picks or remind you.</strong> We
-              keep your email address and the picks we sent. If you ask for a reminder, we also
-              store the relationship, age range and interests from that search and any birthday
-              or anniversary month and day you enter. No account is needed, and reminders start
-              only after you confirm them from the email.</p>
+            <p className="mt-3"><strong>If you ask us to email your picks.</strong> We keep your
+              email address and the picks we sent. Before January 2027 you could also ask for
+              date reminders without an account. If you did, we also stored the relationship, age
+              range and interests from that search and any birthday or anniversary month and day
+              you entered. Those reminders start only after you confirm them from the email.</p>
             <p className="mt-3"><strong>Group gift lists.</strong> If you build a shared list, we store the
               list contents and, when someone claims an item using the share link, the name
               they enter and an email address if they choose to provide one.</p>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-heading text-xl text-stone-800 mb-3">3. Email</h2>
             <p>If you ask for it, we send your gift picks to the address you enter. If you
-              confirm reminders without an account, we email you about two weeks before the
+              confirmed reminders without an account, we email you about two weeks before the
               dates you gave us and the holidays that apply to that relationship. Each reminder
               has a link that stops them and deletes your dates. If you later create an account
               with the same verified email address, those reminders move into Loved Ones.</p>

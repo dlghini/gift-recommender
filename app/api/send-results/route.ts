@@ -6,13 +6,6 @@ import { approvedPhoto } from "@/lib/gift-photos";
 import { SITE_URL } from "@/lib/site";
 import { renderEmail, toEmailGifts } from "@/lib/results-email";
 import { isValidRunId } from "@/lib/run-events";
-import {
-  createPendingReminder,
-  formatDay,
-  parseReminderRequest,
-  reminderUrl,
-  upcomingDates,
-} from "@/lib/date-reminders";
 
 const redis =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? Redis.fromEnv() : null;
@@ -51,7 +44,7 @@ export async function POST(request: Request) {
 
     // The caller names a finder run; the picks themselves come from our database.
     const body = (await request.json().catch(() => null)) as
-      | { email?: unknown; runId?: unknown; reminder?: unknown }
+      | { email?: unknown; runId?: unknown }
       | null;
     const email = typeof body?.email === "string" ? body.email.trim() : "";
 
@@ -60,14 +53,10 @@ export async function POST(request: Request) {
     }
     const runId = body?.runId;
     if (!isValidRunId(runId)) return fail(400, "Run the gift finder again, then send your picks.");
-    // Present only when the shopper asked for date reminders along with the picks.
-    const wantsReminder = body?.reminder !== undefined;
-    const reminder = wantsReminder ? parseReminderRequest(body?.reminder) : null;
-    if (wantsReminder && !reminder) return fail(400, "Please check the date you entered.");
 
     const sql = getDb();
     const [run] = await sql`
-      SELECT gifts, relationship, age_range, interests FROM sessions
+      SELECT gifts FROM sessions
       WHERE run_id = ${runId} ORDER BY id DESC LIMIT 1
     `;
     const saved = typeof run?.gifts === "string" ? JSON.parse(run.gifts) : run?.gifts;
@@ -90,22 +79,11 @@ export async function POST(request: Request) {
       console.error("[subscriber logging]", dbError);
     }
 
-    // Nothing is switched on yet: the row waits for the link in this email.
-    // The reply to the page is the same either way, so it never says who has reminders.
-    const pending = reminder ? await createPendingReminder(sql, email, run, reminder) : null;
-    const invite = pending
-      ? {
-          // The link points at the server that holds the request, so it works on previews too.
-          confirmUrl: reminderUrl(pending.token, "confirm", new URL(request.url).origin),
-          dates: upcomingDates(pending).map((d) => `${d.label}, ${formatDay(d.date)}`),
-        }
-      : undefined;
-
     const { error } = await getResend().emails.send({
       from: "The Gift Whisperer <hello@thegiftwhisperer.gifts>",
       to: email,
-      subject: invite ? "Your gift picks, plus your reminder to turn on" : "Your gift picks from The Gift Whisperer 🎁",
-      html: renderEmail(giftsWithImages, invite),
+      subject: "Your gift picks from The Gift Whisperer 🎁",
+      html: renderEmail(giftsWithImages),
     });
 
     if (error) {

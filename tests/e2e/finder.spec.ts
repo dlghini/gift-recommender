@@ -259,7 +259,7 @@ test("a reload keeps the shown list, and repeat tries ask for a detail", async (
   await page.getByRole("button", { name: "$25 – $50" }).click();
   await page.getByRole("button", { name: "Find my perfect gifts" }).click();
 
-  const another = page.getByRole("button", { name: "Try different gifts" });
+  const another = page.getByRole("button", { name: "Try different gifts" }).first();
   const box = page.getByLabel("Not quite right? Tell us one thing about them.");
   await expect(page.getByRole("heading", { name: "Set 1 gift 1" })).toBeVisible();
   await another.click();
@@ -316,7 +316,7 @@ test("signing in or reloading keeps the typed note and city, a shared link doesn
   await page.getByRole("button", { name: "$25 – $50" }).click();
   await page.getByRole("button", { name: "Find my perfect gifts" }).click();
   const results = page.getByRole("heading", { name: "3 gifts they'll love" });
-  const another = page.getByRole("button", { name: "Try different gifts" });
+  const another = page.getByRole("button", { name: "Try different gifts" }).first();
   const kept = { freetext: "sailing, barbecue", recipientCity: "Denver" };
   await expect(results).toBeVisible();
 
@@ -409,4 +409,34 @@ test("signing in partway through the questions keeps the answers", async ({ page
   await expect(page.locator("h1[data-before]")).toHaveCount(0);
   await expect(first).toBeVisible();
   await expect(next).toBeDisabled();
+});
+
+test("signed-out shoppers can email their picks, and again after trying different gifts", async ({ page }) => {
+  await stubNetworkAndPopups(page);
+  const emailed: unknown[] = [];
+  await page.route("**/api/send-results", (route) => {
+    emailed.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+  });
+  await page.goto("/wizard?internal=1");
+  await page.getByRole("button", { name: "Friend", exact: true }).click();
+  await page.getByRole("button", { name: "31–60", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Birthday" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Cooking", exact: true }).click();
+  await page.getByRole("button", { name: "Both", exact: true }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "$50 – $100" }).click();
+  await page.getByRole("button", { name: "Find my perfect gifts" }).click();
+
+  await expect(page.getByText("Want a reminder before the next gift date?")).toHaveCount(0);
+  await page.getByLabel("Your email").fill("test@example.com");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByText("Sent! Check your inbox for these picks.")).toBeVisible();
+  expect(emailed).toHaveLength(1);
+  expect(Object.keys(emailed[0] as object).sort()).toEqual(["email", "runId"]);
+
+  await page.getByRole("button", { name: "Try different gifts" }).last().click();
+  await expect(page.getByRole("button", { name: "Send", exact: true })).toBeVisible();
 });
