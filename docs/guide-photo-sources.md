@@ -203,6 +203,7 @@ Photos on the gift guide cards, from Pixabay (Pixabay Content License), resized.
 - `4026353.webp`: https://pixabay.com/photos/tillandsia-ionantha-n%C3%A5ltillandsia-4026353/
 - `4090038.webp`: https://pixabay.com/photos/wine-bottle-beverage-alcohol-4090038/
 - `4095909.webp`: https://pixabay.com/photos/text-letter-old-letters-retro-4095909/
+- `4135347.webp`: https://pixabay.com/photos/dog-dog-look-tongue-pant-hybrid-4135347/
 - `4161380.webp`: https://pixabay.com/photos/cactus-watering-can-houseplant-4161380/
 - `4181395.webp`: https://pixabay.com/photos/girl-shop-souvenirs-woman-shelf-4181395/
 - `4194717.webp`: https://pixabay.com/photos/cribbage-game-fun-play-green-red-4194717/
@@ -263,7 +264,6 @@ Photos on the gift guide cards, from Pixabay (Pixabay Content License), resized.
 - `6360689.webp`: https://pixabay.com/photos/woman-model-fashion-girl-modeling-6360689/
 - `6493621.webp`: https://pixabay.com/photos/travel-tourism-sightseeing-europe-6493621/
 - `6507259.webp`: https://pixabay.com/photos/cat-pet-feline-animal-fur-6507259/
-- `6517476.webp`: https://pixabay.com/photos/covid-testing-corona-test-covid-19-6517476/
 - `6520443.webp`: https://pixabay.com/photos/plants-soil-pots-tools-gardening-6520443/
 - `6527860.webp`: https://pixabay.com/photos/ballpoint-pen-stationery-write-6527860/
 - `6541713.webp`: https://pixabay.com/photos/glass-wine-pitcher-carafe-6541713/
