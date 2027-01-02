@@ -1275,3 +1275,4 @@ Follow-up same day: reminder copy on all four Loved Ones surfaces (hero disclosu
 - **After adding or changing an `imageId`:** look at the photo, then run `node --env-file=.env.local scripts/guide-photos.mjs`. `npm run build` fails if a photo is missing. `imageId` is now required on every pick and `imageQuery` is gone. Sources: `docs/guide-photo-sources.md`. `PIXABAY_API_KEY` is only needed on the machine that runs the script.
 - Disclosure page covers every Amazon button by its real wording ("Buy now", "See it on Amazon", "Find it on Amazon") and now names Memolio. Privacy page: reminders without an account are described in the past tense.
 - Follow-up same day: the wine guide decanter photo had plastic spiders on it, so it is now photo 6541713.
+- Same day: the dog guide DNA test kit photo was a COVID test, so it is now photo 4135347 (a mixed-breed dog).
